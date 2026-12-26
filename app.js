@@ -4,12 +4,6 @@
 // SUPABASE MEMBER SYSTEM
 // =====================================
 
-console.log("LIPI APP.JS LOADED");
-
-console.log(
-  "SUPABASE STATUS:",
-  typeof supabaseClient
-);
 const today = new Date();
 let shownMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
@@ -21,7 +15,6 @@ let wishes = [];
 let chatChannel = null;
 let floatingChatChannel = null;
 
-// Prevent automatic Home navigation during signup
 let isSigningUp = false;
 
 const monthNames = [
@@ -665,18 +658,30 @@ function joinPageHTML() {
         <form id="signupForm">
           <div class="form-row">
             <label>Your Lipi / Pen Name</label>
-            <input id="signupName" required maxlength="60">
+            <input id="signupName" required maxlength="60"
+              placeholder="Enter your Lipi name">
           </div>
 
           <div class="form-row">
             <label>Email Address</label>
-            <input type="email" id="signupEmail" required>
+            <input type="email" id="signupEmail" required
+              placeholder="Enter your email">
           </div>
 
           <div class="form-row">
             <label>Create Password</label>
             <input type="password" id="signupPassword"
-              minlength="8" required>
+              minlength="8" required
+              autocomplete="new-password"
+              placeholder="Minimum 8 characters">
+          </div>
+
+          <div class="form-row">
+            <label>Confirm Password</label>
+            <input type="password" id="confirmPassword"
+              minlength="8" required
+              autocomplete="new-password"
+              placeholder="Retype your password">
           </div>
 
           <button type="submit" class="primary-btn">
@@ -693,12 +698,14 @@ function joinPageHTML() {
         <form id="loginForm">
           <div class="form-row">
             <label>Email Address</label>
-            <input type="email" id="loginEmail" required>
+            <input type="email" id="loginEmail" required
+              autocomplete="email">
           </div>
 
           <div class="form-row">
             <label>Password</label>
-            <input type="password" id="loginPassword" required>
+            <input type="password" id="loginPassword" required
+              autocomplete="current-password">
           </div>
 
           <button type="submit" class="primary-btn">Login</button>
@@ -718,8 +725,9 @@ async function registerMember(event) {
   const name = $("signupName")?.value.trim();
   const email = $("signupEmail")?.value.trim().toLowerCase();
   const password = $("signupPassword")?.value;
+  const confirmPassword = $("confirmPassword")?.value;
 
-  if (!name || !email || !password) {
+  if (!name || !email || !password || !confirmPassword) {
     alert("Please fill all fields.");
     return;
   }
@@ -731,6 +739,14 @@ async function registerMember(event) {
 
   if (password.length < 8) {
     alert("Password must contain at least 8 characters.");
+    $("signupPassword")?.focus();
+    return;
+  }
+
+  // Confirm password check
+  if (password !== confirmPassword) {
+    alert("Passwords do not match! Please retype your password. ❤️");
+    $("confirmPassword")?.focus();
     return;
   }
 
@@ -757,7 +773,7 @@ async function registerMember(event) {
 
     if (error) throw error;
 
-    // Keep signup from automatically opening Home.
+    // Avoid automatic Home navigation during signup
     if (data.session) {
       const { error: signOutError } =
         await supabaseClient.auth.signOut();
@@ -772,46 +788,31 @@ async function registerMember(event) {
 
     updateAuthView();
 
-    // Show Login form after successful signup.
-    const signupSection = $("signupSection");
-    const loginSection = $("loginSection");
+    // Show Login form after successful signup
+    $("signupSection")?.classList.add("hidden");
+    $("loginSection")?.classList.remove("hidden");
 
-    if (signupSection) {
-      signupSection.classList.add("hidden");
+    if ($("loginEmail")) {
+      $("loginEmail").value = email;
     }
 
-    if (loginSection) {
-      loginSection.classList.remove("hidden");
-    }
-
-    const loginEmail = $("loginEmail");
-
-    if (loginEmail) {
-      loginEmail.value = email;
-    }
-
-    const loginHeading = $("loginHeading");
-
-    if (loginHeading) {
-      loginHeading.textContent =
+    if ($("loginHeading")) {
+      $("loginHeading").textContent =
         "Account Created Successfully! Now Login ❤️";
     }
 
-    const loginPassword = $("loginPassword");
-
-    if (loginPassword) {
-      loginPassword.value = "";
-      loginPassword.focus();
+    if ($("loginPassword")) {
+      $("loginPassword").value = "";
+      $("loginPassword").focus();
     }
 
     alert("Account Created Successfully! ❤️");
 
-    loginSection?.scrollIntoView({
+    $("loginSection")?.scrollIntoView({
       behavior: "smooth",
       block: "center"
     });
 
-    // If email confirmation is enabled, remind the member.
     if (!data.session) {
       showToast("Please confirm your email before logging in.");
     }
@@ -1242,7 +1243,6 @@ $("nextMonth")?.addEventListener("click", () => {
 supabaseClient.auth.onAuthStateChange((_event, session) => {
   currentSession = session;
 
-  // Do not automatically navigate to Home during signup.
   if (isSigningUp) {
     updateAuthView();
     return;
