@@ -67,9 +67,7 @@ function updateAuthView() {
   });
 
   const chat = $("floatingChat");
-  if (chat) {
-    chat.classList.toggle("hidden", !loggedIn);
-  }
+  if (chat) chat.classList.toggle("hidden", !loggedIn);
 }
 
 // =====================================
@@ -689,7 +687,7 @@ async function registerMember(event) {
   event.preventDefault();
 
   const name = $("signupName")?.value.trim();
-  const email = $("signupEmail")?.value.trim();
+  const email = $("signupEmail")?.value.trim().toLowerCase();
   const password = $("signupPassword")?.value;
 
   if (!name || !email || !password) {
@@ -732,7 +730,7 @@ async function registerMember(event) {
 
       if (!currentProfile) {
         throw new Error(
-          "Your account was created, but your profile could not be loaded. Please try logging in."
+          "Account created, but profile could not be loaded. Please try logging in."
         );
       }
 
@@ -742,12 +740,32 @@ async function registerMember(event) {
       startFloatingChatRealtime();
 
       showToast("Welcome to Lipi! ❤️");
-
-    } else {
-      showToast(
-        "Account created! Please check your email and confirm your account, then login."
-      );
+      return;
     }
+
+    // EMAIL CONFIRMATION REQUIRED
+    const signupForm = $("signupForm");
+    const loginForm = $("loginForm");
+
+    if (signupForm) signupForm.classList.add("hidden");
+    if (loginForm) loginForm.classList.remove("hidden");
+
+    const loginEmail = $("loginEmail");
+    if (loginEmail) loginEmail.value = email;
+
+    const loginHeading = loginForm?.previousElementSibling;
+    if (loginHeading) {
+      loginHeading.textContent = "Your Account Is Ready! ❤️";
+    }
+
+    showToast(
+      "Account created! Check your email, confirm your account, then login. ❤️"
+    );
+
+    loginForm?.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
 
   } catch (error) {
     console.error("Lipi Signup Error:", error);
@@ -768,7 +786,7 @@ async function registerMember(event) {
 async function loginMember(event) {
   event.preventDefault();
 
-  const email = $("loginEmail")?.value.trim();
+  const email = $("loginEmail")?.value.trim().toLowerCase();
   const password = $("loginPassword")?.value;
 
   if (!email || !password) {
@@ -977,7 +995,6 @@ async function refreshData() {
 // =====================================
 
 async function openPage(page) {
-
   if (!currentSession) {
     if (page !== "join") page = "join";
     document.body.classList.add("auth-open");
