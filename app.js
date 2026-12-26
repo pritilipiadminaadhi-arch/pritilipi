@@ -49,20 +49,26 @@ function requireLogin() {
 // =====================================
 
 function updateAuthView() {
-  document.body.classList.toggle("logged-out", !currentSession);
+  const loggedIn = !!currentSession;
+
+  document.body.classList.toggle("logged-out", !loggedIn);
+
+  if (loggedIn) {
+    document.body.classList.remove("auth-open");
+  }
 
   document.querySelectorAll(".top-grid, .bottom-grid")
     .forEach(el => {
-      el.classList.toggle("hidden", !currentSession);
+      el.classList.toggle("hidden", !loggedIn);
     });
 
   document.querySelectorAll(".nav-link").forEach(el => {
-    el.classList.toggle("hidden", !currentSession);
+    el.classList.toggle("hidden", !loggedIn);
   });
 
   const chat = $("floatingChat");
   if (chat) {
-    chat.classList.toggle("hidden", !currentSession);
+    chat.classList.toggle("hidden", !loggedIn);
   }
 }
 
@@ -108,11 +114,16 @@ async function loadProfile() {
       return;
     }
 
-    const { data: newProfile } = await supabaseClient
+    const { data: newProfile, error: reloadError } = await supabaseClient
       .from("profiles")
       .select("*")
       .eq("id", currentSession.user.id)
       .maybeSingle();
+
+    if (reloadError) {
+      console.error(reloadError);
+      return;
+    }
 
     currentProfile = newProfile;
   }
@@ -260,13 +271,15 @@ function renderStats() {
             (b.date - startToday) / 86400000
           );
 
+          const name = b.display_name || "Lipi Member";
+
           return `
             <div class="upcoming-row">
-              <div class="avatar">${escapeHTML(b.display_name.charAt(0))}</div>
+              <div class="avatar">${escapeHTML(name.charAt(0))}</div>
               <strong>
                 ${Number(b.birthday_day)}
                 ${monthNames[Number(b.birthday_month)-1].slice(0,3)}
-                — ${escapeHTML(b.display_name)}
+                — ${escapeHTML(name)}
               </strong>
               <span class="count-pill">
                 ${diff === 0 ? "Today 🎂" : `${diff} days left`}
@@ -292,16 +305,20 @@ function membersPageHTML() {
   return `
     <p>Meet our Lipi family ❤️</p>
     <div class="member-grid">
-      ${members.map(m => `
-        <div class="panel" style="padding:16px;margin-bottom:12px">
-          <div class="avatar">${escapeHTML(m.display_name.charAt(0))}</div>
-          <h3>${escapeHTML(m.display_name)}</h3>
-          <p>${escapeHTML(m.bio || "A member of our Lipi family ❤️")}</p>
-          ${m.birthday_day && m.birthday_month
-            ? `<p>🎂 ${m.birthday_day} ${monthNames[m.birthday_month-1]}</p>`
-            : ""}
-        </div>
-      `).join("")}
+      ${members.map(m => {
+        const name = m.display_name || "Lipi Member";
+
+        return `
+          <div class="panel" style="padding:16px;margin-bottom:12px">
+            <div class="avatar">${escapeHTML(name.charAt(0))}</div>
+            <h3>${escapeHTML(name)}</h3>
+            <p>${escapeHTML(m.bio || "A member of our Lipi family ❤️")}</p>
+            ${m.birthday_day && m.birthday_month
+              ? `<p>🎂 ${m.birthday_day} ${monthNames[Number(m.birthday_month)-1]}</p>`
+              : ""}
+          </div>
+        `;
+      }).join("")}
     </div>
   `;
 }
@@ -317,7 +334,7 @@ function birthdayPageHTML() {
     <div class="panel" style="padding:20px">
       <h3>My Birthday 🎂</h3>
       <p>Update your birthday details in your profile.</p>
-      <button class="primary-btn" id="editBirthdayBtn">
+      <button class="primary-btn" id="editBirthdayBtn" type="button">
         Edit My Birthday
       </button>
     </div>
@@ -368,7 +385,7 @@ function wishesPageHTML() {
           placeholder="Write a lovely birthday wish..."></textarea>
       </div>
 
-      <button class="primary-btn" id="sendWish">
+      <button class="primary-btn" id="sendWish" type="button">
         Send Wish ❤️
       </button>
     </div>
@@ -384,7 +401,7 @@ function wishesPageHTML() {
         <p>${escapeHTML(w.message)}</p>
         <small>${new Date(w.created_at).toLocaleString()}</small>
         ${w.sender_id === currentSession.user.id
-          ? `<button class="delete-wish" data-id="${w.id}">Delete</button>`
+          ? `<button class="delete-wish" data-id="${escapeHTML(w.id)}" type="button">Delete</button>`
           : ""}
       </div>
     `).join("") : "<p>No wishes yet. Start the love! ❤️</p>"}
@@ -425,7 +442,7 @@ async function sendWish() {
 
   showToast("Your wish has been posted! ❤️");
   await loadWishes();
-  openPage("wishes");
+  await openPage("wishes");
 }
 
 async function deleteWish(id) {
@@ -443,7 +460,7 @@ async function deleteWish(id) {
   }
 
   await loadWishes();
-  openPage("wishes");
+  await openPage("wishes");
   showToast("Wish deleted.");
 }
 
@@ -604,33 +621,46 @@ function joinPageHTML() {
         </form>
 
         <hr>
-        <button class="primary-btn" id="logoutBtn">Logout</button>
+        <button class="primary-btn" id="logoutBtn" type="button">Logout</button>
       </div>
     `;
   }
 
   return `
     <div class="panel" style="padding:20px">
+
+      <button type="button" class="back-welcome-btn" id="backWelcomeBtn">
+        ← Back to Welcome
+      </button>
+
       <h2>Join Our Lipi Family ❤️</h2>
+
+      <h3>Create Your Account</h3>
 
       <form id="signupForm">
         <div class="form-row">
           <label>Your Lipi / Pen Name</label>
           <input id="signupName" required maxlength="60">
         </div>
+
         <div class="form-row">
           <label>Email Address</label>
           <input type="email" id="signupEmail" required>
         </div>
+
         <div class="form-row">
           <label>Create Password</label>
           <input type="password" id="signupPassword"
             minlength="8" required>
         </div>
-        <button type="submit" class="primary-btn">Create Account ❤️</button>
+
+        <button type="submit" class="primary-btn">
+          Create Account ❤️
+        </button>
       </form>
 
       <hr>
+
       <h3>Already a Member?</h3>
 
       <form id="loginForm">
@@ -638,10 +668,12 @@ function joinPageHTML() {
           <label>Email Address</label>
           <input type="email" id="loginEmail" required>
         </div>
+
         <div class="form-row">
           <label>Password</label>
           <input type="password" id="loginPassword" required>
         </div>
+
         <button type="submit" class="primary-btn">Login</button>
       </form>
     </div>
@@ -665,7 +697,7 @@ async function registerMember(event) {
   }
 
   const button = event.submitter;
-  button.disabled = true;
+  if (button) button.disabled = true;
 
   const { data, error } = await supabaseClient.auth.signUp({
     email,
@@ -673,7 +705,7 @@ async function registerMember(event) {
     options: { data: { display_name:name } }
   });
 
-  button.disabled = false;
+  if (button) button.disabled = false;
 
   if (error) {
     showToast(error.message);
@@ -686,6 +718,7 @@ async function registerMember(event) {
     await refreshData();
     updateAuthView();
     await openPage("home");
+    startFloatingChatRealtime();
     showToast("Welcome to Lipi! ❤️");
   } else {
     showToast("Account created. Confirm your email, then login.");
@@ -703,12 +736,12 @@ async function loginMember(event) {
   const password = $("loginPassword").value;
 
   const button = event.submitter;
-  button.disabled = true;
+  if (button) button.disabled = true;
 
   const { data, error } = await supabaseClient.auth
     .signInWithPassword({ email, password });
 
-  button.disabled = false;
+  if (button) button.disabled = false;
 
   if (error) {
     showToast(error.message);
@@ -721,6 +754,7 @@ async function loginMember(event) {
   updateAuthView();
 
   await openPage("home");
+  startFloatingChatRealtime();
   showToast("Login successful! ❤️");
 }
 
@@ -758,7 +792,7 @@ async function saveProfile(event) {
   }
 
   const button = event.submitter;
-  button.disabled = true;
+  if (button) button.disabled = true;
 
   const { error } = await supabaseClient
     .from("profiles")
@@ -771,7 +805,7 @@ async function saveProfile(event) {
       is_public:$("publicProfile").checked
     }, { onConflict:"id" });
 
-  button.disabled = false;
+  if (button) button.disabled = false;
 
   if (error) {
     console.error(error);
@@ -813,8 +847,12 @@ async function logoutMember() {
   birthdays = [];
   wishes = [];
 
+  document.body.classList.remove("auth-open");
   updateAuthView();
-  await openPage("join");
+
+  const content = $("contentPage");
+  if (content) content.classList.add("hidden");
+
   showToast("Logged out.");
 }
 
@@ -839,9 +877,18 @@ const guideHTML = `
 `;
 
 const pages = {
-  calendar: ["Birthday Calendar", "<p>Explore birthdays of members who have chosen to share their profiles.</p>"],
-  friendship: ["Friendship Corner", "<h3>Our Story ❤️</h3><p>Different people, different stories, one lovely circle.</p><h3>Memory Book</h3><p>A place for friendship and happy memories.</p>"],
-  about: ["About Lipi", "<p><strong>Lipi — A Little World of Us ❤️</strong></p><p>A digital friendship community to remember birthdays, share kind wishes and celebrate friendship.</p>"],
+  calendar: [
+    "Birthday Calendar",
+    "<p>Explore birthdays of members who have chosen to share their profiles.</p>"
+  ],
+  friendship: [
+    "Friendship Corner",
+    "<h3>Our Story ❤️</h3><p>Different people, different stories, one lovely circle.</p><h3>Memory Book</h3><p>A place for friendship and happy memories.</p>"
+  ],
+  about: [
+    "About Lipi",
+    "<p><strong>Lipi — A Little World of Us ❤️</strong></p><p>A digital friendship community to remember birthdays, share kind wishes and celebrate friendship.</p>"
+  ],
   guide: ["Lipi Guide", guideHTML]
 };
 
@@ -868,8 +915,12 @@ async function refreshData() {
 // =====================================
 
 async function openPage(page) {
-  if (!currentSession && page !== "join") {
-    page = "join";
+
+  if (!currentSession) {
+    if (page !== "join") page = "join";
+    document.body.classList.add("auth-open");
+  } else {
+    document.body.classList.remove("auth-open");
   }
 
   const content = $("contentPage");
@@ -913,6 +964,12 @@ async function openPage(page) {
     $("loginForm")?.addEventListener("submit", loginMember);
     $("profileForm")?.addEventListener("submit", saveProfile);
     $("logoutBtn")?.addEventListener("click", logoutMember);
+
+    $("backWelcomeBtn")?.addEventListener("click", () => {
+      document.body.classList.remove("auth-open");
+      content.classList.add("hidden");
+      window.scrollTo({ top:0, behavior:"smooth" });
+    });
   }
 
   else if (page === "members") {
@@ -1016,12 +1073,18 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
       await loadProfile();
       await refreshData();
       await openPage("home");
+      startFloatingChatRealtime();
     } else {
       currentProfile = null;
       members = [];
       birthdays = [];
       wishes = [];
-      await openPage("join");
+      document.body.classList.remove("auth-open");
+
+      const content = $("contentPage");
+      if (content) content.classList.add("hidden");
+
+      updateAuthView();
     }
   }, 0);
 });
@@ -1118,6 +1181,18 @@ function setupFloatingChat() {
 setupFloatingChat();
 
 // =====================================
+// WELCOME SCREEN BUTTONS
+// =====================================
+
+$("welcomeLoginBtn")?.addEventListener("click", () => {
+  openPage("join");
+});
+
+$("welcomeSignupBtn")?.addEventListener("click", () => {
+  openPage("join");
+});
+
+// =====================================
 // START LIPI
 // =====================================
 
@@ -1139,20 +1214,10 @@ async function startLipi() {
     await openPage("home");
     startFloatingChatRealtime();
   } else {
-    await openPage("join");
+    // First visit: show only the public Welcome Screen.
+    document.body.classList.remove("auth-open");
+    updateAuthView();
   }
 }
 
 startLipi();
-
-// WELCOME SCREEN LOGIN & SIGNUP BUTTONS
-
-document.getElementById("welcomeLoginBtn")?.addEventListener("click", () => {
-  document.body.classList.add("auth-open");
-  openPage("join");
-});
-
-document.getElementById("welcomeSignupBtn")?.addEventListener("click", () => {
-  document.body.classList.add("auth-open");
-  openPage("join");
-});
