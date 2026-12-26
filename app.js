@@ -1001,3 +1001,121 @@ async function startLipi() {
 
 startLipi();
 ```
+
+// =====================================
+// ALWAYS VISIBLE FLOATING CHAT
+// =====================================
+
+let floatingChatChannel = null;
+
+async function loadFloatingMessages() {
+  const box = $("floatingChatMessages");
+  if (!box || !currentSession) return;
+
+  const { data, error } = await supabaseClient
+    .from("chat_messages")
+    .select("id,sender_id,sender_name,message,created_at")
+    .order("created_at", { ascending: true })
+    .limit(100);
+
+  if (error) {
+    box.innerHTML = "<p>Could not load messages.</p>";
+    console.error(error);
+    return;
+  }
+
+  box.innerHTML = (data || []).map(m => `
+    <div style="padding:8px;margin-bottom:8px;background:#f5f0ff;border-radius:10px">
+      <strong>${escapeHTML(m.sender_name || "Member")}</strong>
+      <p style="margin:5px 0">${escapeHTML(m.message)}</p>
+      <small>${new Date(m.created_at).toLocaleTimeString()}</small>
+    </div>
+  `).join("") || "<p>No messages yet. Say hello! ❤️</p>";
+
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendFloatingMessage(event) {
+  event.preventDefault();
+
+  if (!currentSession) {
+    showToast("Please login to use Group Chat.");
+    openPage("join");
+    return;
+  }
+
+  if (!currentProfile?.display_name) {
+    showToast("Please save your profile first.");
+    openPage("join");
+    return;
+  }
+
+  const input = $("floatingChatInput");
+  const message = input?.value.trim();
+
+  if (!message) return;
+
+  const { error } = await supabaseClient
+    .from("chat_messages")
+    .insert({
+      sender_id: currentSession.user.id,
+      message
+    });
+
+  if (error) {
+    showToast(error.message);
+    return;
+  }
+
+  input.value = "";
+  await loadFloatingMessages();
+}
+
+function startFloatingChatRealtime() {
+  if (floatingChatChannel) return;
+
+  floatingChatChannel = supabaseClient
+    .channel("lipi-floating-chat")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "chat_messages"
+      },
+      () => loadFloatingMessages()
+    )
+    .subscribe();
+}
+
+function setupFloatingChat() {
+  $("floatingChatButton")?.addEventListener("click", async () => {
+    const win = $("floatingChatWindow");
+    win?.classList.toggle("hidden");
+
+    if (!win?.classList.contains("hidden")) {
+      if (!currentSession) {
+        showToast("Please login to use Group Chat.");
+        openPage("join");
+        return;
+      }
+
+      await loadFloatingMessages();
+    }
+  });
+
+  $("closeFloatingChat")?.addEventListener("click", () => {
+    $("floatingChatWindow")?.classList.add("hidden");
+  });
+
+  $("floatingChatForm")?.addEventListener(
+    "submit",
+    sendFloatingMessage
+  );
+
+  if (currentSession) {
+    startFloatingChatRealtime();
+  }
+}
+
+setupFloatingChat();
