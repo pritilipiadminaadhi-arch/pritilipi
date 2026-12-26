@@ -24,9 +24,95 @@
       SUPABASE_KEY
     );
   </script>
+
+  <style>
+    /* FULL WIDTH WELCOME BANNER */
+    .lipi-full-welcome {
+      width: 100%;
+      min-height: 280px;
+      padding: 40px 20px;
+      text-align: center;
+      background: linear-gradient(135deg, #ffe4f0, #eee5ff, #fff0f5);
+      color: #56305f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-sizing: border-box;
+    }
+
+    .lipi-full-welcome h1 {
+      font-size: clamp(24px, 3vw, 38px);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .lipi-full-welcome h2 {
+      font-size: clamp(17px, 2vw, 23px);
+      margin: 5px 0;
+      line-height: 1.7;
+    }
+
+    .lipi-full-welcome .welcome-admin {
+      margin: 10px 0;
+      padding: 12px 25px;
+      background: rgba(255,255,255,0.75);
+      border-radius: 15px;
+    }
+
+    .lipi-full-welcome .welcome-admin p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .lipi-full-welcome .welcome-admin h3 {
+      color: #a23b76;
+      font-size: 21px;
+      margin: 8px 0 0;
+    }
+
+    .lipi-full-welcome h4 {
+      font-size: 15px;
+      margin: 3px 0;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 600px) {
+      .lipi-full-welcome {
+        min-height: 260px;
+        padding: 28px 14px;
+      }
+
+      .lipi-full-welcome .welcome-admin h3 {
+        font-size: 18px;
+      }
+    }
+  </style>
 </head>
 
 <body>
+
+  <!-- FULL WIDTH WELCOME BANNER -->
+  <section class="lipi-full-welcome">
+
+    <h1>♥ Welcome to Pratilipi Friends Community!</h1>
+
+    <h2>
+      പ്രതിലിപിയിലെ സുഹൃത്ത് കൂട്ടായ്മയിലേക്ക്
+      ഹൃദയം നിറഞ്ഞ സ്വാഗതം! ❤️
+    </h2>
+
+    <div class="welcome-admin">
+      <p>Hosted &amp; Managed by</p>
+      <h3>✨ Owner &amp; Admin: Aadhi Dev ✨</h3>
+    </div>
+
+    <h4>Let's share friendship and create beautiful memories!</h4>
+
+    <h4>സൗഹൃദം പങ്കുവെക്കാം… ഓർമ്മകൾ സൃഷ്ടിക്കാം! 🌸</h4>
+
+  </section>
 
   <!-- LIPI ALWAYS OPEN GROUP CHAT -->
   <div id="floatingChat">
@@ -53,26 +139,7 @@
 
     </div>
   </div>
-<!-- FULL WIDTH WELCOME BANNER -->
-<section class="lipi-full-welcome">
 
-  <h1>♥ Welcome to Pratilipi Friends Community!</h1>
-
-  <h2>
-    പ്രതിലിപിയിലെ സുഹൃത്ത് കൂട്ടായ്മയിലേക്ക്
-    ഹൃദയം നിറഞ്ഞ സ്വാഗതം! ❤️
-  </h2>
-
-  <div class="welcome-admin">
-    <p>Hosted & Managed by</p>
-    <h3>✨ Owner & Admin: Aadhi Dev ✨</h3>
-  </div>
-
-  <h4>Let's share friendship and create beautiful memories!</h4>
-
-  <h4>സൗഹൃദം പങ്കുവെക്കാം… ഓർമ്മകൾ സൃഷ്ടിക്കാം! 🌸</h4>
-
-</section>
   <div class="app-shell">
 
     <!-- SIDEBAR -->
@@ -112,29 +179,9 @@
     <!-- MAIN CONTENT -->
     <main class="main">
 
+      <!-- HERO SECTION -->
       <header class="hero">
-<!-- PRATILIPI FRIENDS WELCOME -->
-<section class="lipi-welcome">
-  <h2>♥ Welcome to Pratilipi Friends Community!</h2>
 
-  <p class="welcome-malayalam">
-    പ്രതിലിപിയിലെ സുഹൃത്ത് കൂട്ടായ്മയിലേക്ക്
-    ഹൃദയം നിറഞ്ഞ സ്വാഗതം! ❤️
-  </p>
-
-  <div class="welcome-admin">
-    <small>Hosted & Managed by</small>
-    <h3>✨ Owner & Admin: Aadhi Dev ✨</h3>
-  </div>
-
-  <p class="welcome-tagline">
-    Let's share friendship and create beautiful memories!
-  </p>
-
-  <p class="welcome-malayalam">
-    സൗഹൃദം പങ്കുവെക്കാം… ഓർമ്മകൾ സൃഷ്ടിക്കാം! 🌸
-  </p>
-</section>
         <div class="hero-copy">
           <p class="eyebrow">WELCOME TO OUR LITTLE WORLD</p>
 
@@ -163,6 +210,7 @@
             Happy<br>Birthday! ♥
           </div>
         </div>
+
       </header>
 
       <!-- STATISTICS -->
