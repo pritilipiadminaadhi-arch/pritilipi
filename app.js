@@ -89,8 +89,8 @@ async function loadProfile() {
     .maybeSingle();
 
   if (error) {
-    console.error(error);
-    showToast("Profile loading failed.");
+    console.error("Profile loading error:", error);
+    showToast("Profile loading failed: " + error.message);
     return;
   }
 
@@ -109,8 +109,8 @@ async function loadProfile() {
       });
 
     if (insertError) {
-      console.error(insertError);
-      showToast("Please complete your profile.");
+      console.error("Profile creation error:", insertError);
+      showToast("Profile creation failed: " + insertError.message);
       return;
     }
 
@@ -122,6 +122,7 @@ async function loadProfile() {
 
     if (reloadError) {
       console.error(reloadError);
+      showToast("Could not reload your profile.");
       return;
     }
 
@@ -687,41 +688,76 @@ function joinPageHTML() {
 async function registerMember(event) {
   event.preventDefault();
 
-  const name = $("signupName").value.trim();
-  const email = $("signupEmail").value.trim();
-  const password = $("signupPassword").value;
+  const name = $("signupName")?.value.trim();
+  const email = $("signupEmail")?.value.trim();
+  const password = $("signupPassword")?.value;
+
+  if (!name || !email || !password) {
+    showToast("Please fill all fields.");
+    return;
+  }
 
   if (name.length < 2) {
     showToast("Please enter your Lipi name.");
     return;
   }
 
-  const button = event.submitter;
-  if (button) button.disabled = true;
-
-  const { data, error } = await supabaseClient.auth.signUp({
-    email,
-    password,
-    options: { data: { display_name:name } }
-  });
-
-  if (button) button.disabled = false;
-
-  if (error) {
-    showToast(error.message);
+  if (password.length < 8) {
+    showToast("Password must contain at least 8 characters.");
     return;
   }
 
-  if (data.session) {
-    currentSession = data.session;
-    await loadProfile();
-    await refreshData();
-    updateAuthView();
-    await openPage("home");
-    startFloatingChatRealtime();
-    showToast("Welcome to Lipi! ❤️");
-  } else {
-    showToast("Account created. Confirm your email, then login.");
+  const button = $("signupForm")?.querySelector('button[type="submit"]');
+
+  try {
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Creating Account...";
+    }
+
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { display_name: name }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      currentSession = data.session;
+
+      await loadProfile();
+
+      if (!currentProfile) {
+        throw new Error(
+          "Your account was created, but your profile could not be loaded. Please try logging in."
+        );
+      }
+
+      await refreshData();
+      updateAuthView();
+      await openPage("home");
+      startFloatingChatRealtime();
+
+      showToast("Welcome to Lipi! ❤️");
+
+    } else {
+      showToast(
+        "Account created! Please check your email and confirm your account, then login."
+      );
+    }
+
+  } catch (error) {
+    console.error("Lipi Signup Error:", error);
+    showToast(error.message || "Account creation failed.");
+
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Create Account ❤️";
+    }
   }
 }
 
@@ -732,30 +768,53 @@ async function registerMember(event) {
 async function loginMember(event) {
   event.preventDefault();
 
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
+  const email = $("loginEmail")?.value.trim();
+  const password = $("loginPassword")?.value;
 
-  const button = event.submitter;
-  if (button) button.disabled = true;
-
-  const { data, error } = await supabaseClient.auth
-    .signInWithPassword({ email, password });
-
-  if (button) button.disabled = false;
-
-  if (error) {
-    showToast(error.message);
+  if (!email || !password) {
+    showToast("Please enter your email and password.");
     return;
   }
 
-  currentSession = data.session;
-  await loadProfile();
-  await refreshData();
-  updateAuthView();
+  const button = $("loginForm")?.querySelector('button[type="submit"]');
 
-  await openPage("home");
-  startFloatingChatRealtime();
-  showToast("Login successful! ❤️");
+  try {
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Logging in...";
+    }
+
+    const { data, error } = await supabaseClient.auth
+      .signInWithPassword({ email, password });
+
+    if (error) throw error;
+
+    currentSession = data.session;
+
+    await loadProfile();
+
+    if (!currentProfile) {
+      throw new Error("Profile could not be loaded. Please try again.");
+    }
+
+    await refreshData();
+    updateAuthView();
+
+    await openPage("home");
+    startFloatingChatRealtime();
+
+    showToast("Login successful! ❤️");
+
+  } catch (error) {
+    console.error("Lipi Login Error:", error);
+    showToast(error.message || "Login failed. Please try again.");
+
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Login";
+    }
+  }
 }
 
 // =====================================
@@ -794,29 +853,32 @@ async function saveProfile(event) {
   const button = event.submitter;
   if (button) button.disabled = true;
 
-  const { error } = await supabaseClient
-    .from("profiles")
-    .upsert({
-      id: currentSession.user.id,
-      display_name:name,
-      bio,
-      birthday_month:month ? Number(month) : null,
-      birthday_day:day,
-      is_public:$("publicProfile").checked
-    }, { onConflict:"id" });
+  try {
+    const { error } = await supabaseClient
+      .from("profiles")
+      .upsert({
+        id: currentSession.user.id,
+        display_name:name,
+        bio,
+        birthday_month:month ? Number(month) : null,
+        birthday_day:day,
+        is_public:$("publicProfile").checked
+      }, { onConflict:"id" });
 
-  if (button) button.disabled = false;
+    if (error) throw error;
 
-  if (error) {
+    await loadProfile();
+    await refreshData();
+    await openPage("join");
+    showToast("Profile saved! ❤️");
+
+  } catch (error) {
     console.error(error);
     showToast("Profile save failed: " + error.message);
-    return;
-  }
 
-  await loadProfile();
-  await refreshData();
-  await openPage("join");
-  showToast("Profile saved! ❤️");
+  } finally {
+    if (button) button.disabled = false;
+  }
 }
 
 // =====================================
@@ -1079,6 +1141,17 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
       members = [];
       birthdays = [];
       wishes = [];
+
+      if (chatChannel) {
+        await supabaseClient.removeChannel(chatChannel);
+        chatChannel = null;
+      }
+
+      if (floatingChatChannel) {
+        await supabaseClient.removeChannel(floatingChatChannel);
+        floatingChatChannel = null;
+      }
+
       document.body.classList.remove("auth-open");
 
       const content = $("contentPage");
@@ -1214,7 +1287,6 @@ async function startLipi() {
     await openPage("home");
     startFloatingChatRealtime();
   } else {
-    // First visit: show only the public Welcome Screen.
     document.body.classList.remove("auth-open");
     updateAuthView();
   }
