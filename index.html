@@ -12,7 +12,6 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
@@ -24,76 +23,11 @@
       SUPABASE_KEY
     );
   </script>
-
-  <style>
-    /* FULL WIDTH WELCOME BANNER */
-    .lipi-full-welcome {
-      width: 100%;
-      min-height: 280px;
-      padding: 40px 20px;
-      text-align: center;
-      background: linear-gradient(135deg, #ffe4f0, #eee5ff, #fff0f5);
-      color: #56305f;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      box-sizing: border-box;
-    }
-
-    .lipi-full-welcome h1 {
-      font-size: clamp(24px, 3vw, 38px);
-      margin: 0;
-      line-height: 1.4;
-    }
-
-    .lipi-full-welcome h2 {
-      font-size: clamp(17px, 2vw, 23px);
-      margin: 5px 0;
-      line-height: 1.7;
-    }
-
-    .lipi-full-welcome .welcome-admin {
-      margin: 10px 0;
-      padding: 12px 25px;
-      background: rgba(255,255,255,0.75);
-      border-radius: 15px;
-    }
-
-    .lipi-full-welcome .welcome-admin p {
-      margin: 0;
-      font-size: 14px;
-    }
-
-    .lipi-full-welcome .welcome-admin h3 {
-      color: #a23b76;
-      font-size: 21px;
-      margin: 8px 0 0;
-    }
-
-    .lipi-full-welcome h4 {
-      font-size: 15px;
-      margin: 3px 0;
-      line-height: 1.7;
-    }
-
-    @media (max-width: 600px) {
-      .lipi-full-welcome {
-        min-height: 260px;
-        padding: 28px 14px;
-      }
-
-      .lipi-full-welcome .welcome-admin h3 {
-        font-size: 18px;
-      }
-    }
-  </style>
 </head>
 
-<body>
+<body class="logged-out">
 
-  <!-- FULL WIDTH WELCOME BANNER -->
+  <!-- PUBLIC WELCOME BOARD -->
   <section class="lipi-full-welcome">
 
     <h1>♥ Welcome to Pratilipi Friends Community!</h1>
@@ -109,12 +43,16 @@
     </div>
 
     <h4>Let's share friendship and create beautiful memories!</h4>
-
     <h4>സൗഹൃദം പങ്കുവെക്കാം… ഓർമ്മകൾ സൃഷ്ടിക്കാം! 🌸</h4>
+
+    <div class="welcome-auth-buttons">
+      <button type="button" id="welcomeLoginBtn">Login</button>
+      <button type="button" id="welcomeSignupBtn">Create Account ❤️</button>
+    </div>
 
   </section>
 
-  <!-- LIPI ALWAYS OPEN GROUP CHAT -->
+  <!-- FLOATING GROUP CHAT -->
   <div id="floatingChat">
     <div class="floating-chat-window">
 
@@ -142,7 +80,6 @@
 
   <div class="app-shell">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
 
       <a class="brand" href="#" aria-label="Lipi home">
@@ -160,7 +97,7 @@
         <button class="nav-link" data-page="wishes">♡ Wish Wall</button>
         <button class="nav-link" data-page="friendship">♧ Friendship Corner</button>
         <button class="nav-link" data-page="guide">📖 How to Use Lipi</button>
-        <button class="nav-link" data-page="join">＋ Join Our Circle</button>
+        <button class="nav-link" data-page="join">＋ My Profile</button>
         <button class="nav-link" data-page="about">ⓘ About Us</button>
       </nav>
 
@@ -176,12 +113,9 @@
 
     </aside>
 
-    <!-- MAIN CONTENT -->
     <main class="main">
 
-      <!-- HERO SECTION -->
       <header class="hero">
-
         <div class="hero-copy">
           <p class="eyebrow">WELCOME TO OUR LITTLE WORLD</p>
 
@@ -198,63 +132,43 @@
 
         <div class="hero-art" aria-hidden="true">
           <div class="balloons"><i></i><i></i><i></i></div>
-
           <div class="cake">
             <div class="candles">♨ ♨ ♨</div>
             <div class="icing"></div>
             <div class="cake-base"></div>
             <div class="plate"></div>
           </div>
-
-          <div class="birthday-sign">
-            Happy<br>Birthday! ♥
-          </div>
+          <div class="birthday-sign">Happy<br>Birthday! ♥</div>
         </div>
-
       </header>
 
-      <!-- STATISTICS -->
       <section class="stats" aria-label="Birthday statistics">
 
         <article class="stat-card">
           <span class="stat-icon">♧</span>
-          <div>
-            <small>Total Friends</small>
-            <strong id="totalFriends">—</strong>
-          </div>
+          <div><small>Total Friends</small><strong id="totalFriends">—</strong></div>
         </article>
 
         <article class="stat-card">
           <span class="stat-icon">🎂</span>
-          <div>
-            <small>This Month’s Birthdays</small>
-            <strong id="monthCount">—</strong>
-          </div>
+          <div><small>This Month’s Birthdays</small><strong id="monthCount">—</strong></div>
         </article>
 
         <article class="stat-card">
           <span class="stat-icon">♧</span>
-          <div>
-            <small>Upcoming Birthdays</small>
-            <strong id="upcomingCount">—</strong>
-          </div>
+          <div><small>Upcoming Birthdays</small><strong id="upcomingCount">—</strong></div>
         </article>
 
         <article class="stat-card highlight">
           <span class="stat-icon">🎁</span>
-          <div>
-            <small>Today’s Birthday</small>
-            <strong id="todayCount">—</strong>
-          </div>
+          <div><small>Today’s Birthday</small><strong id="todayCount">—</strong></div>
         </article>
 
       </section>
 
-      <!-- CALENDAR AND BIRTHDAY -->
       <section class="top-grid">
 
         <article class="panel calendar-panel" id="calendarPanel">
-
           <div class="panel-heading">
             <h2>▦ <span>Birthday Calendar</span></h2>
 
@@ -271,15 +185,12 @@
             <span>🎂 Birthday</span>
             <span class="muted">🎂 Birthdays shared by Lipi members</span>
           </div>
-
         </article>
 
         <article class="panel today-panel">
-
           <div class="ribbon">Today’s Birthday 🎂</div>
 
           <div class="today-content">
-
             <div class="gift-art" aria-hidden="true">🎁</div>
 
             <div class="today-message">
@@ -296,35 +207,28 @@
                 Add Your Wishes 💌
               </button>
             </div>
-
           </div>
         </article>
 
       </section>
 
-      <!-- UPCOMING BIRTHDAYS AND WISH WALL -->
       <section class="bottom-grid">
 
         <article class="panel list-panel">
-
           <div class="panel-heading">
             <h2>♧ <span>Upcoming Birthdays</span></h2>
             <button class="text-btn" data-page="calendar">View All →</button>
           </div>
-
           <div id="upcomingList" class="upcoming-list"></div>
-
         </article>
 
         <article class="panel wish-panel">
-
           <div class="panel-heading">
             <h2>♡ <span>Wish Wall</span></h2>
             <button class="text-btn" data-page="wishes">View All →</button>
           </div>
 
           <div id="homeWishList">
-
             <div class="wish-item">
               <div class="avatar">M</div>
               <div>
@@ -344,13 +248,10 @@
               </div>
               <b>♥</b>
             </div>
-
           </div>
-
         </article>
 
         <article class="panel friendship-panel">
-
           <div class="panel-heading">
             <h2>✦ <span>Friendship Corner</span></h2>
           </div>
@@ -365,23 +266,17 @@
             <span>✓ Memories</span>
             <span>✓ Lipi Family</span>
           </div>
-
         </article>
 
       </section>
 
-      <!-- DYNAMIC CONTENT -->
       <section class="panel content-page hidden" id="contentPage">
-
         <div class="panel-heading">
           <h2 id="contentTitle">Welcome</h2>
         </div>
-
         <div id="contentBody"></div>
-
       </section>
 
-      <!-- FOOTER -->
       <footer class="footer">
         <span>Lipi Birthday Corner | A Little Space for Big Celebrations!</span>
         <strong>Together… Always… ♡</strong>
@@ -391,10 +286,8 @@
     </main>
   </div>
 
-  <!-- TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- JAVASCRIPT -->
   <script src="app.js"></script>
 
 </body>
