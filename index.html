@@ -1,4 +1,4 @@
-```html
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -13,10 +13,8 @@
 
   <link rel="stylesheet" href="styles.css">
 
-  <!-- Supabase Library -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- Supabase Connection -->
   <script>
     const SUPABASE_URL = "https://ltxjukcecttytotxvuqy.supabase.co";
     const SUPABASE_KEY = "sb_publishable_Dv9TCY5UOJhXwcJ675LjiQ_Cckjh6vM";
@@ -28,41 +26,14 @@
   </script>
 </head>
 
->
 <body>
 
-  <!-- LIPI FLOATING GROUP CHAT -->
+  <!-- LIPI ALWAYS OPEN GROUP CHAT -->
   <div id="floatingChat">
-    <button id="floatingChatButton" type="button">
-      💬 Group Chat
-      <span id="chatNotification">●</span>
-    </button>
+    <div class="floating-chat-window">
 
-    <div id="floatingChatWindow" class="floating-chat-window hidden">
       <div class="floating-chat-header">
-        <strong>Lipi Group Chat ❤️</strong>
-        <button id="closeFloatingChat" type="button">−</button>
-
-<!-- LIPI ALWAYS OPEN GROUP CHAT -->
-<div id="floatingChat">
-  <div class="floating-chat-window">
-    <div class="floating-chat-header">
-      <strong>💬 Lipi Group Chat ❤️</strong>
-    </div>
-
-    <div id="floatingChatMessages">
-      <p>Loading messages...</p>
-    </div>
-
-    <form id="floatingChatForm">
-      <input id="floatingChatInput" type="text"
-        maxlength="1000"
-        placeholder="Write a message..."
-        required>
-      <button type="submit">➤</button>
-    </form>
-  </div>
-</div>
+        <strong>💬 Lipi Group Chat ❤️</strong>
       </div>
 
       <div id="floatingChatMessages">
@@ -70,17 +41,21 @@
       </div>
 
       <form id="floatingChatForm">
-        <input id="floatingChatInput"
+        <input
+          id="floatingChatInput"
           type="text"
           maxlength="1000"
           placeholder="Write a message..."
-          required>
+          required
+        >
         <button type="submit">➤</button>
       </form>
+
     </div>
   </div>
 
   <div class="app-shell">
+
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
 
@@ -90,7 +65,6 @@
         <span class="brand-sub">A Little World of Us</span>
       </a>
 
-      <!-- MAIN MENU -->
       <nav class="nav" aria-label="Main navigation">
         <button class="nav-link active" data-page="home">⌂ Home</button>
         <button class="nav-link" data-page="calendar">▦ Birthday Calendar</button>
@@ -119,7 +93,6 @@
     <!-- MAIN CONTENT -->
     <main class="main">
 
-      <!-- HERO -->
       <header class="hero">
         <div class="hero-copy">
           <p class="eyebrow">WELCOME TO OUR LITTLE WORLD</p>
@@ -188,7 +161,7 @@
 
       </section>
 
-      <!-- CALENDAR AND TODAY'S BIRTHDAY -->
+      <!-- CALENDAR AND BIRTHDAY -->
       <section class="top-grid">
 
         <article class="panel calendar-panel" id="calendarPanel">
@@ -222,9 +195,7 @@
 
             <div class="today-message">
               <h2>Happy Birthday! <span>♥</span></h2>
-
               <p class="dear">Dear Friend ❤️</p>
-
               <span class="date-pill" id="todayDate"></span>
 
               <p>
@@ -310,7 +281,7 @@
 
       </section>
 
-      <!-- DYNAMIC CONTENT AREA -->
+      <!-- DYNAMIC CONTENT -->
       <section class="panel content-page hidden" id="contentPage">
 
         <div class="panel-heading">
@@ -331,12 +302,11 @@
     </main>
   </div>
 
-  <!-- TOAST MESSAGE -->
+  <!-- TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- WEBSITE JAVASCRIPT -->
+  <!-- JAVASCRIPT -->
   <script src="app.js"></script>
 
 </body>
 </html>
-```
