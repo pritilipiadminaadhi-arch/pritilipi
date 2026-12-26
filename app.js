@@ -1039,7 +1039,14 @@ async function openPage(page) {
 
     body.innerHTML = joinPageHTML();
 
-    $("signupForm")?.addEventListener("submit", registerMember);
+    const signupForm = $("signupForm");
+
+if (signupForm) {
+  signupForm.addEventListener("submit", function(event) {
+    console.log("Signup button clicked!");
+    registerMember(event);
+  });
+}
     $("loginForm")?.addEventListener("submit", loginMember);
     $("profileForm")?.addEventListener("submit", saveProfile);
     $("logoutBtn")?.addEventListener("click", logoutMember);
