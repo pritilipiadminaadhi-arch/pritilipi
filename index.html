@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8e6f0">
-  <title>Lipi — A Little World of Us</title>
+  <meta name="theme-color" content="#101b48">
+  <title>Lipi — Pratilipi Friendship Community</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,36 +23,389 @@
       SUPABASE_KEY
     );
   </script>
+
+  <style>
+    /* NEW BLUE EYES WELCOME SCREEN */
+
+    .lipi-full-welcome {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 45px 20px;
+      color: white;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 50% 20%, #263f85 0%, transparent 45%),
+        linear-gradient(135deg, #071329, #14265d 55%, #30134d);
+    }
+
+    .welcome-glow {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: #368bff;
+      filter: blur(160px);
+      opacity: .20;
+      top: -180px;
+      left: calc(50% - 250px);
+      pointer-events: none;
+    }
+
+    .welcome-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 850px;
+      padding: 25px;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 28px;
+      background: rgba(5,15,45,.38);
+      box-shadow: 0 20px 70px rgba(0,0,0,.35);
+      backdrop-filter: blur(12px);
+    }
+
+    /* BOY AND GIRL BLUE EYES ILLUSTRATION */
+
+    .couple-art {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      height: 185px;
+      margin: 0 auto 18px;
+    }
+
+    .character {
+      position: relative;
+      width: 135px;
+      height: 155px;
+      overflow: hidden;
+      border-radius: 65px 65px 38px 38px;
+      background: linear-gradient(145deg,#f8d7c7,#d69d9b);
+      box-shadow: 0 0 35px rgba(75,153,255,.25);
+    }
+
+    .character .face {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 48px;
+      height: 90px;
+      border-radius: 45% 45% 48% 48%;
+      background: linear-gradient(135deg,#ffe5d4,#dca9a2);
+    }
+
+    .character .hair {
+      position: absolute;
+      z-index: 2;
+      top: -20px;
+      left: -10px;
+      width: 155px;
+      height: 85px;
+      border-radius: 50% 50% 30% 25%;
+      background: #10152d;
+    }
+
+    .girl .hair {
+      background: #17152f;
+      height: 105px;
+      border-radius: 50% 50% 45% 35%;
+    }
+
+    .girl .hair:after {
+      content: "";
+      position: absolute;
+      right: 2px;
+      top: 45px;
+      width: 30px;
+      height: 115px;
+      background: #17152f;
+      border-radius: 50%;
+    }
+
+    .character .eyes {
+      position: absolute;
+      z-index: 4;
+      top: 75px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 19px;
+    }
+
+    .character .eyes i {
+      display: block;
+      width: 30px;
+      height: 17px;
+      border-radius: 50%;
+      background: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .character .eyes i:after {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 15px;
+      border-radius: 50%;
+      background: radial-gradient(circle,#06142c 25%,#08aaff 50%,#064c9a);
+      left: 9px;
+      top: 1px;
+      box-shadow: 0 0 8px #42c8ff;
+    }
+
+    .character .eyes i:before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: #15152c;
+      z-index: 2;
+    }
+
+    .welcome-small {
+      color: #a9d8ff;
+      letter-spacing: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      margin: 10px 0;
+    }
+
+    .welcome-content h1 {
+      font-family: "Playfair Display",serif;
+      font-size: clamp(30px,5vw,48px);
+      margin: 8px 0;
+      color: #fff;
+    }
+
+    .welcome-content h2 {
+      font-family: "Playfair Display",serif;
+      font-size: clamp(36px,7vw,65px);
+      letter-spacing: 3px;
+      margin: 0;
+      color: #d7edff;
+      text-shadow: 0 0 25px rgba(80,175,255,.7);
+    }
+
+    .welcome-content h3 {
+      font-family: "Playfair Display",serif;
+      font-style: italic;
+      font-size: clamp(24px,4vw,36px);
+      color: #f3aaff;
+      margin: 5px 0 18px;
+    }
+
+    .welcome-malayalam {
+      font-size: 17px;
+      line-height: 1.8;
+      color: #f4eaff;
+    }
+
+    .welcome-admin {
+      margin: 25px auto;
+      color: #c6dcff;
+      letter-spacing: 2px;
+      font-size: 13px;
+    }
+
+    .welcome-admin h3 {
+      color: #ffd98c;
+      font-size: 30px;
+      margin: 8px 0;
+      letter-spacing: 0;
+    }
+
+    .welcome-admin span {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: #d3c4ff;
+    }
+
+    .welcome-tagline {
+      font-family: "Playfair Display",serif;
+      font-style: italic;
+      font-size: 19px;
+      line-height: 1.7;
+      color: #e7eaff;
+    }
+
+    .welcome-auth-buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .welcome-auth-buttons button {
+      min-width: 190px;
+      padding: 14px 25px;
+      border: 1px solid #8ccaff;
+      border-radius: 40px;
+      background: linear-gradient(120deg,#6232d9,#176ce4);
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(60,130,255,.35);
+      transition: .25s;
+    }
+
+    .welcome-auth-buttons button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 30px rgba(100,180,255,.7);
+    }
+
+    body.logged-out .app-shell,
+    body.logged-out #floatingChat {
+      display: none !important;
+    }
+
+    body.logged-out.auth-open .app-shell {
+      display: block !important;
+      padding-right: 0 !important;
+      min-height: auto;
+      background: transparent;
+    }
+
+    body.logged-out.auth-open .sidebar {
+      display: none !important;
+    }
+
+    body.logged-out.auth-open .main {
+      padding: 15px;
+    }
+
+    body.logged-out.auth-open .main > *:not(#contentPage) {
+      display: none !important;
+    }
+
+    body.logged-out.auth-open #contentPage {
+      display: block !important;
+      max-width: 650px;
+      min-height: auto;
+      margin: 15px auto 30px;
+      padding: 22px;
+      background: #fff8f5;
+      border: 1px solid #efd4e0;
+      border-radius: 20px;
+    }
+
+    body:not(.logged-out) .lipi-full-welcome {
+      display: none !important;
+    }
+
+    @media(max-width:600px) {
+      .lipi-full-welcome {
+        padding: 20px 12px;
+      }
+
+      .welcome-content {
+        padding: 18px 12px;
+      }
+
+      .couple-art {
+        height: 145px;
+      }
+
+      .character {
+        width: 110px;
+        height: 125px;
+      }
+
+      .character .face {
+        top: 43px;
+      }
+
+      .character .eyes {
+        top: 67px;
+      }
+
+      .welcome-auth-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .welcome-auth-buttons button {
+        width: 100%;
+        max-width: 280px;
+      }
+    }
+  </style>
 </head>
 
 <body class="logged-out">
 
   <!-- PUBLIC WELCOME BOARD -->
+
   <section class="lipi-full-welcome">
 
-    <h1>♥ Welcome to Pratilipi Friends Community!</h1>
+    <div class="welcome-glow"></div>
 
-    <h2>
-      പ്രതിലിപിയിലെ സുഹൃത്ത് കൂട്ടായ്മയിലേക്ക്
-      ഹൃദയം നിറഞ്ഞ സ്വാഗതം! ❤️
-    </h2>
+    <div class="welcome-content">
 
-    <div class="welcome-admin">
-      <p>Hosted &amp; Managed by</p>
-      <h3>✨ Owner &amp; Admin: Aadhi Dev ✨</h3>
+      <div class="couple-art" aria-label="Boy and girl with blue eyes">
+
+        <div class="character boy">
+          <div class="hair"></div>
+          <div class="face"></div>
+          <div class="eyes"><i></i><i></i></div>
+        </div>
+
+        <div class="character girl">
+          <div class="hair"></div>
+          <div class="face"></div>
+          <div class="eyes"><i></i><i></i></div>
+        </div>
+
+      </div>
+
+      <p class="welcome-small">♡ A WORLD OF FRIENDSHIP ♡</p>
+
+      <h1>Welcome to</h1>
+      <h2>PRATILIPI</h2>
+      <h3>Friendship Community ♡</h3>
+
+      <p class="welcome-malayalam">
+        പ്രതിലിപിയിലെ സൗഹൃദ കൂട്ടായ്മയിലേക്ക്<br>
+        ഹൃദയം നിറഞ്ഞ സ്വാഗതം! ❤️
+      </p>
+
+      <div class="welcome-admin">
+        <p>✦ HOSTED &amp; MANAGED BY ✦</p>
+        <h3>Aadhi Dev</h3>
+        <span>OWNER &amp; ADMIN</span>
+      </div>
+
+      <p class="welcome-tagline">
+        Together in Friendship,<br>
+        Forever in Memories! 🌸
+      </p>
+
+      <p class="welcome-malayalam">
+        സൗഹൃദം പങ്കുവെക്കാം… ഓർമ്മകൾ സൃഷ്ടിക്കാം! 💙
+      </p>
+
+      <div class="welcome-auth-buttons">
+        <button type="button" id="welcomeLoginBtn">LOGIN ♡</button>
+        <button type="button" id="welcomeSignupBtn">CREATE ACCOUNT ♡</button>
+      </div>
+
     </div>
-
-    <h4>Let's share friendship and create beautiful memories!</h4>
-    <h4>സൗഹൃദം പങ്കുവെക്കാം… ഓർമ്മകൾ സൃഷ്ടിക്കാം! 🌸</h4>
-
-    <div class="welcome-auth-buttons">
-      <button type="button" id="welcomeLoginBtn">Login</button>
-      <button type="button" id="welcomeSignupBtn">Create Account ❤️</button>
-    </div>
-
   </section>
 
+
   <!-- FLOATING GROUP CHAT -->
+
   <div id="floatingChat">
     <div class="floating-chat-window">
 
@@ -77,6 +430,9 @@
 
     </div>
   </div>
+
+
+  <!-- MAIN LIPI APPLICATION -->
 
   <div class="app-shell">
 
@@ -113,6 +469,7 @@
 
     </aside>
 
+
     <main class="main">
 
       <header class="hero">
@@ -142,6 +499,7 @@
         </div>
       </header>
 
+
       <section class="stats" aria-label="Birthday statistics">
 
         <article class="stat-card">
@@ -166,6 +524,7 @@
 
       </section>
 
+
       <section class="top-grid">
 
         <article class="panel calendar-panel" id="calendarPanel">
@@ -186,6 +545,7 @@
             <span class="muted">🎂 Birthdays shared by Lipi members</span>
           </div>
         </article>
+
 
         <article class="panel today-panel">
           <div class="ribbon">Today’s Birthday 🎂</div>
@@ -212,6 +572,7 @@
 
       </section>
 
+
       <section class="bottom-grid">
 
         <article class="panel list-panel">
@@ -221,6 +582,7 @@
           </div>
           <div id="upcomingList" class="upcoming-list"></div>
         </article>
+
 
         <article class="panel wish-panel">
           <div class="panel-heading">
@@ -251,6 +613,7 @@
           </div>
         </article>
 
+
         <article class="panel friendship-panel">
           <div class="panel-heading">
             <h2>✦ <span>Friendship Corner</span></h2>
@@ -270,12 +633,14 @@
 
       </section>
 
+
       <section class="panel content-page hidden" id="contentPage">
         <div class="panel-heading">
           <h2 id="contentTitle">Welcome</h2>
         </div>
         <div id="contentBody"></div>
       </section>
+
 
       <footer class="footer">
         <span>Lipi Birthday Corner | A Little Space for Big Celebrations!</span>
@@ -285,6 +650,7 @@
 
     </main>
   </div>
+
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
