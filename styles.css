@@ -1038,3 +1038,55 @@ button {
   font-size: 14px;
   font-weight: 600;
 }
+/* FULL SCREEN WIDTH WELCOME */
+
+.lipi-full-welcome {
+  width: 100%;
+  min-height: 280px;
+  padding: 45px 20px;
+  text-align: center;
+  background: linear-gradient(135deg, #ffe4f0, #eee5ff, #fff0f5);
+  color: #56305f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.lipi-full-welcome h1 {
+  font-size: clamp(24px, 3vw, 38px);
+  margin: 0;
+}
+
+.lipi-full-welcome h2 {
+  font-size: clamp(17px, 2vw, 23px);
+  margin: 5px 0;
+}
+
+.welcome-admin {
+  margin: 12px 0;
+}
+
+.welcome-admin p {
+  margin: 0;
+}
+
+.welcome-admin h3 {
+  color: #a23b76;
+  font-size: 21px;
+  margin: 8px 0;
+}
+
+.lipi-full-welcome h4 {
+  font-size: 15px;
+  margin: 3px 0;
+}
+
+@media (max-width: 600px) {
+  .lipi-full-welcome {
+    min-height: 260px;
+    padding: 30px 15px;
+  }
+}
