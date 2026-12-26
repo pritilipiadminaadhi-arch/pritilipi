@@ -686,6 +686,7 @@ function joinPageHTML() {
 async function registerMember(event) {
   event.preventDefault();
 
+  alert("Create Account button is working!");
   const name = $("signupName")?.value.trim();
   const email = $("signupEmail")?.value.trim().toLowerCase();
   const password = $("signupPassword")?.value;
