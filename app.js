@@ -1,4 +1,4 @@
-```javascript
+
 // =====================================
 // LIPI - A LITTLE WORLD OF US ❤️
 // SUPABASE MEMBER SYSTEM
@@ -13,6 +13,7 @@ let members = [];
 let birthdays = [];
 let wishes = [];
 let chatChannel = null;
+let floatingChatChannel = null;
 
 const monthNames = [
   "January","February","March","April","May","June",
@@ -44,6 +45,28 @@ function requireLogin() {
 }
 
 // =====================================
+// AUTH VIEW
+// =====================================
+
+function updateAuthView() {
+  document.body.classList.toggle("logged-out", !currentSession);
+
+  document.querySelectorAll(".top-grid, .bottom-grid")
+    .forEach(el => {
+      el.classList.toggle("hidden", !currentSession);
+    });
+
+  document.querySelectorAll(".nav-link").forEach(el => {
+    el.classList.toggle("hidden", !currentSession);
+  });
+
+  const chat = $("floatingChat");
+  if (chat) {
+    chat.classList.toggle("hidden", !currentSession);
+  }
+}
+
+// =====================================
 // PROFILE
 // =====================================
 
@@ -67,7 +90,6 @@ async function loadProfile() {
 
   currentProfile = data;
 
-  // Create a basic profile if one does not exist.
   if (!currentProfile) {
     const name =
       currentSession.user.user_metadata?.display_name || "Lipi Member";
@@ -97,7 +119,7 @@ async function loadProfile() {
 }
 
 // =====================================
-// LOAD MEMBERS AND BIRTHDAYS
+// MEMBERS AND BIRTHDAYS
 // =====================================
 
 async function loadMembers() {
@@ -183,7 +205,7 @@ function renderCalendar() {
 }
 
 // =====================================
-// DASHBOARD STATISTICS
+// STATISTICS
 // =====================================
 
 function renderStats() {
@@ -430,6 +452,8 @@ async function deleteWish(id) {
 // =====================================
 
 async function loadChatMessages() {
+  if (!requireLogin()) return;
+
   const { data, error } = await supabaseClient
     .from("chat_messages")
     .select("id,sender_id,sender_name,message,created_at")
@@ -518,20 +542,16 @@ function subscribeChat() {
 
   chatChannel = supabaseClient
     .channel("lipi-chat-live")
-    .on(
-      "postgres_changes",
-      {
-        event:"*",
-        schema:"public",
-        table:"chat_messages"
-      },
-      () => loadChatMessages()
-    )
+    .on("postgres_changes", {
+      event:"*",
+      schema:"public",
+      table:"chat_messages"
+    }, () => loadChatMessages())
     .subscribe();
 }
 
 // =====================================
-// JOIN PAGE
+// JOIN / LOGIN PAGE
 // =====================================
 
 function joinPageHTML() {
@@ -664,7 +684,8 @@ async function registerMember(event) {
     currentSession = data.session;
     await loadProfile();
     await refreshData();
-    openPage("join");
+    updateAuthView();
+    await openPage("home");
     showToast("Welcome to Lipi! ❤️");
   } else {
     showToast("Account created. Confirm your email, then login.");
@@ -697,8 +718,9 @@ async function loginMember(event) {
   currentSession = data.session;
   await loadProfile();
   await refreshData();
+  updateAuthView();
 
-  openPage("join");
+  await openPage("home");
   showToast("Login successful! ❤️");
 }
 
@@ -708,6 +730,8 @@ async function loginMember(event) {
 
 async function saveProfile(event) {
   event.preventDefault();
+
+  if (!requireLogin()) return;
 
   const name = $("profileName").value.trim();
   const bio = $("profileBio").value.trim();
@@ -757,7 +781,7 @@ async function saveProfile(event) {
 
   await loadProfile();
   await refreshData();
-  openPage("join");
+  await openPage("join");
   showToast("Profile saved! ❤️");
 }
 
@@ -766,16 +790,21 @@ async function saveProfile(event) {
 // =====================================
 
 async function logoutMember() {
-  if (chatChannel) {
-    await supabaseClient.removeChannel(chatChannel);
-    chatChannel = null;
-  }
-
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
     showToast(error.message);
     return;
+  }
+
+  if (chatChannel) {
+    await supabaseClient.removeChannel(chatChannel);
+    chatChannel = null;
+  }
+
+  if (floatingChatChannel) {
+    await supabaseClient.removeChannel(floatingChatChannel);
+    floatingChatChannel = null;
   }
 
   currentSession = null;
@@ -784,14 +813,13 @@ async function logoutMember() {
   birthdays = [];
   wishes = [];
 
-  renderCalendar();
-  renderStats();
-  openPage("join");
+  updateAuthView();
+  await openPage("join");
   showToast("Logged out.");
 }
 
 // =====================================
-// GUIDE PAGE
+// GUIDE AND STATIC PAGES
 // =====================================
 
 const guideHTML = `
@@ -810,10 +838,6 @@ const guideHTML = `
   <p>സൗഹൃദവും ബഹുമാനവും കരുതലും നമ്മുടെ Lipi-യുടെ അടിസ്ഥാനം. ❤️</p>
 `;
 
-// =====================================
-// STATIC PAGES
-// =====================================
-
 const pages = {
   calendar: ["Birthday Calendar", "<p>Explore birthdays of members who have chosen to share their profiles.</p>"],
   friendship: ["Friendship Corner", "<h3>Our Story ❤️</h3><p>Different people, different stories, one lovely circle.</p><h3>Memory Book</h3><p>A place for friendship and happy memories.</p>"],
@@ -829,6 +853,10 @@ async function refreshData() {
   if (currentSession) {
     await loadMembers();
     await loadWishes();
+  } else {
+    members = [];
+    birthdays = [];
+    wishes = [];
   }
 
   renderCalendar();
@@ -840,8 +868,14 @@ async function refreshData() {
 // =====================================
 
 async function openPage(page) {
+  if (!currentSession && page !== "join") {
+    page = "join";
+  }
+
   const content = $("contentPage");
   if (!content) return;
+
+  updateAuthView();
 
   document.querySelectorAll(".nav-link").forEach(button => {
     button.classList.toggle("active", button.dataset.page === page);
@@ -850,7 +884,7 @@ async function openPage(page) {
   const top = document.querySelector(".top-grid");
   const bottom = document.querySelector(".bottom-grid");
 
-  if (page === "home") {
+  if (page === "home" && currentSession) {
     content.classList.add("hidden");
     top?.classList.remove("hidden");
     bottom?.classList.remove("hidden");
@@ -866,9 +900,15 @@ async function openPage(page) {
   const title = $("contentTitle");
   const body = $("contentBody");
 
+  if (!title || !body) return;
+
   if (page === "join") {
-    title.textContent = "Join Our Circle ❤️";
+    title.textContent = currentSession
+      ? "My Lipi Profile ❤️"
+      : "Welcome to Lipi ❤️";
+
     body.innerHTML = joinPageHTML();
+
     $("signupForm")?.addEventListener("submit", registerMember);
     $("loginForm")?.addEventListener("submit", loginMember);
     $("profileForm")?.addEventListener("submit", saveProfile);
@@ -876,21 +916,25 @@ async function openPage(page) {
   }
 
   else if (page === "members") {
+    if (!requireLogin()) return;
     title.textContent = "Our Members ❤️";
     await loadMembers();
     body.innerHTML = membersPageHTML();
   }
 
   else if (page === "birthday") {
+    if (!requireLogin()) return;
     title.textContent = "My Birthday 🎂";
     body.innerHTML = birthdayPageHTML();
     $("editBirthdayBtn")?.addEventListener("click", () => openPage("join"));
   }
 
   else if (page === "wishes") {
+    if (!requireLogin()) return;
     title.textContent = "Birthday Wish Wall ❤️";
     await loadWishes();
     body.innerHTML = wishesPageHTML();
+
     $("sendWish")?.addEventListener("click", sendWish);
 
     document.querySelectorAll(".delete-wish").forEach(button => {
@@ -901,24 +945,25 @@ async function openPage(page) {
   }
 
   else if (page === "chat") {
+    if (!requireLogin()) return;
     title.textContent = "Lipi Group Chat 💬";
     body.innerHTML = chatPageHTML();
 
-    if (currentSession) {
-      await loadChatMessages();
-      subscribeChat();
-    }
+    await loadChatMessages();
+    subscribeChat();
 
     $("chatForm")?.addEventListener("submit", sendChatMessage);
   }
 
   else if (page === "calendar") {
+    if (!requireLogin()) return;
     title.textContent = pages.calendar[0];
     body.innerHTML = pages.calendar[1];
     renderCalendar();
   }
 
   else if (pages[page]) {
+    if (!requireLogin()) return;
     title.textContent = pages[page][0];
     body.innerHTML = pages[page][1];
   }
@@ -946,11 +991,13 @@ document.querySelectorAll("[data-page]").forEach(button => {
 // =====================================
 
 $("prevMonth")?.addEventListener("click", () => {
+  if (!requireLogin()) return;
   shownMonth.setMonth(shownMonth.getMonth() - 1);
   renderCalendar();
 });
 
 $("nextMonth")?.addEventListener("click", () => {
+  if (!requireLogin()) return;
   shownMonth.setMonth(shownMonth.getMonth() + 1);
   renderCalendar();
 });
@@ -961,61 +1008,38 @@ $("nextMonth")?.addEventListener("click", () => {
 
 supabaseClient.auth.onAuthStateChange((_event, session) => {
   currentSession = session;
+
   setTimeout(async () => {
+    updateAuthView();
+
     if (currentSession) {
       await loadProfile();
       await refreshData();
+      await openPage("home");
     } else {
       currentProfile = null;
       members = [];
       birthdays = [];
       wishes = [];
-      renderCalendar();
-      renderStats();
+      await openPage("join");
     }
   }, 0);
 });
 
 // =====================================
-// START LIPI
+// FLOATING CHAT
 // =====================================
-
-async function startLipi() {
-  const { data, error } = await supabaseClient.auth.getSession();
-
-  if (error) {
-    console.error(error);
-    showToast("Could not check login status.");
-  }
-
-  currentSession = data?.session || null;
-
-  if (currentSession) {
-    await loadProfile();
-    await refreshData();
-  } else {
-    renderCalendar();
-    renderStats();
-  }
-}
-
-startLipi();
-```
-
-// =====================================
-// ALWAYS VISIBLE FLOATING CHAT
-// =====================================
-
-let floatingChatChannel = null;
 
 async function loadFloatingMessages() {
+  if (!requireLogin()) return;
+
   const box = $("floatingChatMessages");
-  if (!box || !currentSession) return;
+  if (!box) return;
 
   const { data, error } = await supabaseClient
     .from("chat_messages")
     .select("id,sender_id,sender_name,message,created_at")
-    .order("created_at", { ascending: true })
+    .order("created_at", { ascending:true })
     .limit(100);
 
   if (error) {
@@ -1038,11 +1062,7 @@ async function loadFloatingMessages() {
 async function sendFloatingMessage(event) {
   event.preventDefault();
 
-  if (!currentSession) {
-    showToast("Please login to use Group Chat.");
-    openPage("join");
-    return;
-  }
+  if (!requireLogin()) return;
 
   if (!currentProfile?.display_name) {
     showToast("Please save your profile first.");
@@ -1072,42 +1092,19 @@ async function sendFloatingMessage(event) {
 }
 
 function startFloatingChatRealtime() {
-  if (floatingChatChannel) return;
+  if (floatingChatChannel || !currentSession) return;
 
   floatingChatChannel = supabaseClient
     .channel("lipi-floating-chat")
-    .on(
-      "postgres_changes",
-      {
-        event: "*",
-        schema: "public",
-        table: "chat_messages"
-      },
-      () => loadFloatingMessages()
-    )
+    .on("postgres_changes", {
+      event:"*",
+      schema:"public",
+      table:"chat_messages"
+    }, () => loadFloatingMessages())
     .subscribe();
 }
 
 function setupFloatingChat() {
-  $("floatingChatButton")?.addEventListener("click", async () => {
-    const win = $("floatingChatWindow");
-    win?.classList.toggle("hidden");
-
-    if (!win?.classList.contains("hidden")) {
-      if (!currentSession) {
-        showToast("Please login to use Group Chat.");
-        openPage("join");
-        return;
-      }
-
-      await loadFloatingMessages();
-    }
-  });
-
-  $("closeFloatingChat")?.addEventListener("click", () => {
-    $("floatingChatWindow")?.classList.add("hidden");
-  });
-
   $("floatingChatForm")?.addEventListener(
     "submit",
     sendFloatingMessage
@@ -1119,3 +1116,31 @@ function setupFloatingChat() {
 }
 
 setupFloatingChat();
+
+// =====================================
+// START LIPI
+// =====================================
+
+async function startLipi() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    console.error(error);
+    showToast("Could not check login status.");
+  }
+
+  currentSession = data?.session || null;
+
+  updateAuthView();
+
+  if (currentSession) {
+    await loadProfile();
+    await refreshData();
+    await openPage("home");
+    startFloatingChatRealtime();
+  } else {
+    await openPage("join");
+  }
+}
+
+startLipi();
