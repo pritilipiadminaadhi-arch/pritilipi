@@ -806,7 +806,12 @@ async function registerMember(event) {
       $("loginPassword").focus();
     }
 
-    alert("Account Created Successfully! ❤️");
+    alert(
+  "📩 നമ്മുടെ ലോകത്തിലേക്ക് സ്വാഗതം! ❤️\n\n" +
+  "നിങ്ങളുടെ Email വിലാസത്തിലേക്ക് സ്ഥിരീകരണ ലിങ്ക് അയച്ചിട്ടുണ്ട്.\n\n" +
+  "Inbox അല്ലെങ്കിൽ Spam ഫോൾഡർ പരിശോധിച്ച് Email-ൽ ലഭിച്ച Confirm your email ലിങ്കിൽ ക്ലിക്ക് ചെയ്യുക.\n\n" +
+  "സ്ഥിരീകരണം പൂർത്തിയായ ശേഷം നമ്മുടെ ലോകത്തിലേക്ക് Login ചെയ്യാം. 🥰"
+);
 
     $("loginSection")?.scrollIntoView({
       behavior: "smooth",
