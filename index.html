@@ -28,6 +28,34 @@
   </script>
 </head>
 
+<!-- LIPI FLOATING GROUP CHAT -->
+<div id="floatingChat">
+  <button id="floatingChatButton" type="button">
+    💬 Group Chat
+    <span id="chatNotification">●</span>
+  </button>
+
+  <div id="floatingChatWindow" class="floating-chat-window hidden">
+    <div class="floating-chat-header">
+      <strong>Lipi Group Chat ❤️</strong>
+      <button id="closeFloatingChat" type="button">−</button>
+    </div>
+
+    <div id="floatingChatMessages">
+      <p>Loading messages...</p>
+    </div>
+
+    <form id="floatingChatForm">
+      <input id="floatingChatInput"
+        type="text"
+        maxlength="1000"
+        placeholder="Write a message..."
+        required>
+      <button type="submit">➤</button>
+    </form>
+  </div>
+</div>
+
 <body>
   <div class="app-shell">
 
