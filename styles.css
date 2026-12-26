@@ -186,3 +186,211 @@ button:disabled {
     padding: 11px 18px;
   }
 }
+
+/* ==================================
+   LIPI AUTH PAGE - PREMIUM DESIGN
+================================== */
+
+#contentPage {
+  animation: lipiPageIn .55s ease;
+}
+
+@keyframes lipiPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Auth Card */
+
+#contentPage .panel {
+  max-width: 520px;
+  margin: 25px auto;
+  padding: 32px 28px !important;
+  border-radius: 25px !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.97),
+    rgba(245,239,255,.96)
+  ) !important;
+  border: 1px solid rgba(255,255,255,.9);
+  box-shadow:
+    0 15px 45px rgba(90,45,140,.13),
+    inset 0 1px 0 white;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative glow */
+
+#contentPage .panel::before {
+  content: "❤️";
+  position: absolute;
+  right: 22px;
+  top: 18px;
+  font-size: 25px;
+  opacity: .13;
+}
+
+/* Main Heading */
+
+#contentTitle {
+  text-align: center;
+  font-size: 27px;
+  font-weight: 900;
+  color: #6936a5;
+  margin: 15px 0;
+}
+
+#contentPage .panel h2 {
+  text-align: center;
+  color: #7136a7;
+  font-size: 25px;
+  font-weight: 900;
+  margin: 20px 0;
+}
+
+#contentPage .panel h3 {
+  color: #7136a7;
+  font-size: 19px;
+  font-weight: 800;
+  margin: 22px 0 15px;
+}
+
+/* Labels */
+
+#contentPage .form-row label {
+  display: block;
+  color: #514466;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  letter-spacing: .3px;
+}
+
+/* Input Fields */
+
+#contentPage .form-row input:not([type="checkbox"]),
+#contentPage .form-row textarea,
+#contentPage .form-row select {
+  width: 100%;
+  padding: 15px 16px;
+  border: 1.5px solid #e6d9f5;
+  border-radius: 14px;
+  background: #fff;
+  color: #38264d;
+  font-size: 15px;
+  outline: none;
+  transition: .25s ease;
+  box-shadow: 0 4px 12px rgba(100,50,150,.04);
+}
+
+#contentPage .form-row input:focus,
+#contentPage .form-row textarea:focus,
+#contentPage .form-row select:focus {
+  border-color: #9b62d5;
+  box-shadow: 0 0 0 4px rgba(155,98,213,.13);
+  transform: translateY(-2px);
+}
+
+#contentPage .form-row {
+  margin-bottom: 18px;
+}
+
+/* Buttons */
+
+#contentPage .primary-btn {
+  width: 100%;
+  padding: 15px 20px;
+  border: none;
+  border-radius: 15px;
+  color: white;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .4px;
+  cursor: pointer;
+  background: linear-gradient(120deg,#7540bb,#bd58b8,#ec76a7);
+  box-shadow: 0 8px 20px rgba(130,65,180,.25);
+  transition: .3s ease;
+}
+
+#contentPage .primary-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 25px rgba(130,65,180,.32);
+  filter: brightness(1.05);
+}
+
+#contentPage .primary-btn:active {
+  transform: scale(.98);
+}
+
+/* Back to Welcome */
+
+#backWelcomeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  margin-bottom: 15px;
+  border: 1px solid #e4d3f5;
+  border-radius: 30px;
+  background: #f5edff;
+  color: #7136a7;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+#backWelcomeBtn:hover {
+  background: #7136a7;
+  color: white;
+  transform: translateX(-3px);
+}
+
+/* Divider */
+
+#contentPage .panel hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    #d9c4ef,
+    transparent
+  );
+  margin: 28px 0;
+}
+
+/* Form spacing */
+
+#contentPage .panel form {
+  margin-top: 15px;
+}
+
+/* Mobile */
+
+@media(max-width:600px) {
+  #contentPage .panel {
+    margin: 15px 10px;
+    padding: 25px 19px !important;
+    border-radius: 21px !important;
+  }
+
+  #contentTitle {
+    font-size: 23px;
+  }
+
+  #contentPage .panel h2 {
+    font-size: 22px;
+  }
+
+  #contentPage .primary-btn {
+    padding: 14px;
+  }
+}
