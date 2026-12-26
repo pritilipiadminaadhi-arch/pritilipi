@@ -993,3 +993,48 @@ button {
     bottom: calc(45vh + 25px);
   }
 }
+/* LIPI WELCOME SECTION */
+
+.lipi-welcome {
+  text-align: center;
+  padding: 28px 20px;
+  margin: 22px 0;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #fff0f6, #f1eaff);
+  border: 1px solid #f4d5e8;
+  color: #56305f;
+}
+
+.lipi-welcome h2 {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.welcome-malayalam {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.welcome-admin {
+  margin: 18px auto;
+  padding: 15px;
+  max-width: 420px;
+  background: rgba(255,255,255,0.75);
+  border-radius: 15px;
+}
+
+.welcome-admin small {
+  color: #805c80;
+}
+
+.welcome-admin h3 {
+  color: #a23b76;
+  font-size: 19px;
+  margin: 8px 0 0;
+}
+
+.welcome-tagline {
+  font-size: 14px;
+  font-weight: 600;
+}
