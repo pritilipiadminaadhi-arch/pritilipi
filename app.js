@@ -15,6 +15,9 @@ let wishes = [];
 let chatChannel = null;
 let floatingChatChannel = null;
 
+// Prevent automatic Home navigation during signup
+let isSigningUp = false;
+
 const monthNames = [
   "January","February","March","April","May","June",
   "July","August","September","October","November","December"
@@ -22,23 +25,33 @@ const monthNames = [
 
 const $ = id => document.getElementById(id);
 
+// =====================================
+// HELPERS
+// =====================================
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[c]);
 }
 
 function showToast(message) {
   const t = $("toast");
   if (!t) return;
+
   t.textContent = message;
   t.classList.add("show");
+
   setTimeout(() => t.classList.remove("show"), 3000);
 }
 
 function requireLogin() {
   if (currentSession) return true;
+
   showToast("Please login to continue.");
   openPage("join");
   return false;
@@ -67,7 +80,10 @@ function updateAuthView() {
   });
 
   const chat = $("floatingChat");
-  if (chat) chat.classList.toggle("hidden", !loggedIn);
+
+  if (chat) {
+    chat.classList.toggle("hidden", !loggedIn);
+  }
 }
 
 // =====================================
@@ -112,11 +128,12 @@ async function loadProfile() {
       return;
     }
 
-    const { data: newProfile, error: reloadError } = await supabaseClient
-      .from("profiles")
-      .select("*")
-      .eq("id", currentSession.user.id)
-      .maybeSingle();
+    const { data: newProfile, error: reloadError } =
+      await supabaseClient
+        .from("profiles")
+        .select("*")
+        .eq("id", currentSession.user.id)
+        .maybeSingle();
 
     if (reloadError) {
       console.error(reloadError);
@@ -206,7 +223,7 @@ function renderCalendar() {
     html += `
       <div class="day-cell ${isToday ? "today" : ""} ${hasBirthday ? "has-birthday" : ""}">
         ${day}
-        ${hasBirthday ? '<span>🎂</span>' : ""}
+        ${hasBirthday ? "<span>🎂</span>" : ""}
       </div>
     `;
   }
@@ -259,7 +276,8 @@ function renderStats() {
 
   if ($("todayDate")) {
     $("todayDate").textContent = today.toLocaleDateString("en-GB", {
-      day:"numeric", month:"long"
+      day:"numeric",
+      month:"long"
     });
   }
 
@@ -529,6 +547,7 @@ async function sendChatMessage(event) {
   }
 
   const message = $("chatText")?.value.trim();
+
   if (!message) return;
 
   const { error } = await supabaseClient
@@ -634,47 +653,51 @@ function joinPageHTML() {
 
       <h2>Join Our Lipi Family ❤️</h2>
 
-      <h3>Create Your Account</h3>
+      <div id="signupSection">
+        <h3>Create Your Account</h3>
 
-      <form id="signupForm">
-        <div class="form-row">
-          <label>Your Lipi / Pen Name</label>
-          <input id="signupName" required maxlength="60">
-        </div>
+        <form id="signupForm">
+          <div class="form-row">
+            <label>Your Lipi / Pen Name</label>
+            <input id="signupName" required maxlength="60">
+          </div>
 
-        <div class="form-row">
-          <label>Email Address</label>
-          <input type="email" id="signupEmail" required>
-        </div>
+          <div class="form-row">
+            <label>Email Address</label>
+            <input type="email" id="signupEmail" required>
+          </div>
 
-        <div class="form-row">
-          <label>Create Password</label>
-          <input type="password" id="signupPassword"
-            minlength="8" required>
-        </div>
+          <div class="form-row">
+            <label>Create Password</label>
+            <input type="password" id="signupPassword"
+              minlength="8" required>
+          </div>
 
-        <button type="submit" class="primary-btn">
-          Create Account ❤️
-        </button>
-      </form>
+          <button type="submit" class="primary-btn">
+            Create Account ❤️
+          </button>
+        </form>
+      </div>
 
-      <hr>
+      <div id="loginSection">
+        <hr>
 
-      <h3>Already a Member?</h3>
+        <h3 id="loginHeading">Already a Member?</h3>
 
-      <form id="loginForm">
-        <div class="form-row">
-          <label>Email Address</label>
-          <input type="email" id="loginEmail" required>
-        </div>
+        <form id="loginForm">
+          <div class="form-row">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" required>
+          </div>
 
-        <div class="form-row">
-          <label>Password</label>
-          <input type="password" id="loginPassword" required>
-        </div>
+          <div class="form-row">
+            <label>Password</label>
+            <input type="password" id="loginPassword" required>
+          </div>
 
-        <button type="submit" class="primary-btn">Login</button>
-      </form>
+          <button type="submit" class="primary-btn">Login</button>
+        </form>
+      </div>
     </div>
   `;
 }
@@ -682,7 +705,6 @@ function joinPageHTML() {
 // =====================================
 // SIGN UP
 // =====================================
-
 
 async function registerMember(event) {
   event.preventDefault();
@@ -696,12 +718,18 @@ async function registerMember(event) {
     return;
   }
 
+  if (name.length < 2) {
+    alert("Please enter a valid Lipi name.");
+    return;
+  }
+
   if (password.length < 8) {
     alert("Password must contain at least 8 characters.");
     return;
   }
 
-  const button = $("signupForm")?.querySelector('button[type="submit"]');
+  const button = $("signupForm")
+    ?.querySelector('button[type="submit"]');
 
   try {
     if (button) {
@@ -709,40 +737,84 @@ async function registerMember(event) {
       button.textContent = "Creating Account...";
     }
 
+    isSigningUp = true;
+
     const { data, error } = await supabaseClient.auth.signUp({
       email,
       password,
       options: {
-        data: { display_name: name }
+        data: {
+          display_name: name
+        }
       }
     });
 
     if (error) throw error;
 
+    // Keep signup from automatically opening Home.
+    if (data.session) {
+      const { error: signOutError } =
+        await supabaseClient.auth.signOut();
+
+      if (signOutError) throw signOutError;
+    }
+
+    currentSession = null;
+    currentProfile = null;
+
+    isSigningUp = false;
+
+    updateAuthView();
+
+    // Show Login form after successful signup.
+    const signupSection = $("signupSection");
+    const loginSection = $("loginSection");
+
+    if (signupSection) {
+      signupSection.classList.add("hidden");
+    }
+
+    if (loginSection) {
+      loginSection.classList.remove("hidden");
+    }
+
+    const loginEmail = $("loginEmail");
+
+    if (loginEmail) {
+      loginEmail.value = email;
+    }
+
+    const loginHeading = $("loginHeading");
+
+    if (loginHeading) {
+      loginHeading.textContent =
+        "Account Created Successfully! Now Login ❤️";
+    }
+
+    const loginPassword = $("loginPassword");
+
+    if (loginPassword) {
+      loginPassword.value = "";
+      loginPassword.focus();
+    }
+
     alert("Account Created Successfully! ❤️");
 
-    const signupForm = $("signupForm");
-    const loginForm = $("loginForm");
-
-    if (signupForm) signupForm.classList.add("hidden");
-    if (loginForm) loginForm.classList.remove("hidden");
-
-    if ($("loginEmail")) {
-      $("loginEmail").value = email;
-    }
-
-    const heading = loginForm?.previousElementSibling;
-    if (heading) {
-      heading.textContent = "Account Created! Now Login ❤️";
-    }
-
-    loginForm?.scrollIntoView({
+    loginSection?.scrollIntoView({
       behavior: "smooth",
       block: "center"
     });
 
+    // If email confirmation is enabled, remind the member.
+    if (!data.session) {
+      showToast("Please confirm your email before logging in.");
+    }
+
   } catch (error) {
     console.error("Signup Error:", error);
+
+    isSigningUp = false;
+
     alert("Account creation failed: " + error.message);
 
   } finally {
@@ -751,7 +823,6 @@ async function registerMember(event) {
       button.textContent = "Create Account ❤️";
     }
   }
-}
 }
 
 // =====================================
@@ -769,7 +840,8 @@ async function loginMember(event) {
     return;
   }
 
-  const button = $("loginForm")?.querySelector('button[type="submit"]');
+  const button = $("loginForm")
+    ?.querySelector('button[type="submit"]');
 
   try {
     if (button) {
@@ -837,6 +909,7 @@ async function saveProfile(event) {
     }
 
     const maxDay = new Date(2024, Number(month), 0).getDate();
+
     if (day > maxDay) {
       showToast("Invalid birthday date.");
       return;
@@ -844,6 +917,7 @@ async function saveProfile(event) {
   }
 
   const button = event.submitter;
+
   if (button) button.disabled = true;
 
   try {
@@ -851,11 +925,11 @@ async function saveProfile(event) {
       .from("profiles")
       .upsert({
         id: currentSession.user.id,
-        display_name:name,
+        display_name: name,
         bio,
-        birthday_month:month ? Number(month) : null,
-        birthday_day:day,
-        is_public:$("publicProfile").checked
+        birthday_month: month ? Number(month) : null,
+        birthday_day: day,
+        is_public: $("publicProfile").checked
       }, { onConflict:"id" });
 
     if (error) throw error;
@@ -863,6 +937,7 @@ async function saveProfile(event) {
     await loadProfile();
     await refreshData();
     await openPage("join");
+
     showToast("Profile saved! ❤️");
 
   } catch (error) {
@@ -903,10 +978,14 @@ async function logoutMember() {
   wishes = [];
 
   document.body.classList.remove("auth-open");
+
   updateAuthView();
 
   const content = $("contentPage");
-  if (content) content.classList.add("hidden");
+
+  if (content) {
+    content.classList.add("hidden");
+  }
 
   showToast("Logged out.");
 }
@@ -936,15 +1015,21 @@ const pages = {
     "Birthday Calendar",
     "<p>Explore birthdays of members who have chosen to share their profiles.</p>"
   ],
+
   friendship: [
     "Friendship Corner",
     "<h3>Our Story ❤️</h3><p>Different people, different stories, one lovely circle.</p><h3>Memory Book</h3><p>A place for friendship and happy memories.</p>"
   ],
+
   about: [
     "About Lipi",
     "<p><strong>Lipi — A Little World of Us ❤️</strong></p><p>A digital friendship community to remember birthdays, share kind wishes and celebrate friendship.</p>"
   ],
-  guide: ["Lipi Guide", guideHTML]
+
+  guide: [
+    "Lipi Guide",
+    guideHTML
+  ]
 };
 
 // =====================================
@@ -972,12 +1057,14 @@ async function refreshData() {
 async function openPage(page) {
   if (!currentSession) {
     if (page !== "join") page = "join";
+
     document.body.classList.add("auth-open");
   } else {
     document.body.classList.remove("auth-open");
   }
 
   const content = $("contentPage");
+
   if (!content) return;
 
   updateAuthView();
@@ -991,15 +1078,19 @@ async function openPage(page) {
 
   if (page === "home" && currentSession) {
     content.classList.add("hidden");
+
     top?.classList.remove("hidden");
     bottom?.classList.remove("hidden");
+
     renderCalendar();
     renderStats();
+
     return;
   }
 
   top?.classList.add("hidden");
   bottom?.classList.add("hidden");
+
   content.classList.remove("hidden");
 
   const title = $("contentTitle");
@@ -1014,14 +1105,7 @@ async function openPage(page) {
 
     body.innerHTML = joinPageHTML();
 
-    const signupForm = $("signupForm");
-
-if (signupForm) {
-  signupForm.addEventListener("submit", function(event) {
-    console.log("Signup button clicked!");
-    registerMember(event);
-  });
-}
+    $("signupForm")?.addEventListener("submit", registerMember);
     $("loginForm")?.addEventListener("submit", loginMember);
     $("profileForm")?.addEventListener("submit", saveProfile);
     $("logoutBtn")?.addEventListener("click", logoutMember);
@@ -1029,41 +1113,56 @@ if (signupForm) {
     $("backWelcomeBtn")?.addEventListener("click", () => {
       document.body.classList.remove("auth-open");
       content.classList.add("hidden");
-      window.scrollTo({ top:0, behavior:"smooth" });
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
     });
   }
 
   else if (page === "members") {
     if (!requireLogin()) return;
+
     title.textContent = "Our Members ❤️";
+
     await loadMembers();
+
     body.innerHTML = membersPageHTML();
   }
 
   else if (page === "birthday") {
     if (!requireLogin()) return;
+
     title.textContent = "My Birthday 🎂";
     body.innerHTML = birthdayPageHTML();
-    $("editBirthdayBtn")?.addEventListener("click", () => openPage("join"));
+
+    $("editBirthdayBtn")?.addEventListener("click", () => {
+      openPage("join");
+    });
   }
 
   else if (page === "wishes") {
     if (!requireLogin()) return;
+
     title.textContent = "Birthday Wish Wall ❤️";
+
     await loadWishes();
+
     body.innerHTML = wishesPageHTML();
 
     $("sendWish")?.addEventListener("click", sendWish);
 
     document.querySelectorAll(".delete-wish").forEach(button => {
-      button.addEventListener("click", () =>
-        deleteWish(button.dataset.id)
-      );
+      button.addEventListener("click", () => {
+        deleteWish(button.dataset.id);
+      });
     });
   }
 
   else if (page === "chat") {
     if (!requireLogin()) return;
+
     title.textContent = "Lipi Group Chat 💬";
     body.innerHTML = chatPageHTML();
 
@@ -1075,13 +1174,16 @@ if (signupForm) {
 
   else if (page === "calendar") {
     if (!requireLogin()) return;
+
     title.textContent = pages.calendar[0];
     body.innerHTML = pages.calendar[1];
+
     renderCalendar();
   }
 
   else if (pages[page]) {
     if (!requireLogin()) return;
+
     title.textContent = pages[page][0];
     body.innerHTML = pages[page][1];
   }
@@ -1091,7 +1193,10 @@ if (signupForm) {
     chatChannel = null;
   }
 
-  window.scrollTo({ top:0, behavior:"smooth" });
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 // =====================================
@@ -1110,13 +1215,17 @@ document.querySelectorAll("[data-page]").forEach(button => {
 
 $("prevMonth")?.addEventListener("click", () => {
   if (!requireLogin()) return;
+
   shownMonth.setMonth(shownMonth.getMonth() - 1);
+
   renderCalendar();
 });
 
 $("nextMonth")?.addEventListener("click", () => {
   if (!requireLogin()) return;
+
   shownMonth.setMonth(shownMonth.getMonth() + 1);
+
   renderCalendar();
 });
 
@@ -1127,6 +1236,12 @@ $("nextMonth")?.addEventListener("click", () => {
 supabaseClient.auth.onAuthStateChange((_event, session) => {
   currentSession = session;
 
+  // Do not automatically navigate to Home during signup.
+  if (isSigningUp) {
+    updateAuthView();
+    return;
+  }
+
   setTimeout(async () => {
     updateAuthView();
 
@@ -1134,7 +1249,9 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
       await loadProfile();
       await refreshData();
       await openPage("home");
+
       startFloatingChatRealtime();
+
     } else {
       currentProfile = null;
       members = [];
@@ -1154,7 +1271,10 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
       document.body.classList.remove("auth-open");
 
       const content = $("contentPage");
-      if (content) content.classList.add("hidden");
+
+      if (content) {
+        content.classList.add("hidden");
+      }
 
       updateAuthView();
     }
@@ -1169,6 +1289,7 @@ async function loadFloatingMessages() {
   if (!requireLogin()) return;
 
   const box = $("floatingChatMessages");
+
   if (!box) return;
 
   const { data, error } = await supabaseClient
@@ -1223,6 +1344,7 @@ async function sendFloatingMessage(event) {
   }
 
   input.value = "";
+
   await loadFloatingMessages();
 }
 
@@ -1237,6 +1359,8 @@ function startFloatingChatRealtime() {
       table:"chat_messages"
     }, () => loadFloatingMessages())
     .subscribe();
+
+  loadFloatingMessages();
 }
 
 function setupFloatingChat() {
@@ -1284,7 +1408,9 @@ async function startLipi() {
     await loadProfile();
     await refreshData();
     await openPage("home");
+
     startFloatingChatRealtime();
+
   } else {
     document.body.classList.remove("auth-open");
     updateAuthView();
