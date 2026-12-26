@@ -92,3 +92,97 @@ button:disabled {
     padding: 11px 18px;
   }
 }
+
+/* =====================================
+   LIPI LOGIN VISIBILITY CONTROL
+===================================== */
+
+/* Logged-out users see only Welcome Board */
+body.logged-out .app-shell,
+body.logged-out #floatingChat {
+  display: none !important;
+}
+
+/* Auth page opens only after Login/Create Account click */
+body.logged-out.auth-open .app-shell {
+  display: block !important;
+  padding-right: 0 !important;
+  min-height: auto;
+  background: transparent;
+}
+
+body.logged-out.auth-open .sidebar {
+  display: none !important;
+}
+
+body.logged-out.auth-open .main {
+  padding: 15px;
+}
+
+body.logged-out.auth-open .main > *:not(#contentPage) {
+  display: none !important;
+}
+
+body.logged-out.auth-open #contentPage {
+  display: block !important;
+  max-width: 650px;
+  min-height: auto;
+  margin: 15px auto 30px;
+  padding: 22px;
+  background: #fff8f5;
+  border: 1px solid #efd4e0;
+  border-radius: 20px;
+}
+
+/* Welcome buttons */
+.welcome-auth-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.welcome-auth-buttons button {
+  border: 0;
+  border-radius: 25px;
+  padding: 12px 24px;
+  background: #895092;
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.welcome-auth-buttons button:hover {
+  background: #70417e;
+}
+
+.back-welcome-btn {
+  margin-top: 15px;
+  border: 1px solid #d9b8ce;
+  background: #fff;
+  color: #70417e;
+  padding: 10px 18px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+@media(max-width:760px) {
+  body.logged-out.auth-open .main {
+    padding: 10px;
+  }
+
+  body.logged-out.auth-open #contentPage {
+    padding: 16px;
+  }
+
+  .welcome-auth-buttons button {
+    padding: 11px 18px;
+  }
+}
