@@ -1144,3 +1144,15 @@ async function startLipi() {
 }
 
 startLipi();
+
+// WELCOME SCREEN LOGIN & SIGNUP BUTTONS
+
+document.getElementById("welcomeLoginBtn")?.addEventListener("click", () => {
+  document.body.classList.add("auth-open");
+  openPage("join");
+});
+
+document.getElementById("welcomeSignupBtn")?.addEventListener("click", () => {
+  document.body.classList.add("auth-open");
+  openPage("join");
+});
