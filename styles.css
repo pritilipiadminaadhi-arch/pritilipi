@@ -25,6 +25,65 @@ button {
   cursor: pointer;
 }
 
+/* FULL WIDTH WELCOME BANNER */
+
+.lipi-full-welcome {
+  display: flex;
+  width: 100%;
+  min-height: 280px;
+  padding: 40px 20px;
+  margin: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  color: #56305f;
+  background: linear-gradient(
+    135deg,
+    #ffe4f0,
+    #eee5ff,
+    #fff0f5
+  );
+}
+
+.lipi-full-welcome h1 {
+  font-size: clamp(24px, 3vw, 38px);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.lipi-full-welcome h2 {
+  font-size: clamp(17px, 2vw, 23px);
+  line-height: 1.7;
+  margin: 5px 0;
+}
+
+.lipi-full-welcome .welcome-admin {
+  margin: 10px 0;
+  padding: 12px 25px;
+  max-width: 100%;
+  background: rgba(255,255,255,0.75);
+  border-radius: 15px;
+}
+
+.lipi-full-welcome .welcome-admin p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.lipi-full-welcome .welcome-admin h3 {
+  color: #a23b76;
+  font-size: 21px;
+  margin: 8px 0 0;
+}
+
+.lipi-full-welcome h4 {
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 3px 0;
+}
+
 /* MAIN LAYOUT */
 
 .app-shell {
@@ -992,101 +1051,13 @@ button {
     right: 15px;
     bottom: calc(45vh + 25px);
   }
-}
-/* LIPI WELCOME SECTION */
 
-.lipi-welcome {
-  text-align: center;
-  padding: 28px 20px;
-  margin: 22px 0;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #fff0f6, #f1eaff);
-  border: 1px solid #f4d5e8;
-  color: #56305f;
-}
-
-.lipi-welcome h2 {
-  font-size: 24px;
-  margin-bottom: 12px;
-}
-
-.welcome-malayalam {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.8;
-}
-
-.welcome-admin {
-  margin: 18px auto;
-  padding: 15px;
-  max-width: 420px;
-  background: rgba(255,255,255,0.75);
-  border-radius: 15px;
-}
-
-.welcome-admin small {
-  color: #805c80;
-}
-
-.welcome-admin h3 {
-  color: #a23b76;
-  font-size: 19px;
-  margin: 8px 0 0;
-}
-
-.welcome-tagline {
-  font-size: 14px;
-  font-weight: 600;
-}
-/* FULL SCREEN WIDTH WELCOME */
-
-.lipi-full-welcome {
-  width: 100%;
-  min-height: 280px;
-  padding: 45px 20px;
-  text-align: center;
-  background: linear-gradient(135deg, #ffe4f0, #eee5ff, #fff0f5);
-  color: #56305f;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  box-sizing: border-box;
-}
-
-.lipi-full-welcome h1 {
-  font-size: clamp(24px, 3vw, 38px);
-  margin: 0;
-}
-
-.lipi-full-welcome h2 {
-  font-size: clamp(17px, 2vw, 23px);
-  margin: 5px 0;
-}
-
-.welcome-admin {
-  margin: 12px 0;
-}
-
-.welcome-admin p {
-  margin: 0;
-}
-
-.welcome-admin h3 {
-  color: #a23b76;
-  font-size: 21px;
-  margin: 8px 0;
-}
-
-.lipi-full-welcome h4 {
-  font-size: 15px;
-  margin: 3px 0;
-}
-
-@media (max-width: 600px) {
   .lipi-full-welcome {
     min-height: 260px;
-    padding: 30px 15px;
+    padding: 28px 14px;
+  }
+
+  .lipi-full-welcome .welcome-admin h3 {
+    font-size: 18px;
   }
 }
