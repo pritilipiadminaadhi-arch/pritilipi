@@ -683,26 +683,21 @@ function joinPageHTML() {
 // SIGN UP
 // =====================================
 
+
 async function registerMember(event) {
   event.preventDefault();
 
-  alert("Create Account button is working!");
   const name = $("signupName")?.value.trim();
   const email = $("signupEmail")?.value.trim().toLowerCase();
   const password = $("signupPassword")?.value;
 
   if (!name || !email || !password) {
-    showToast("Please fill all fields.");
-    return;
-  }
-
-  if (name.length < 2) {
-    showToast("Please enter your Lipi name.");
+    alert("Please fill all fields.");
     return;
   }
 
   if (password.length < 8) {
-    showToast("Password must contain at least 8 characters.");
+    alert("Password must contain at least 8 characters.");
     return;
   }
 
@@ -724,44 +719,22 @@ async function registerMember(event) {
 
     if (error) throw error;
 
-    if (data.session) {
-      currentSession = data.session;
+    alert("Account Created Successfully! ❤️");
 
-      await loadProfile();
-
-      if (!currentProfile) {
-        throw new Error(
-          "Account created, but profile could not be loaded. Please try logging in."
-        );
-      }
-
-      await refreshData();
-      updateAuthView();
-      await openPage("home");
-      startFloatingChatRealtime();
-
-      showToast("Welcome to Lipi! ❤️");
-      return;
-    }
-
-    // EMAIL CONFIRMATION REQUIRED
     const signupForm = $("signupForm");
     const loginForm = $("loginForm");
 
     if (signupForm) signupForm.classList.add("hidden");
     if (loginForm) loginForm.classList.remove("hidden");
 
-    const loginEmail = $("loginEmail");
-    if (loginEmail) loginEmail.value = email;
-
-    const loginHeading = loginForm?.previousElementSibling;
-    if (loginHeading) {
-      loginHeading.textContent = "Your Account Is Ready! ❤️";
+    if ($("loginEmail")) {
+      $("loginEmail").value = email;
     }
 
-    showToast(
-      "Account created! Check your email, confirm your account, then login. ❤️"
-    );
+    const heading = loginForm?.previousElementSibling;
+    if (heading) {
+      heading.textContent = "Account Created! Now Login ❤️";
+    }
 
     loginForm?.scrollIntoView({
       behavior: "smooth",
@@ -769,8 +742,8 @@ async function registerMember(event) {
     });
 
   } catch (error) {
-    console.error("Lipi Signup Error:", error);
-    showToast(error.message || "Account creation failed.");
+    console.error("Signup Error:", error);
+    alert("Account creation failed: " + error.message);
 
   } finally {
     if (button) {
@@ -778,6 +751,7 @@ async function registerMember(event) {
       button.textContent = "Create Account ❤️";
     }
   }
+}
 }
 
 // =====================================
