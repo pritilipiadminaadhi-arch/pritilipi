@@ -4,6 +4,12 @@
 // SUPABASE MEMBER SYSTEM
 // =====================================
 
+console.log("LIPI APP.JS LOADED");
+
+console.log(
+  "SUPABASE STATUS:",
+  typeof supabaseClient
+);
 const today = new Date();
 let shownMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
