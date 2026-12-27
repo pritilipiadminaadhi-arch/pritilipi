@@ -1403,3 +1403,23 @@ async function startLipi() {
 }
 
 startLipi();
+// WELCOME LOGIN AND SIGNUP BUTTONS
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  const loginBtn = document.getElementById("welcomeLoginBtn");
+  const signupBtn = document.getElementById("welcomeSignupBtn");
+
+  if (loginBtn) {
+    loginBtn.addEventListener("click", function () {
+      openAuthPage("login");
+    });
+  }
+
+  if (signupBtn) {
+    signupBtn.addEventListener("click", function () {
+      openAuthPage("signup");
+    });
+  }
+
+});
