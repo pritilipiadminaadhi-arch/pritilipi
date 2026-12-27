@@ -1392,17 +1392,18 @@ setupFloatingChat();
 // =====================================
 
 $("welcomeLoginBtn")?.addEventListener("click", () => {
-  openPage("join");
+  document.body.classList.add("logged-out", "auth-open");
+  openPage("join", "login");
 });
 
 $("welcomeSignupBtn")?.addEventListener("click", () => {
-  openPage("join");
+  document.body.classList.add("logged-out", "auth-open");
+  openPage("join", "signup");
 });
 
 // =====================================
 // START LIPI
 // =====================================
-
 async function startLipi() {
   const { data, error } = await supabaseClient.auth.getSession();
 
