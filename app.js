@@ -588,7 +588,7 @@ function subscribeChat() {
 // JOIN / LOGIN PAGE
 // =====================================
 
-function joinPageHTML() {
+function joinPageHTML(mode = "signup") {
   if (currentSession) {
     return `
       <div class="panel" style="padding:20px">
@@ -652,7 +652,7 @@ function joinPageHTML() {
 
       <h2>Join Our Lipi Family ❤️</h2>
 
-      <div id="signupSection">
+      <div id="signupSection" class="${mode === "signup" ? "" : "hidden"}">
         <h3>Create Your Account</h3>
 
         <form id="signupForm">
@@ -690,7 +690,7 @@ function joinPageHTML() {
         </form>
       </div>
 
-      <div id="loginSection">
+      <div id="loginSection" class="${mode === "login" ? "" : "hidden"}">
         <hr>
 
         <h3 id="loginHeading">Already a Member?</h3>
