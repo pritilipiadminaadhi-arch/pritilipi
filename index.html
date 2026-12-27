@@ -1,10 +1,11 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b48">
+
   <title>നമ്മുടെ ലോകം ❤️ — A Little World of Us</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,648 +13,360 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     const SUPABASE_URL = "https://ltxjukcecttytotxvuqy.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_Dv9TCY5UOJhXwcJ675LjiQ_Cckjh6vM";
+
+    // Keep your existing Supabase publishable key here.
+    const SUPABASE_KEY = "YOUR_EXISTING_SUPABASE_PUBLISHABLE_KEY";
 
     const supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_KEY
     );
   </script>
-
-  <style>
-    /* NEW BLUE EYES WELCOME SCREEN */
-
-    .lipi-full-welcome {
-      position: relative;
-      min-height: 100vh;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 45px 20px;
-      color: white;
-      text-align: center;
-      background:
-        radial-gradient(ellipse at 50% 20%, #263f85 0%, transparent 45%),
-        linear-gradient(135deg, #071329, #14265d 55%, #30134d);
-    }
-
-    .welcome-glow {
-      position: absolute;
-      width: 500px;
-      height: 500px;
-      border-radius: 50%;
-      background: #368bff;
-      filter: blur(160px);
-      opacity: .20;
-      top: -180px;
-      left: calc(50% - 250px);
-      pointer-events: none;
-    }
-
-    .welcome-content {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 850px;
-      padding: 25px;
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: 28px;
-      background: rgba(5,15,45,.38);
-      box-shadow: 0 20px 70px rgba(0,0,0,.35);
-      backdrop-filter: blur(12px);
-    }
-
-    /* BOY AND GIRL BLUE EYES ILLUSTRATION */
-
-    .couple-art {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 14px;
-      height: 185px;
-      margin: 0 auto 18px;
-    }
-
-    .character {
-      position: relative;
-      width: 135px;
-      height: 155px;
-      overflow: hidden;
-      border-radius: 65px 65px 38px 38px;
-      background: linear-gradient(145deg,#f8d7c7,#d69d9b);
-      box-shadow: 0 0 35px rgba(75,153,255,.25);
-    }
-
-    .character .face {
-      position: absolute;
-      left: 18px;
-      right: 18px;
-      top: 48px;
-      height: 90px;
-      border-radius: 45% 45% 48% 48%;
-      background: linear-gradient(135deg,#ffe5d4,#dca9a2);
-    }
-
-    .character .hair {
-      position: absolute;
-      z-index: 2;
-      top: -20px;
-      left: -10px;
-      width: 155px;
-      height: 85px;
-      border-radius: 50% 50% 30% 25%;
-      background: #10152d;
-    }
-
-    .girl .hair {
-      background: #17152f;
-      height: 105px;
-      border-radius: 50% 50% 45% 35%;
-    }
-
-    .girl .hair:after {
-      content: "";
-      position: absolute;
-      right: 2px;
-      top: 45px;
-      width: 30px;
-      height: 115px;
-      background: #17152f;
-      border-radius: 50%;
-    }
-
-    .character .eyes {
-      position: absolute;
-      z-index: 4;
-      top: 75px;
-      left: 0;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      gap: 19px;
-    }
-
-    .character .eyes i {
-      display: block;
-      width: 30px;
-      height: 17px;
-      border-radius: 50%;
-      background: white;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .character .eyes i:after {
-      content: "";
-      position: absolute;
-      width: 13px;
-      height: 15px;
-      border-radius: 50%;
-      background: radial-gradient(circle,#06142c 25%,#08aaff 50%,#064c9a);
-      left: 9px;
-      top: 1px;
-      box-shadow: 0 0 8px #42c8ff;
-    }
-
-    .character .eyes i:before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 5px;
-      background: #15152c;
-      z-index: 2;
-    }
-
-    .welcome-small {
-      color: #a9d8ff;
-      letter-spacing: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      margin: 10px 0;
-    }
-
-    .welcome-content h1 {
-      font-family: "Playfair Display",serif;
-      font-size: clamp(30px,5vw,48px);
-      margin: 8px 0;
-      color: #fff;
-    }
-
-    .welcome-content h2 {
-      font-family: "Playfair Display",serif;
-      font-size: clamp(36px,7vw,65px);
-      letter-spacing: 3px;
-      margin: 0;
-      color: #d7edff;
-      text-shadow: 0 0 25px rgba(80,175,255,.7);
-    }
-
-    .welcome-content h3 {
-      font-family: "Playfair Display",serif;
-      font-style: italic;
-      font-size: clamp(24px,4vw,36px);
-      color: #f3aaff;
-      margin: 5px 0 18px;
-    }
-
-    .welcome-malayalam {
-      font-size: 17px;
-      line-height: 1.8;
-      color: #f4eaff;
-    }
-
-    .welcome-admin {
-      margin: 25px auto;
-      color: #c6dcff;
-      letter-spacing: 2px;
-      font-size: 13px;
-    }
-
-    .welcome-admin h3 {
-      color: #ffd98c;
-      font-size: 30px;
-      margin: 8px 0;
-      letter-spacing: 0;
-    }
-
-    .welcome-admin span {
-      display: block;
-      font-size: 11px;
-      letter-spacing: 3px;
-      color: #d3c4ff;
-    }
-
-    .welcome-tagline {
-      font-family: "Playfair Display",serif;
-      font-style: italic;
-      font-size: 19px;
-      line-height: 1.7;
-      color: #e7eaff;
-    }
-
-    .welcome-auth-buttons {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 15px;
-      margin-top: 25px;
-    }
-
-    .welcome-auth-buttons button {
-      min-width: 190px;
-      padding: 14px 25px;
-      border: 1px solid #8ccaff;
-      border-radius: 40px;
-      background: linear-gradient(120deg,#6232d9,#176ce4);
-      color: white;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 0 20px rgba(60,130,255,.35);
-      transition: .25s;
-    }
-
-    .welcome-auth-buttons button:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 0 30px rgba(100,180,255,.7);
-    }
-
-    body.logged-out .app-shell,
-    body.logged-out #floatingChat {
-      display: none !important;
-    }
-
-    body.logged-out.auth-open .app-shell {
-      display: block !important;
-      padding-right: 0 !important;
-      min-height: auto;
-      background: transparent;
-    }
-
-    body.logged-out.auth-open .sidebar {
-      display: none !important;
-    }
-
-    body.logged-out.auth-open .main {
-      padding: 15px;
-    }
-
-    body.logged-out.auth-open .main > *:not(#contentPage) {
-      display: none !important;
-    }
-
-    body.logged-out.auth-open #contentPage {
-      display: block !important;
-      max-width: 650px;
-      min-height: auto;
-      margin: 15px auto 30px;
-      padding: 22px;
-      background: #fff8f5;
-      border: 1px solid #efd4e0;
-      border-radius: 20px;
-    }
-
-    body:not(.logged-out) .lipi-full-welcome {
-      display: none !important;
-    }
-
-    @media(max-width:600px) {
-      .lipi-full-welcome {
-        padding: 20px 12px;
-      }
-
-      .welcome-content {
-        padding: 18px 12px;
-      }
-
-      .couple-art {
-        height: 145px;
-      }
-
-      .character {
-        width: 110px;
-        height: 125px;
-      }
-
-      .character .face {
-        top: 43px;
-      }
-
-      .character .eyes {
-        top: 67px;
-      }
-
-      .welcome-auth-buttons {
-        flex-direction: column;
-        align-items: center;
-      }
-
-      .welcome-auth-buttons button {
-        width: 100%;
-        max-width: 280px;
-      }
-    }
-  </style>
 </head>
 
 <body class="logged-out">
 
-  <!-- PUBLIC WELCOME BOARD -->
+<!-- WELCOME SCREEN -->
 
-  <section class="lipi-full-welcome">
+<section class="lipi-full-welcome">
+  <div class="welcome-glow"></div>
 
-    <div class="welcome-glow"></div>
+  <div class="welcome-content">
 
-    <div class="welcome-content">
-
-      <div class="couple-art" aria-label="Boy and girl with blue eyes">
-
-        <div class="character boy">
-          <div class="hair"></div>
-          <div class="face"></div>
-          <div class="eyes"><i></i><i></i></div>
-        </div>
-
-        <div class="character girl">
-          <div class="hair"></div>
-          <div class="face"></div>
-          <div class="eyes"><i></i><i></i></div>
-        </div>
-
+    <div class="couple-art">
+      <div class="character boy">
+        <div class="hair"></div>
+        <div class="face"></div>
+        <div class="eyes"><i></i><i></i></div>
       </div>
 
-      <p class="welcome-small">♡ A WORLD OF FRIENDSHIP ♡</p>
-
-      <h1>Welcome to</h1>
-<h2>നമ്മുടെ ലോകം</h2>
-<h3>A Little World of Us ♡</h3>
-
-      <p class="welcome-malayalam">
-  നമ്മുടെ സ്വന്തം സൗഹൃദലോകത്തിലേക്ക്<br>
-  ഹൃദയം നിറഞ്ഞ സ്വാഗതം! ❤️
-</p>
-
-      <div class="welcome-admin">
-        <p>✦ HOSTED &amp; MANAGED BY ✦</p>
-        <h3>Aadhi Dev</h3>
-        <span>OWNER &amp; ADMIN</span>
+      <div class="character girl">
+        <div class="hair"></div>
+        <div class="face"></div>
+        <div class="eyes"><i></i><i></i></div>
       </div>
-
-      <p class="welcome-tagline">
-        Together in Friendship,<br>
-        Forever in Memories! 🌸
-      </p>
-
-      <p class="welcome-malayalam">
-        സൗഹൃദം പങ്കുവെക്കാം… ഓർമ്മകൾ സൃഷ്ടിക്കാം! 💙
-      </p>
-
-      <div class="welcome-auth-buttons">
-        <button type="button" id="welcomeLoginBtn">LOGIN ♡</button>
-        <button type="button" id="welcomeSignupBtn">CREATE ACCOUNT ♡</button>
-      </div>
-
     </div>
-  </section>
 
+    <p class="welcome-small">♡ A WORLD OF FRIENDSHIP ♡</p>
 
-  <!-- FLOATING GROUP CHAT -->
+    <h1>Welcome to</h1>
+    <h2>നമ്മുടെ ലോകം</h2>
+    <h3>A Little World of Us ♡</h3>
 
-  <div id="floatingChat">
-    <div class="floating-chat-window">
+    <p class="welcome-malayalam">
+      നമ്മുടെ സ്വന്തം സൗഹൃദലോകത്തിലേക്ക്<br>
+      ഹൃദയം നിറഞ്ഞ സ്വാഗതം! ❤️
+    </p>
 
-      <div class="floating-chat-header">
-        <strong>💬 നമ്മുടെ ലോകം – ഗ്രൂപ്പ് ചാറ്റ് ❤️</strong>
-      </div>
-
-      <div id="floatingChatMessages">
-        <p>Loading messages...</p>
-      </div>
-
-      <form id="floatingChatForm">
-        <input
-          id="floatingChatInput"
-          type="text"
-          maxlength="1000"
-          placeholder="Write a message..."
-          required
-        >
-        <button type="submit">➤</button>
-      </form>
-
+    <div class="welcome-admin">
+      <p>✦ HOSTED &amp; MANAGED BY ✦</p>
+      <h3>Aadhi Dev</h3>
+      <span>OWNER &amp; ADMIN</span>
     </div>
+
+    <p class="welcome-tagline">
+      Together in Friendship,<br>
+      Forever in Memories! 🌸
+    </p>
+
+    <p class="welcome-malayalam">
+      സൗഹൃദം പങ്കുവെക്കാം… ഓർമ്മകൾ സൃഷ്ടിക്കാം! 💙
+    </p>
+
+    <div class="welcome-auth-buttons">
+      <button type="button" id="welcomeLoginBtn">LOGIN ♡</button>
+      <button type="button" id="welcomeSignupBtn">CREATE ACCOUNT ♡</button>
+    </div>
+
   </div>
+</section>
 
 
-  <!-- MAIN LIPI APPLICATION -->
+<!-- FLOATING CHAT -->
 
-  <div class="app-shell">
+<div id="floatingChat" class="hidden">
+  <div class="floating-chat-window">
 
-    <aside class="sidebar" id="sidebar">
+    <div class="floating-chat-header">
+      <strong>💬 നമ്മുടെ ലോകം – ഗ്രൂപ്പ് ചാറ്റ് ❤️</strong>
+    </div>
 
-      <a class="brand" href="#" aria-label="Lipi home">
-        <span class="brand-crown">♕</span>
-        <span class="brand-name">നമ്മുടെ ലോകം<span>♥</span></span>
-<span class="brand-sub">A Little World of Us</span>
-      </a>
+    <div id="floatingChatMessages">
+      <p>Loading messages...</p>
+    </div>
 
-      <nav class="nav" aria-label="Main navigation">
-        <button class="nav-link active" data-page="home">⌂ Home</button>
-        <button class="nav-link" data-page="calendar">▦ Birthday Calendar</button>
-        <button class="nav-link" data-page="birthday">🎂 My Birthday</button>
-        <button class="nav-link" data-page="members">👥 Members</button>
-        <button class="nav-link" data-page="chat">💬 Group Chat</button>
-        <button class="nav-link" data-page="wishes">♡ Wish Wall</button>
-        <button class="nav-link" data-page="friendship">♧ Friendship Corner</button>
-        <button class="nav-link" data-page="guide">📖 How to Use Lipi</button>
-        <button class="nav-link" data-page="join">＋ My Profile</button>
-        <button class="nav-link" data-page="about">ⓘ About Us</button>
-      </nav>
+    <form id="floatingChatForm">
+      <input
+        id="floatingChatInput"
+        type="text"
+        maxlength="1000"
+        placeholder="Write a message..."
+        required
+      >
+      <button type="submit">➤</button>
+    </form>
 
-      <div class="sidebar-quote">
-        “Different birthdays,<br>
-        one beautiful<br>
-        friendship!”
-        <span>♥</span>
+  </div>
+</div>
+
+
+<!-- MAIN APPLICATION -->
+
+<div class="app-shell">
+
+  <aside class="sidebar" id="sidebar">
+
+    <a class="brand" href="#" aria-label="Lipi home">
+      <span class="brand-crown">♕</span>
+      <span class="brand-name">നമ്മുടെ ലോകം ♥</span>
+      <span class="brand-sub">A Little World of Us</span>
+    </a>
+
+    <nav class="nav" aria-label="Main navigation">
+      <button class="nav-link active" data-page="home">⌂ Home</button>
+      <button class="nav-link" data-page="calendar">▦ Birthday Calendar</button>
+      <button class="nav-link" data-page="birthday">🎂 My Birthday</button>
+      <button class="nav-link" data-page="members">👥 Members</button>
+      <button class="nav-link" data-page="chat">💬 Group Chat</button>
+      <button class="nav-link" data-page="wishes">♡ Wish Wall</button>
+      <button class="nav-link" data-page="friendship">♧ Friendship Corner</button>
+      <button class="nav-link" data-page="guide">📖 How to Use Lipi</button>
+      <button class="nav-link" data-page="join">＋ My Profile</button>
+      <button class="nav-link" data-page="contact">📩 Contact / Complaint</button>
+      <button class="nav-link" data-page="about">ⓘ About Us</button>
+    </nav>
+
+    <div class="sidebar-quote">
+      “Different birthdays,<br>
+      one beautiful<br>
+      friendship!”
+      <span>♥</span>
+    </div>
+
+    <div class="side-art" aria-hidden="true">🌷　♡</div>
+    <p class="side-small">A little space for big celebrations.</p>
+
+  </aside>
+
+
+  <!-- MAIN CONTENT -->
+
+  <main class="main">
+
+    <header class="hero">
+      <div class="hero-copy">
+
+        <p class="eyebrow">WELCOME TO OUR LITTLE WORLD</p>
+
+        <h1>
+          Good Friends… Great Memories…<br>
+          <em>A Lifetime of Friendship…</em>
+          <span>♥</span>
+        </h1>
+
+        <p class="hero-note">
+          Let’s never forget to celebrate each other’s special day!
+        </p>
+
       </div>
 
-      <div class="side-art" aria-hidden="true">🌷　♡</div>
-      <p class="side-small">A little space for big celebrations.</p>
+      <div class="hero-art" aria-hidden="true">
+        <div class="balloons"><i></i><i></i><i></i></div>
 
-    </aside>
-
-
-    <main class="main">
-
-      <header class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">WELCOME TO OUR LITTLE WORLD</p>
-
-          <h1>
-            Good Friends… Great Memories…<br>
-            <em>A Lifetime of Friendship…</em>
-            <span>♥</span>
-          </h1>
-
-          <p class="hero-note">
-            Let’s never forget to celebrate each other’s special day!
-          </p>
+        <div class="cake">
+          <div class="candles">♨ ♨ ♨</div>
+          <div class="icing"></div>
+          <div class="cake-base"></div>
+          <div class="plate"></div>
         </div>
 
-        <div class="hero-art" aria-hidden="true">
-          <div class="balloons"><i></i><i></i><i></i></div>
-          <div class="cake">
-            <div class="candles">♨ ♨ ♨</div>
-            <div class="icing"></div>
-            <div class="cake-base"></div>
-            <div class="plate"></div>
-          </div>
-          <div class="birthday-sign">Happy<br>Birthday! ♥</div>
+        <div class="birthday-sign">Happy<br>Birthday! ♥</div>
+      </div>
+    </header>
+
+
+    <!-- STATISTICS -->
+
+    <section class="stats" aria-label="Birthday statistics">
+
+      <article class="stat-card">
+        <span class="stat-icon">♧</span>
+        <div>
+          <small>Total Friends</small>
+          <strong id="totalFriends">—</strong>
         </div>
-      </header>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">🎂</span>
+        <div>
+          <small>This Month’s Birthdays</small>
+          <strong id="monthCount">—</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">♧</span>
+        <div>
+          <small>Upcoming Birthdays</small>
+          <strong id="upcomingCount">—</strong>
+        </div>
+      </article>
+
+      <article class="stat-card highlight">
+        <span class="stat-icon">🎁</span>
+        <div>
+          <small>Today’s Birthday</small>
+          <strong id="todayCount">—</strong>
+        </div>
+      </article>
+
+    </section>
 
 
-      <section class="stats" aria-label="Birthday statistics">
+    <!-- DASHBOARD TOP -->
 
-        <article class="stat-card">
-          <span class="stat-icon">♧</span>
-          <div><small>Total Friends</small><strong id="totalFriends">—</strong></div>
-        </article>
+    <section class="top-grid">
 
-        <article class="stat-card">
-          <span class="stat-icon">🎂</span>
-          <div><small>This Month’s Birthdays</small><strong id="monthCount">—</strong></div>
-        </article>
+      <article class="panel calendar-panel" id="calendarPanel">
 
-        <article class="stat-card">
-          <span class="stat-icon">♧</span>
-          <div><small>Upcoming Birthdays</small><strong id="upcomingCount">—</strong></div>
-        </article>
-
-        <article class="stat-card highlight">
-          <span class="stat-icon">🎁</span>
-          <div><small>Today’s Birthday</small><strong id="todayCount">—</strong></div>
-        </article>
-
-      </section>
-
-
-      <section class="top-grid">
-
-        <article class="panel calendar-panel" id="calendarPanel">
-          <div class="panel-heading">
-            <h2>▦ <span>Birthday Calendar</span></h2>
-
-            <div class="month-controls">
-              <button id="prevMonth" aria-label="Previous month">‹</button>
-              <strong id="monthLabel"></strong>
-              <button id="nextMonth" aria-label="Next month">›</button>
-            </div>
-          </div>
-
-          <div class="calendar-grid" id="calendarGrid"></div>
-
-          <div class="calendar-legend">
-            <span>🎂 Birthday</span>
-            <span class="muted">🎂 Birthdays shared by Lipi members</span>
-          </div>
-        </article>
-
-
-        <article class="panel today-panel">
-          <div class="ribbon">Today’s Birthday 🎂</div>
-
-          <div class="today-content">
-            <div class="gift-art" aria-hidden="true">🎁</div>
-
-            <div class="today-message">
-              <h2>Happy Birthday! <span>♥</span></h2>
-              <p class="dear">Dear Friend ❤️</p>
-              <span class="date-pill" id="todayDate"></span>
-
-              <p>
-                Another year, another<br>
-                beautiful chapter in your life!
-              </p>
-
-              <button class="primary-btn" data-page="wishes">
-                Add Your Wishes 💌
-              </button>
-            </div>
-          </div>
-        </article>
-
-      </section>
-
-
-      <section class="bottom-grid">
-
-        <article class="panel list-panel">
-          <div class="panel-heading">
-            <h2>♧ <span>Upcoming Birthdays</span></h2>
-            <button class="text-btn" data-page="calendar">View All →</button>
-          </div>
-          <div id="upcomingList" class="upcoming-list"></div>
-        </article>
-
-
-        <article class="panel wish-panel">
-          <div class="panel-heading">
-            <h2>♡ <span>Wish Wall</span></h2>
-            <button class="text-btn" data-page="wishes">View All →</button>
-          </div>
-
-          <div id="homeWishList">
-            <div class="wish-item">
-              <div class="avatar">M</div>
-              <div>
-                <strong>Mayana <span>❤️</span></strong>
-                <p>Happy Birthday dear! May all your dreams come true… ❤️</p>
-                <small>Welcome to Lipi</small>
-              </div>
-              <b>♥</b>
-            </div>
-
-            <div class="wish-item">
-              <div class="avatar alt">A</div>
-              <div>
-                <strong>Aali Mammoos</strong>
-                <p>Stay happy always… 😍</p>
-                <small>Welcome to Lipi</small>
-              </div>
-              <b>♥</b>
-            </div>
-          </div>
-        </article>
-
-
-        <article class="panel friendship-panel">
-          <div class="panel-heading">
-            <h2>✦ <span>Friendship Corner</span></h2>
-          </div>
-
-          <blockquote>
-            “Some friendships make life brighter, and our Lipi family is one of them… <span>♥</span>”
-          </blockquote>
-
-          <div class="memory-links">
-            <span>✓ Our Story</span>
-            <span>✓ Friendship Quotes</span>
-            <span>✓ Memories</span>
-            <span>✓ Lipi Family</span>
-          </div>
-        </article>
-
-      </section>
-
-
-      <section class="panel content-page hidden" id="contentPage">
         <div class="panel-heading">
-          <h2 id="contentTitle">Welcome</h2>
+          <h2>▦ <span>Birthday Calendar</span></h2>
+
+          <div class="month-controls">
+            <button id="prevMonth" type="button">‹</button>
+            <strong id="monthLabel"></strong>
+            <button id="nextMonth" type="button">›</button>
+          </div>
         </div>
-        <div id="contentBody"></div>
-      </section>
 
-<span>നമ്മുടെ ലോകം | A Little Space for Big Celebrations!</span>
-<strong>Together… Always… ♡</strong>
-<span>Made with ♥ for our Friendship Family</span>
-      <footer class="footer">
-              </footer>
+        <div class="calendar-grid" id="calendarGrid"></div>
 
-    </main>
-  </div>
+        <div class="calendar-legend">
+          <span>🎂 Birthday</span>
+          <span class="muted">Birthdays shared by members</span>
+        </div>
+
+      </article>
 
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <article class="panel today-panel">
 
-  <script src="app.js"></script>
+        <div class="ribbon">Today’s Birthday 🎂</div>
+
+        <div class="today-content">
+
+          <div class="gift-art">🎁</div>
+
+          <div class="today-message">
+            <h2>Happy Birthday! <span>♥</span></h2>
+            <p class="dear">Dear Friend ❤️</p>
+
+            <span class="date-pill" id="todayDate"></span>
+
+            <p>
+              Another year, another<br>
+              beautiful chapter in your life!
+            </p>
+
+            <button class="primary-btn" data-page="wishes" type="button">
+              Add Your Wishes 💌
+            </button>
+          </div>
+
+        </div>
+
+      </article>
+
+    </section>
+
+
+    <!-- DASHBOARD BOTTOM -->
+
+    <section class="bottom-grid">
+
+      <article class="panel list-panel">
+
+        <div class="panel-heading">
+          <h2>♧ <span>Upcoming Birthdays</span></h2>
+          <button class="text-btn" data-page="calendar" type="button">
+            View All →
+          </button>
+        </div>
+
+        <div id="upcomingList" class="upcoming-list"></div>
+
+      </article>
+
+
+      <article class="panel wish-panel">
+
+        <div class="panel-heading">
+          <h2>♡ <span>Wish Wall</span></h2>
+          <button class="text-btn" data-page="wishes" type="button">
+            View All →
+          </button>
+        </div>
+
+        <div id="homeWishList"></div>
+
+      </article>
+
+
+      <article class="panel friendship-panel">
+
+        <div class="panel-heading">
+          <h2>✦ <span>Friendship Corner</span></h2>
+        </div>
+
+        <blockquote>
+          “Some friendships make life brighter, and our Lipi family is one of them… ♥”
+        </blockquote>
+
+        <div class="memory-links">
+          <span>✓ Our Story</span>
+          <span>✓ Friendship Quotes</span>
+          <span>✓ Memories</span>
+          <span>✓ Lipi Family</span>
+        </div>
+
+      </article>
+
+    </section>
+
+
+    <!-- DYNAMIC CONTENT -->
+
+    <section class="panel content-page hidden" id="contentPage">
+
+      <div class="panel-heading">
+        <h2 id="contentTitle">Welcome</h2>
+      </div>
+
+      <div id="contentBody"></div>
+
+    </section>
+
+
+    <footer class="footer">
+      <span>നമ്മുടെ ലോകം | A Little Space for Big Celebrations!</span>
+      <strong>Together… Always… ♡</strong>
+      <span>Made with ♥ for our Friendship Family</span>
+    </footer>
+
+  </main>
+
+</div>
+
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
 
 </body>
 </html>
