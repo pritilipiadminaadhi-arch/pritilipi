@@ -1115,7 +1115,7 @@ async function openPage(page, authMode = "signup") {
       ? "My Lipi Profile ❤️"
       : "Welcome to Lipi ❤️";
 
-    body.innerHTML = joinPageHTML();
+    body.innerHTML = joinPageHTML(authMode);
 
     $("signupForm")?.addEventListener("submit", registerMember);
     $("loginForm")?.addEventListener("submit", loginMember);
