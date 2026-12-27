@@ -1391,20 +1391,33 @@ function setupFloatingChat() {
 setupFloatingChat();
 
 // =====================================
+
+// =====================================
 // WELCOME SCREEN BUTTONS
 // =====================================
 
-$("welcomeLoginBtn")?.addEventListener("click", () => {
+function openAuthPage(mode) {
   document.body.classList.add("logged-out", "auth-open");
-  openPage("join", "login");
+
+  const content = $("contentPage");
+
+  if (content) {
+    content.classList.remove("hidden");
+  }
+
+  openPage("join", mode);
+}
+
+$("welcomeLoginBtn")?.addEventListener("click", (event) => {
+  event.preventDefault();
+  openAuthPage("login");
 });
 
-$("welcomeSignupBtn")?.addEventListener("click", () => {
-  document.body.classList.add("logged-out", "auth-open");
-  openPage("join", "signup");
+$("welcomeSignupBtn")?.addEventListener("click", (event) => {
+  event.preventDefault();
+  openAuthPage("signup");
 });
 
-// =====================================
 // START LIPI
 // =====================================
 async function startLipi() {
