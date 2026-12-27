@@ -1381,3 +1381,36 @@ body.logged-out.auth-open #contentPage.hidden {
   background: #263b78 !important;
   color: white !important;
 }
+body.logged-out.auth-open .lipi-full-welcome {
+  display: none !important;
+}
+
+body.logged-out.auth-open .app-shell {
+  display: block !important;
+  min-height: 100vh;
+}
+
+body.logged-out.auth-open .app-shell > .sidebar {
+  display: none !important;
+}
+
+body.logged-out.auth-open .app-shell > .main {
+  display: block !important;
+  width: 100%;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+body.logged-out.auth-open .app-shell > .main > :not(#contentPage) {
+  display: none !important;
+}
+
+body.logged-out.auth-open #contentPage:not(.hidden) {
+  display: block !important;
+  max-width: 650px;
+  margin: 30px auto;
+}
+
+body.logged-out.auth-open #contentPage.hidden {
+  display: none !important;
+}
