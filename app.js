@@ -1066,7 +1066,7 @@ async function refreshData() {
 // PAGE NAVIGATION
 // =====================================
 
-async function openPage(page) {
+async function openPage(page, authMode = "signup") {
   if (!currentSession) {
     if (page !== "join") page = "join";
 
