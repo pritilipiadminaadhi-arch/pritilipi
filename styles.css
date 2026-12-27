@@ -1242,3 +1242,38 @@ body:not(.logged-out) .app-shell {
     width: 100%;
   }
 }
+/* FORCE SHOW LOGIN AND CREATE ACCOUNT BUTTONS */
+
+body.logged-out .lipi-full-welcome {
+  display: flex !important;
+  min-height: 100vh;
+}
+
+body.logged-out .welcome-content {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+body.logged-out .welcome-auth-buttons {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 9999 !important;
+  justify-content: center !important;
+  gap: 15px !important;
+  margin-top: 30px !important;
+}
+
+body.logged-out .welcome-auth-buttons button {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  padding: 14px 25px !important;
+  background: #ffd3e4 !important;
+  color: #252c59 !important;
+  border: 0 !important;
+  border-radius: 30px !important;
+  font-weight: 700 !important;
+}
