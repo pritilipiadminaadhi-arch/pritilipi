@@ -1285,3 +1285,30 @@ body:not(.logged-out) .app-shell {
     align-items: flex-start;
   }
 }
+/* FORCE SHOW LOGIN AND CREATE ACCOUNT BUTTONS */
+
+body.logged-out .welcome-side-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 15px !important;
+  width: 230px !important;
+  flex-shrink: 0 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+body.logged-out .welcome-side-actions button {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 14px !important;
+  border: 1px solid #d99ab5 !important;
+  border-radius: 12px !important;
+  background: #8e315e !important;
+  color: white !important;
+  font-size: 15px !important;
+  font-weight: bold !important;
+  cursor: pointer !important;
+}
