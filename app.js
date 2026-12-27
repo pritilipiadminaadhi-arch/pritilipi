@@ -1080,9 +1080,14 @@ async function openPage(page, authMode = "signup") {
 
   const content = $("contentPage");
 
-  if (!content) return;
+if (!content) {
+  console.error("contentPage not found!");
+  return;
+}
 
-  updateAuthView();
+content.classList.remove("hidden");
+
+updateAuthView();
 
   document.querySelectorAll(".nav-link").forEach(button => {
     button.classList.toggle("active", button.dataset.page === page);
