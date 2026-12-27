@@ -841,6 +841,7 @@ async function registerMember(event) {
 // LOGIN
 // =====================================
 
+
 async function loginMember(event) {
   event.preventDefault();
 
@@ -868,19 +869,19 @@ async function loginMember(event) {
 
     currentSession = data.session;
 
-    await loadProfile();
-
-    if (!currentProfile) {
-      throw new Error("Profile could not be loaded. Please try again.");
-    }
-
-    await refreshData();
     updateAuthView();
 
+    // Dashboard തുറക്കുക
     await openPage("home");
+
+    // Profile, members, wishes എന്നിവ load ചെയ്യുക
+    await loadProfile();
+    await refreshData();
+
+    // Chat ആരംഭിക്കുക
     startFloatingChatRealtime();
 
-    showToast("Login successful! ❤️");
+    showToast("Welcome back to our world! ❤️");
 
   } catch (error) {
     console.error("Lipi Login Error:", error);
@@ -892,6 +893,8 @@ async function loginMember(event) {
       button.textContent = "Login";
     }
   }
+}
+
 }
 
 // =====================================
