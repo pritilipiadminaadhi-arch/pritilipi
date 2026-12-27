@@ -1,19 +1,27 @@
 
 /* =====================================
-   LIPI LOGIN VISIBILITY CONTROL
+   NAMMUDE LOKAM - SCREEN VISIBILITY
 ===================================== */
 
-/* Logged-out users see only Welcome Board */
+/* 1. LOGGED OUT: Welcome screen only */
 body.logged-out .app-shell,
 body.logged-out #floatingChat {
   display: none !important;
 }
 
-/* Auth page opens only after Login/Create Account click */
+body.logged-out .lipi-full-welcome {
+  display: flex !important;
+}
+
+/* 2. LOGIN / SIGNUP SCREEN */
+body.logged-out.auth-open .lipi-full-welcome {
+  display: none !important;
+}
+
 body.logged-out.auth-open .app-shell {
   display: block !important;
   padding-right: 0 !important;
-  min-height: auto;
+  min-height: 100vh;
   background: transparent;
 }
 
@@ -40,6 +48,23 @@ body.logged-out.auth-open #contentPage {
   border-radius: 20px;
 }
 
+/* 3. LOGGED IN: Dashboard only */
+body:not(.logged-out) .lipi-full-welcome {
+  display: none !important;
+}
+
+body:not(.logged-out) .app-shell {
+  display: flex !important;
+}
+
+body:not(.logged-out) .sidebar {
+  display: block;
+}
+
+body:not(.logged-out) .main {
+  display: block;
+}
+
 /* Welcome buttons */
 .welcome-auth-buttons {
   display: flex;
@@ -47,7 +72,7 @@ body.logged-out.auth-open #contentPage {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 15px;
+  margin-top: 20px;
 }
 
 .welcome-auth-buttons button {
@@ -58,13 +83,16 @@ body.logged-out.auth-open #contentPage {
   color: white;
   font-weight: 700;
   font-size: 14px;
+  cursor: pointer;
 }
 
 .welcome-auth-buttons button:hover {
   background: #70417e;
 }
 
-.back-welcome-btn {
+/* Back to Welcome */
+.back-welcome-btn,
+#backWelcomeBtn {
   margin-top: 15px;
   border: 1px solid #d9b8ce;
   background: #fff;
@@ -72,133 +100,18 @@ body.logged-out.auth-open #contentPage {
   padding: 10px 18px;
   border-radius: 20px;
   font-weight: 700;
+  cursor: pointer;
 }
 
-button:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-}
-
-@media(max-width:760px) {
-  body.logged-out.auth-open .main {
-    padding: 10px;
-  }
-
-  body.logged-out.auth-open #contentPage {
-    padding: 16px;
-  }
-
-  .welcome-auth-buttons button {
-    padding: 11px 18px;
-  }
-}
-
-/* =====================================
-   LIPI LOGIN VISIBILITY CONTROL
-===================================== */
-
-/* Logged-out users see only Welcome Board */
-body.logged-out .app-shell,
-body.logged-out #floatingChat {
-  display: none !important;
-}
-
-/* Auth page opens only after Login/Create Account click */
-body.logged-out.auth-open .app-shell {
-  display: block !important;
-  padding-right: 0 !important;
-  min-height: auto;
-  background: transparent;
-}
-
-body.logged-out.auth-open .sidebar {
-  display: none !important;
-}
-
-body.logged-out.auth-open .main {
-  padding: 15px;
-}
-
-body.logged-out.auth-open .main > *:not(#contentPage) {
-  display: none !important;
-}
-
-body.logged-out.auth-open #contentPage {
-  display: block !important;
-  max-width: 650px;
-  min-height: auto;
-  margin: 15px auto 30px;
-  padding: 22px;
-  background: #fff8f5;
-  border: 1px solid #efd4e0;
-  border-radius: 20px;
-}
-
-/* Welcome buttons */
-.welcome-auth-buttons {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 15px;
-}
-
-.welcome-auth-buttons button {
-  border: 0;
-  border-radius: 25px;
-  padding: 12px 24px;
-  background: #895092;
-  color: white;
-  font-weight: 700;
-  font-size: 14px;
-}
-
-.welcome-auth-buttons button:hover {
-  background: #70417e;
-}
-
-.back-welcome-btn {
-  margin-top: 15px;
-  border: 1px solid #d9b8ce;
-  background: #fff;
-  color: #70417e;
-  padding: 10px 18px;
-  border-radius: 20px;
-  font-weight: 700;
-}
-
-button:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-}
-
-@media(max-width:760px) {
-  body.logged-out.auth-open .main {
-    padding: 10px;
-  }
-
-  body.logged-out.auth-open #contentPage {
-    padding: 16px;
-  }
-
-  .welcome-auth-buttons button {
-    padding: 11px 18px;
-  }
-}
-
-/* ==================================
-   LIPI AUTH PAGE - PREMIUM DESIGN
-================================== */
-
+/* Auth card */
 #contentPage {
-  animation: lipiPageIn .55s ease;
+  animation: lipiPageIn .45s ease;
 }
 
 @keyframes lipiPageIn {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(15px);
   }
   to {
     opacity: 1;
@@ -206,363 +119,88 @@ button:disabled {
   }
 }
 
-/* Auth Card */
-
-#contentPage .panel {
-  max-width: 520px;
-  margin: 25px auto;
-  padding: 32px 28px !important;
-  border-radius: 25px !important;
-  background: linear-gradient(
-    145deg,
-    rgba(255,255,255,.97),
-    rgba(245,239,255,.96)
-  ) !important;
-  border: 1px solid rgba(255,255,255,.9);
-  box-shadow:
-    0 15px 45px rgba(90,45,140,.13),
-    inset 0 1px 0 white;
-  position: relative;
-  overflow: hidden;
-}
-
-/* Decorative glow */
-
-#contentPage .panel::before {
-  content: "❤️";
-  position: absolute;
-  right: 22px;
-  top: 18px;
-  font-size: 25px;
-  opacity: .13;
-}
-
-/* Main Heading */
-
-#contentTitle {
-  text-align: center;
-  font-size: 27px;
-  font-weight: 900;
-  color: #6936a5;
-  margin: 15px 0;
-}
-
-#contentPage .panel h2 {
-  text-align: center;
-  color: #7136a7;
-  font-size: 25px;
-  font-weight: 900;
-  margin: 20px 0;
-}
-
-#contentPage .panel h3 {
-  color: #7136a7;
-  font-size: 19px;
-  font-weight: 800;
-  margin: 22px 0 15px;
-}
-
-/* Labels */
-
-#contentPage .form-row label {
-  display: block;
-  color: #514466;
-  font-size: 13px;
-  font-weight: 800;
-  margin-bottom: 8px;
-  letter-spacing: .3px;
-}
-
-/* Input Fields */
-
-#contentPage .form-row input:not([type="checkbox"]),
-#contentPage .form-row textarea,
-#contentPage .form-row select {
-  width: 100%;
-  padding: 15px 16px;
-  border: 1.5px solid #e6d9f5;
-  border-radius: 14px;
-  background: #fff;
-  color: #38264d;
-  font-size: 15px;
-  outline: none;
-  transition: .25s ease;
-  box-shadow: 0 4px 12px rgba(100,50,150,.04);
-}
-
-#contentPage .form-row input:focus,
-#contentPage .form-row textarea:focus,
-#contentPage .form-row select:focus {
-  border-color: #9b62d5;
-  box-shadow: 0 0 0 4px rgba(155,98,213,.13);
-  transform: translateY(-2px);
-}
-
-#contentPage .form-row {
-  margin-bottom: 18px;
-}
-
-/* Buttons */
-
-#contentPage .primary-btn {
-  width: 100%;
-  padding: 15px 20px;
-  border: none;
-  border-radius: 15px;
-  color: white;
-  font-size: 15px;
-  font-weight: 900;
-  letter-spacing: .4px;
-  cursor: pointer;
-  background: linear-gradient(120deg,#7540bb,#bd58b8,#ec76a7);
-  box-shadow: 0 8px 20px rgba(130,65,180,.25);
-  transition: .3s ease;
-}
-
-#contentPage .primary-btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 25px rgba(130,65,180,.32);
-  filter: brightness(1.05);
-}
-
-#contentPage .primary-btn:active {
-  transform: scale(.98);
-}
-
-/* Back to Welcome */
-
-#backWelcomeBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 16px;
-  margin-bottom: 15px;
-  border: 1px solid #e4d3f5;
-  border-radius: 30px;
-  background: #f5edff;
-  color: #7136a7;
-  font-weight: 800;
-  font-size: 13px;
-  cursor: pointer;
-  transition: .25s ease;
-}
-
-#backWelcomeBtn:hover {
-  background: #7136a7;
-  color: white;
-  transform: translateX(-3px);
-}
-
-/* Divider */
-
-#contentPage .panel hr {
-  border: none;
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    #d9c4ef,
-    transparent
-  );
-  margin: 28px 0;
-}
-
-/* Form spacing */
-
-#contentPage .panel form {
-  margin-top: 15px;
-}
-
-/* Mobile */
-
-@media(max-width:600px) {
-  #contentPage .panel {
-    margin: 15px 10px;
-    padding: 25px 19px !important;
-    border-radius: 21px !important;
-  }
-
-  #contentTitle {
-    font-size: 23px;
-  }
-
-  #contentPage .panel h2 {
-    font-size: 22px;
-  }
-
-/* =====================================
-   LIPI - FRIENDSHIP LOGIN EXPERIENCE ❤️
-===================================== */
-
-#contentPage {
-  background:
-    radial-gradient(circle at 10% 10%, #ffe1ef 0, transparent 35%),
-    radial-gradient(circle at 90% 90%, #e4ddff 0, transparent 35%),
-    linear-gradient(135deg,#fff5fa,#f4efff);
-  border-radius: 25px;
-  padding: 20px;
-}
-
-/* Main friendship card */
-
 #contentPage .panel {
   max-width: 470px;
   margin: 20px auto;
-  padding: 35px 28px !important;
-  border-radius: 30px !important;
-  background: rgba(255,255,255,.92) !important;
-  border: 1px solid #fff;
-  box-shadow: 0 18px 55px rgba(111,65,155,.16);
-  text-align: center;
+  padding: 30px 25px;
+  border-radius: 25px;
+  background: linear-gradient(145deg,#fff,#f5efff);
+  box-shadow: 0 15px 45px rgba(90,45,140,.13);
 }
 
-/* Friendship heading */
-
-#contentPage .panel h2 {
-  font-size: 27px;
-  font-weight: 900;
-  color: #8548ad;
-  line-height: 1.4;
-}
-
-#contentPage .panel h2::after {
-  content: "A Little World of Us ❤️";
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: #d66b9c;
-  margin-top: 8px;
-}
-
-/* Section headings */
-
+#contentPage .panel h2,
 #contentPage .panel h3 {
-  color: #7943a8;
-  font-size: 19px;
+  text-align: center;
+  color: #7136a7;
   font-weight: 900;
-  margin: 23px 0 17px;
 }
-
-/* Friendship quote */
-
-#contentPage .panel h2 + p {
-  color: #a45b91;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-/* Labels */
 
 #contentPage .form-row {
-  text-align: left;
-  margin: 17px 0;
+  margin-bottom: 17px;
 }
 
 #contentPage .form-row label {
-  color: #704b82;
+  display: block;
+  margin-bottom: 8px;
+  color: #514466;
   font-size: 13px;
   font-weight: 800;
-  margin-bottom: 8px;
-  display: block;
 }
-
-/* Input style */
 
 #contentPage .form-row input:not([type="checkbox"]),
 #contentPage .form-row textarea {
   width: 100%;
-  padding: 15px 17px;
-  border-radius: 16px;
-  border: 1.5px solid #ead8f1;
-  background: #fff9fd;
-  color: #583d69;
+  padding: 14px 16px;
+  border: 1.5px solid #e6d9f5;
+  border-radius: 14px;
+  background: white;
   font-size: 15px;
   outline: none;
-  transition: .3s;
 }
 
-#contentPage .form-row input:focus,
-#contentPage .form-row textarea:focus {
-  border-color: #bd76c7;
-  background: white;
-  box-shadow: 0 0 0 4px #f7e9fa;
+#contentPage .form-row input:focus {
+  border-color: #9b62d5;
+  box-shadow: 0 0 0 4px rgba(155,98,213,.13);
 }
-
-/* Buttons */
 
 #contentPage .primary-btn {
   width: 100%;
+  padding: 15px;
   border: none;
-  border-radius: 40px;
-  padding: 16px;
-  margin-top: 8px;
-  background: linear-gradient(110deg,#8c50bd,#d66eae,#f19bb4);
+  border-radius: 30px;
+  background: linear-gradient(120deg,#7540bb,#bd58b8,#ec76a7);
   color: white;
   font-size: 15px;
   font-weight: 900;
-  letter-spacing: .5px;
-  box-shadow: 0 9px 22px rgba(183,94,174,.25);
-  cursor: pointer;
-  transition: .3s;
-}
-
-#contentPage .primary-btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 13px 28px rgba(183,94,174,.35);
-}
-
-/* Back button */
-
-#backWelcomeBtn {
-  display: block;
-  margin: 0 auto 20px;
-  padding: 10px 18px;
-  border-radius: 30px;
-  border: 1px solid #e8d3f0;
-  background: #fbf1ff;
-  color: #8b50aa;
-  font-weight: 800;
   cursor: pointer;
 }
 
-/* Separator */
-
-#contentPage hr {
-  border: none;
-  height: 1px;
-  background: linear-gradient(90deg,transparent,#e7c9e8,transparent);
-  margin: 28px 0;
-}
-
-/* Friendship decoration */
-
-#contentPage .panel::before {
-  content: "🫶";
-  display: block;
-  font-size: 35px;
-  opacity: .9;
-  margin-bottom: 8px;
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
 }
 
 /* Mobile */
-
 @media(max-width:600px) {
-  #contentPage {
-    padding: 8px;
+  body.logged-out.auth-open .main {
+    padding: 10px;
+  }
+
+  body.logged-out.auth-open #contentPage {
+    padding: 15px;
   }
 
   #contentPage .panel {
-    padding: 27px 19px !important;
-    margin: 12px auto;
+    padding: 24px 18px;
   }
 
-  #contentPage .panel h2 {
-    font-size: 23px;
+  .welcome-auth-buttons {
+    flex-direction: column;
+    align-items: center;
   }
-}
 
-  #contentPage .primary-btn {
-    padding: 14px;
+  .welcome-auth-buttons button {
+    width: 100%;
+    max-width: 280px;
   }
 }
