@@ -1312,3 +1312,28 @@ body.logged-out .welcome-side-actions button {
   font-weight: bold !important;
   cursor: pointer !important;
 }
+/* TEST: FORCE WELCOME BUTTONS VISIBLE */
+
+.welcome-side-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 15px !important;
+  width: 230px !important;
+  min-height: 120px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 9999 !important;
+}
+
+.welcome-side-actions button {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  min-height: 50px !important;
+  background: #8e315e !important;
+  color: white !important;
+  border: 2px solid white !important;
+  padding: 15px !important;
+}
