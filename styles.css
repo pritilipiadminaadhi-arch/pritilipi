@@ -1277,3 +1277,38 @@ body.logged-out .welcome-auth-buttons button {
   border-radius: 30px !important;
   font-weight: 700 !important;
 }
+.welcome-content {
+  max-width: 1000px !important;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.welcome-auth-buttons {
+  grid-column: 1;
+  grid-row: 1 / span 10;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch;
+  gap: 15px;
+  margin-top: 0 !important;
+}
+
+.welcome-auth-buttons button {
+  width: 100%;
+  padding: 15px 10px;
+}
+
+@media (max-width: 650px) {
+  .welcome-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .welcome-auth-buttons {
+    width: 100%;
+    max-width: 280px;
+  }
+}
