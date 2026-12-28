@@ -2162,11 +2162,14 @@ async function postWish(event) {
     return;
   }
 
-  const recipient = $("wishRecipient")?.value.trim();
+  const recipientId = $("wishRecipient")?.value;
+  const recipientName =
+    $("wishRecipient")?.selectedOptions[0]?.textContent.trim();
+
   const message = $("wishMessage")?.value.trim();
 
-  if (!recipient || !message) {
-    toast("Please fill in both fields.");
+  if (!recipientId || !message) {
+    toast("Member-നെ തിരഞ്ഞെടുക്കുകയും ആശംസ എഴുതുകയും ചെയ്യുക.");
     return;
   }
 
@@ -2175,11 +2178,13 @@ async function postWish(event) {
     .insert({
       sender_id: session.user.id,
       sender_name: profile?.display_name || "Member",
-      recipient_name: recipient,
+      recipient_id: recipientId,
+      recipient_name: recipientName,
       message
     });
 
   if (error) {
+    console.error("Wish error:", error);
     toast("Wish could not be posted: " + error.message);
     return;
   }
