@@ -1438,6 +1438,58 @@ async function loadMyWall() {
       }).join("");
     }
   }
+// LOAD ACCEPTED FRIENDS IN MY WALL
+const friendsBox = $("friendsList");
+
+if (friendsBox) {
+  const { data: friendships, error: friendsError } = await db
+    .from("friendships")
+    .select("user_one,user_two")
+    .or(`user_one.eq.${myId},user_two.eq.${myId}`);
+
+  if (friendsError) {
+    friendsBox.textContent = friendsError.message;
+  } else {
+    const friendIds = (friendships || []).map(row =>
+      row.user_one === myId ? row.user_two : row.user_one
+    );
+
+    if (!friendIds.length) {
+      friendsBox.innerHTML =
+        '<p class="empty-state">ഇതുവരെ Friends ഇല്ല. ❤️</p>';
+    } else {
+      const { data: people, error: peopleError } = await db
+        .from("profiles")
+        .select("id,display_name,show_name")
+        .in("id", friendIds);
+
+      if (peopleError) {
+        friendsBox.textContent = peopleError.message;
+      } else {
+        friendsBox.innerHTML = (people || []).map(person => `
+          <article class="friend-request-card">
+            <strong>💙 ${
+              person.show_name
+                ? safeText(person.display_name || "Member")
+                : "Lipi Member"
+            }</strong>
+            <button class="btn secondary"
+              data-open-friend="${safeText(person.id)}">
+              View Profile
+            </button>
+          </article>
+        `).join("") ||
+          '<p class="empty-state">ഇതുവരെ Friends ഇല്ല. ❤️</p>';
+
+        friendsBox.querySelectorAll("[data-open-friend]").forEach(button => {
+          button.addEventListener("click", () =>
+            openMemberWall(button.dataset.openFriend)
+          );
+        });
+      }
+    }
+  }
+}
 }
 
 
