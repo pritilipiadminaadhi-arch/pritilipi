@@ -2015,3 +2015,129 @@ footer {
     padding: 25px 14px;
   }
 }
+
+/* FLOATING GROUP CHAT POPUP */
+
+#floatingChat {
+  position: fixed;
+  right: 22px;
+  bottom: 20px;
+  z-index: 9999;
+  font-family: inherit;
+}
+
+#floatingChatToggle {
+  border: 0;
+  border-radius: 30px;
+  padding: 14px 22px;
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 22px #0005;
+}
+
+#floatingChatUnread {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 21px;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: white;
+  font-size: 12px;
+}
+
+#floatingChatUnread.hidden {
+  display: none;
+}
+
+#floatingChatPanel {
+  position: absolute;
+  right: 0;
+  bottom: 65px;
+  width: 350px;
+  height: 470px;
+  max-height: calc(100vh - 110px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #ffffff30;
+  border-radius: 18px;
+  background: #17152b;
+  color: white;
+  box-shadow: 0 10px 35px #0008;
+}
+
+#floatingChatPanel.hidden {
+  display: none;
+}
+
+.floating-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px;
+  background: linear-gradient(135deg, #54246f, #263c79);
+}
+
+#floatingChatClose {
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+#floatingChatMessages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+#floatingChatForm {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid #ffffff25;
+}
+
+#floatingChatInput {
+  flex: 1;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #ffffff35;
+  border-radius: 10px;
+  background: #292641;
+  color: white;
+}
+
+#floatingChatForm button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #a855f7;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  #floatingChat {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  #floatingChatPanel {
+    position: fixed;
+    right: 10px;
+    bottom: 75px;
+    width: calc(100vw - 20px);
+    height: min(470px, calc(100dvh - 100px));
+  }
+}
