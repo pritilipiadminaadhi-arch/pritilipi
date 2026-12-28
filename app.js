@@ -1146,6 +1146,30 @@ function bindEvents() {
   $("wishForm")?.addEventListener("submit", postWish);
   $("contactForm")?.addEventListener("submit", submitContactMessage);
 
+   ["todayBirthdays", "upcomingBirthdays"].forEach(id => {
+  const box = $(id);
+  if (!box) return;
+
+  box.addEventListener("click", event => {
+    const button = event.target.closest("[data-wish-toggle]");
+    if (!button) return;
+
+    const recipientId = button.dataset.wishToggle;
+    const form = box.querySelector(
+      `[data-wish-form="${recipientId}"]`
+    );
+
+    if (form) {
+      form.classList.toggle("hidden");
+    }
+  });
+
+  box.addEventListener("submit", event => {
+    if (event.target.matches(".birthday-wish-form")) {
+      postBirthdayWish(event);
+    }
+  });
+});
   document.querySelectorAll(".nav-link[data-page]").forEach(button => {
     button.addEventListener("click", () => {
       navigate(button.dataset.page);
