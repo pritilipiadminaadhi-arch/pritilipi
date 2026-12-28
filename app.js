@@ -2344,6 +2344,11 @@ $("floatingChatClose")?.addEventListener("click", () => {
   }
 
   $("floatingChatInput")?.focus();
+   const floatingToggle = document.getElementById("floatingChatToggle");
+const floatingPanel = document.getElementById("floatingChatPanel");
+
+floatingToggle?.addEventListener("click", () => {
+  floatingPanel?.classList.toggle("hidden");
 });
 
 $("floatingChatClose")?.addEventListener("click", () => {
