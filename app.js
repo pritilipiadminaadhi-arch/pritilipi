@@ -976,6 +976,8 @@ async function loadIncomingRequests() {
       </article>
     `;
   }).join("");
+}
+
    /* -------------------- MY WALL -------------------- */
 
 async function loadMyWall() {
