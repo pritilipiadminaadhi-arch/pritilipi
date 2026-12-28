@@ -1727,6 +1727,22 @@ function bindEvents() {
 $("memberWallPostForm")?.addEventListener(
   "submit", postMemberWall
 );
+   $("myWallPostForm")?.addEventListener(
+  "submit", postMyWallPost
+);
+
+$("myWallIncomingRequests")?.addEventListener("click", event => {
+  const accept = event.target.closest("[data-mywall-accept]");
+  const reject = event.target.closest("[data-mywall-reject]");
+
+  if (accept) {
+    updateIncomingRequest(accept.dataset.mywallAccept, "accepted");
+  }
+
+  if (reject) {
+    updateIncomingRequest(reject.dataset.mywallReject, "rejected");
+  }
+});
 
 $("friendsListBtn")?.addEventListener("click", loadFriends);
   $("welcomeLoginBtn")?.addEventListener("click", () => showAuth("login"));
