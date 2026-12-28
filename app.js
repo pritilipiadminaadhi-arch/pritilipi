@@ -394,25 +394,31 @@ async function refreshHome() {
 
 /* -------------------- BIRTHDAY DASHBOARD -------------------- */
 
+
 async function loadBirthdayDashboard() {
   const todayBox = $("todayBirthdays");
   const upcomingBox = $("upcomingBirthdays");
 
-  if (!todayBox || !upcomingBox) {
-    console.warn(
-      "Birthday Dashboard: todayBirthdays or upcomingBirthdays element missing in Index.html"
-    );
-    return;
-  }
+  if (!todayBox || !upcomingBox) return;
 
-  todayBox.innerHTML = '<p class="empty-state">Loading birthdays...</p>';
-  upcomingBox.innerHTML = '<p class="empty-state">Loading birthdays...</p>';
+  todayBox.innerHTML = "Loading...";
+  upcomingBox.innerHTML = "Loading...";
 
- const { data, error } = await db
-  .from("profiles")
-  .select("id, display_name, birthday_month, birthday_day, show_name, show_birth_date, show_calendar, is_public")
-  .eq("is_public", true)
-  .eq("show_birth_date", true);
+  const { data, error } = await db
+    .from("profiles")
+    .select(`
+      id,
+      display_name,
+      birthday_month,
+      birthday_day,
+      show_name,
+      show_birth_date,
+      show_pratilipi,
+      pratilipi_link,
+      is_public
+    `)
+    .eq("is_public", true)
+    .eq("show_birth_date", true);
 
   if (error) {
     console.error("Birthday dashboard error:", error);
@@ -421,124 +427,82 @@ async function loadBirthdayDashboard() {
     return;
   }
 
-  const profiles = (data || []).filter(person => {
-    const month = Number(person.birthday_month);
-    const day = Number(person.birthday_day);
-
-    return (
-      Number.isInteger(month) &&
-      Number.isInteger(day) &&
-      month >= 1 &&
-      month <= 12 &&
-      day >= 1 &&
-      day <= 31
-    );
+  const profiles = (data || []).filter(p => {
+    const m = Number(p.birthday_month);
+    const d = Number(p.birthday_day);
+    return Number.isInteger(m) && Number.isInteger(d) &&
+      m >= 1 && m <= 12 && d >= 1 && d <= 31;
   });
 
   const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
   const todayMonth = today.getMonth() + 1;
   const todayDay = today.getDate();
 
-  const todaysBirthdays = profiles.filter(person =>
-    Number(person.birthday_month) === todayMonth &&
-    Number(person.birthday_day) === todayDay
+  function memberCard(person, icon, extra = "") {
+    const name = person.show_name
+      ? safeText(person.display_name || "Member")
+      : "A member";
+
+    const link = person.show_pratilipi && person.pratilipi_link
+      ? `<a href="${safeText(person.pratilipi_link)}"
+           target="_blank" rel="noopener noreferrer">📖 Pratilipi Profile</a>`
+      : "";
+
+    return `
+      <article class="birthday-card">
+        <div class="birthday-icon">${icon}</div>
+        <div class="birthday-info">
+          <h4>${name}</h4>
+          ${extra}
+          ${link}
+        </div>
+      </article>
+    `;
+  }
+
+  const todays = profiles.filter(p =>
+    Number(p.birthday_month) === todayMonth &&
+    Number(p.birthday_day) === todayDay
   );
 
-  if (todaysBirthdays.length) {
-    todayBox.innerHTML = todaysBirthdays.map(person => {
-      const name = person.show_name
-        ? safeText(person.display_name || "Member")
-        : "A member";
-
-      return `
-        <article class="birthday-card">
-          <div class="birthday-icon">🎂</div>
-          <div class="birthday-info">
-            <h4>${name}</h4>
-            <p>🎉 Happy Birthday!</p>
-          </div>
-        </article>
-      `;
-    }).join("");
-  } else {
-    todayBox.innerHTML =
-      '<p class="empty-state">ഇന്ന് പങ്കുവെച്ച ജന്മദിനങ്ങളൊന്നുമില്ല. 💙</p>';
-  }
+  todayBox.innerHTML = todays.length
+    ? todays.map(p => memberCard(
+        p, "🎂", "<p>🎉 Happy Birthday!</p>"
+      )).join("")
+    : '<p class="empty-state">ഇന്ന് ജന്മദിനങ്ങളില്ല. 💙</p>';
 
   const upcoming = profiles.map(person => {
     const month = Number(person.birthday_month);
     const day = Number(person.birthday_day);
 
-    let nextDate = new Date(
-      today.getFullYear(),
-      month - 1,
-      day
-    );
+    let date = new Date(today.getFullYear(), month - 1, day);
 
-    // Skip invalid dates such as February 30.
-    if (
-      nextDate.getMonth() !== month - 1 ||
-      nextDate.getDate() !== day
-    ) {
+    if (date.getMonth() !== month - 1 || date.getDate() !== day) {
       return null;
     }
 
-    nextDate.setHours(0, 0, 0, 0);
+    date.setHours(0, 0, 0, 0);
 
-    const todayDate = new Date(today);
-    todayDate.setHours(0, 0, 0, 0);
-
-    if (nextDate < todayDate) {
-      nextDate = new Date(
-        today.getFullYear() + 1,
-        month - 1,
-        day
-      );
+    if (date <= today) {
+      date = new Date(today.getFullYear() + 1, month - 1, day);
     }
 
-    const daysLeft = Math.round(
-      (nextDate - todayDate) / 86400000
-    );
+    const daysLeft = Math.round((date - today) / 86400000);
 
-    return { person, nextDate, daysLeft };
-  }).filter(item =>
-    item &&
-    item.daysLeft > 0 &&
-    item.daysLeft <= 30
-  ).sort((a, b) => a.daysLeft - b.daysLeft);
+    return { person, date, daysLeft };
+  }).filter(x => x && x.daysLeft <= 30)
+    .sort((a, b) => a.daysLeft - b.daysLeft);
 
-  if (upcoming.length) {
-    upcomingBox.innerHTML = upcoming.map(item => {
-      const person = item.person;
-
-      const name = person.show_name
-        ? safeText(person.display_name || "Member")
-        : "A member";
-
-      const dateText =
-        String(person.birthday_day).padStart(2, "0") +
-        "/" +
-        String(person.birthday_month).padStart(2, "0");
-
-      const daysText = item.daysLeft === 1
-        ? "Tomorrow!"
-        : `In ${item.daysLeft} days`;
-
-      return `
-        <article class="birthday-card">
-          <div class="birthday-icon">🎁</div>
-          <div class="birthday-info">
-            <h4>${name}</h4>
-            <p>🎂 ${dateText}</p>
-            <small>${daysText}</small>
-          </div>
-        </article>
-      `;
-    }).join("");
-  } else {
-    upcomingBox.innerHTML =
-      '<p class="empty-state">അടുത്ത 30 ദിവസത്തിനുള്ളിൽ ജന്മദിനങ്ങളില്ല. 💙</p>';
-  }
+  upcomingBox.innerHTML = upcoming.length
+    ? upcoming.map(item => memberCard(
+        item.person,
+        "🎁",
+        `<p>🎂 ${String(item.person.birthday_day).padStart(2, "0")}/${String(item.person.birthday_month).padStart(2, "0")}</p>
+         <small>${item.daysLeft === 1 ? "Tomorrow!" : "In " + item.daysLeft + " days"}</small>`
+      )).join("")
+    : '<p class="empty-state">അടുത്ത 30 ദിവസത്തിനുള്ളിൽ ജന്മദിനങ്ങളില്ല. 💙</p>';
 }
 
 /* -------------------- MEMBERS -------------------- */
