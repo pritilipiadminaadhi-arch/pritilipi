@@ -158,6 +158,9 @@ function setLoggedInUI() {
   if (loggedIn) {
     setText("userChip", "💙 " + (profile?.display_name || "Member"));
   }
+}
+
+/* -------------------- NAVIGATION -------------------- */
 /* -------------------- NAVIGATION -------------------- */
 
 async function navigate(page) {
