@@ -440,54 +440,79 @@ async function loadBirthdayDashboard() {
   const todayMonth = today.getMonth() + 1;
   const todayDay = today.getDate();
 
-  function memberCard(person, icon, extra = "") {
-    const name = person.show_name
-      ? safeText(person.display_name || "Member")
-      : "A member";
+  
+function memberCard(person, icon, extra = "", allowWish = false) {
+  const name = person.show_name
+    ? safeText(person.display_name || "Member")
+    : "A member";
 
-    const linkUrl = person.show_pratilipi
-      ? safeUrl(person.pratilipi_link)
-      : "";
+  const linkUrl = person.show_pratilipi
+    ? safeUrl(person.pratilipi_link)
+    : "";
 
-    const link = linkUrl
-      ? `<p><a href="${linkUrl}" target="_blank"
-           rel="noopener noreferrer">📖 Pratilipi Profile</a></p>`
-      : "";
+  const link = linkUrl
+    ? `<a class="birthday-profile-link"
+         href="${linkUrl}"
+         target="_blank"
+         rel="noopener noreferrer">
+         📖 Pratilipi Profile ↗
+       </a>`
+    : "";
 
-    return `
-      <article class="birthday-card">
-        <div class="birthday-icon">${icon}</div>
-        <div class="birthday-info">
-          <h4>
-  <a href="#" data-open-member="${safeText(person.id)}"
-     class="member-name-link">
-    ${name}
-  </a>
-</h4>
-          ${extra}
-          ${link}
+  const wishButton = allowWish ? `
+    <button type="button"
+      class="birthday-wish-toggle"
+      data-wish-toggle="${safeText(person.id)}">
+      💌 Wish അയക്കാം
+    </button>
 
-          <button type="button"
-            class="birthday-wish-toggle"
-            data-wish-toggle="${safeText(person.id)}">
-            💌 Wish അയക്കാം
-          </button>
+    <form class="birthday-wish-form hidden"
+      data-wish-form="${safeText(person.id)}"
+      data-recipient-name="${safeText(person.show_name ? (person.display_name || "Member") : "A member")}">
 
-          <form class="birthday-wish-form hidden"
-            data-wish-form="${safeText(person.id)}"
-            data-recipient-name="${safeText(person.show_name ? (person.display_name || "Member") : "A member")}">
+      <textarea name="message" rows="3"
+        maxlength="1000"
+        placeholder="Birthday Wish എഴുതൂ..."
+        required></textarea>
 
-            <textarea name="message" rows="3"
-              maxlength="1000"
-              placeholder="${name}-ന് ഒരു Birthday Wish എഴുതൂ..."
-              required></textarea>
+      <button type="submit">❤️ Send Wish</button>
+    </form>
+  ` : "";
 
-            <button type="submit">❤️ Send Wish</button>
-          </form>
-        </div>
-      </article>
-    `;
-  }
+  return `
+    <article class="birthday-card colorful-birthday-card">
+
+      <div class="birthday-decoration">
+        <span class="birthday-balloon balloon-one">🎈</span>
+        <span class="birthday-balloon balloon-two">🎈</span>
+        <span class="birthday-sparkle">✨</span>
+        <span class="birthday-cake">${icon}</span>
+        <span class="birthday-sparkle sparkle-two">🌟</span>
+      </div>
+
+      <div class="birthday-info">
+        <span class="birthday-label">SPECIAL DAY 💜</span>
+
+        <h4>
+          <a href="#"
+            data-open-member="${safeText(person.id)}"
+            class="member-name-link">
+            ${name}
+          </a>
+        </h4>
+
+        <div class="birthday-extra">${extra}</div>
+
+        <h3 class="birthday-greeting">Happy Birthday! 🎉</h3>
+
+        ${link}
+
+        ${wishButton}
+      </div>
+
+    </article>
+  `;
+}
 
   const todays = profiles.filter(p =>
     Number(p.birthday_month) === todayMonth &&
