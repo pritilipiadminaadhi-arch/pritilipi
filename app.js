@@ -1457,6 +1457,15 @@ async function submitContactMessage(event) {
 /* -------------------- EVENT LISTENERS -------------------- */
 
 function bindEvents() {
+   $("backToMembersBtn")?.addEventListener("click", () => {
+  navigate("members");
+});
+
+$("memberWallPostForm")?.addEventListener(
+  "submit", postMemberWall
+);
+
+$("friendsListBtn")?.addEventListener("click", loadFriends);
   $("welcomeLoginBtn")?.addEventListener("click", () => showAuth("login"));
   $("welcomeSignupBtn")?.addEventListener("click", () => showAuth("signup"));
 
