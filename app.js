@@ -19,6 +19,7 @@ let session = null;
 let profile = null;
 let members = [];
 let chatChannel = null;
+let currentAdminRole = null;
 
 const ADMIN_CONTACT_EMAIL = "";
 
