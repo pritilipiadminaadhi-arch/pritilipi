@@ -1134,6 +1134,7 @@ async function start() {
             await ensureProfile();
             setLoggedInUI();
             await navigate("home");
+             await showBirthdayCelebration();
           } catch (error) {
             console.error("Auth state update error:", error);
             toast(error.message || "Could not load your account.");
