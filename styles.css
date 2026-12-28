@@ -453,3 +453,91 @@ body.auth-open .auth-panel{width:100%;max-width:520px;margin:20px auto}
     grid-template-columns: 1fr;
   }
 }
+
+/* CALENDAR DAYS */
+
+#calendarPage .calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#calendarPage .calendar-grid .day-name {
+  background: #e9edff;
+  color: #405da8;
+  font-weight: 800;
+  padding: 12px 3px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+#calendarPage .calendar-grid .day-cell {
+  min-height: 65px;
+  padding: 12px 4px;
+  background: white;
+  border: 1px solid #e6eaf4;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 800;
+}
+
+#calendarPage .calendar-grid .day-cell.empty {
+  background: transparent;
+  border: 0;
+}
+
+#calendarPage .calendar-grid .day-cell.today {
+  background: #405da8;
+  color: white;
+}
+
+#calendarPage .calendar-grid .day-cell.has-birthday {
+  background: #fce8f3;
+  border: 1px solid #e8a8ca;
+  color: #9c3470;
+}
+
+#calendarPage .calendar-grid .day-cell small {
+  display: block;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+#calendarPage .birthday-side-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  background: white;
+  border: 1px solid #eadcf5;
+  border-radius: 13px;
+  color: #493b70;
+  overflow-wrap: anywhere;
+}
+
+#calendarPage .calendar-head button {
+  min-width: 42px;
+  min-height: 42px;
+  border: 0;
+  border-radius: 12px;
+  background: #e9edff;
+  color: #405da8;
+  font-size: 25px;
+}
+
+@media(max-width:700px) {
+  #calendarPage .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+
+  #calendarPage .calendar-grid {
+    gap: 4px;
+  }
+
+  #calendarPage .calendar-grid .day-cell {
+    min-height: 52px;
+    padding: 9px 2px;
+    font-size: 13px;
+  }
+}
