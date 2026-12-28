@@ -1651,7 +1651,36 @@ async function loadChat() {
           $("chatPage") &&
           !$("chatPage").classList.contains("hidden")
         ) {
-          loadChatMessagesOnly();
+          loadChatMessagesOnly();let typingTimer = null;
+let typingHideTimer = null;
+
+async function sendTypingStatus() {
+  if (!chatChannel || !session?.user?.id) return;
+
+  await chatChannel.send({
+    type: "broadcast",
+    event: "typing",
+    payload: {
+      user_id: session.user.id,
+      name: profile?.display_name || "Member"
+    }
+  });
+}
+
+function showChatTyping(name) {
+  const indicator = $("chatTypingIndicator");
+  if (!indicator) return;
+
+  indicator.textContent = `✍️ ${name} is typing...`;
+  indicator.classList.remove("hidden");
+
+  clearTimeout(typingHideTimer);
+
+  typingHideTimer = setTimeout(() => {
+    indicator.classList.add("hidden");
+  }, 2500);
+}
+   
         }
       }
     )
