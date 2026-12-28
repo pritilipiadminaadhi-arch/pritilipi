@@ -58,26 +58,39 @@ function setLoggedInUI(){
   $("authPage")?.classList.add("hidden");
   if(loggedIn && $("userChip")) $("userChip").textContent="💙 "+(profile?.display_name || "Member");
 }
-function navigate(page){
-  if(!session){showAuth("login");return}
-  document.body.classList.remove("auth-open","logged-out");
-  $("appShell")?.classList.remove("hidden");
-  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
-  $(page+"Page")?.classList.remove("hidden");
-  $("pageHeading").textContent=pageNames[page]||page;
-  document.querySelectorAll(".nav-link[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  if(page==="members") loadMembers();
-  if(page==="calendar") loadBirthdays();
-  if(page==="chat") loadChat();
-  if(page==="wishes") loadWishes();
-  if(page==="profile") fillProfile();
-  if(page==="contact") fillContactForm();
-   if (page === "profile") {
-  await loadMyProfile();
-}
-function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function defaultPrivacy(){return Object.fromEntries(Object.values(privacyFields).map(k=>[k,false]))}
 
+async function navigate(page) {
+  if (!session) {
+    showAuth("login");
+    return;
+  }
+
+  document.body.classList.remove("auth-open", "logged-out");
+  $("appShell")?.classList.remove("hidden");
+
+  document.querySelectorAll(".page").forEach(p =>
+    p.classList.add("hidden")
+  );
+
+  $(page + "Page")?.classList.remove("hidden");
+
+  $("pageHeading").textContent = pageNames[page] || page;
+
+  document.querySelectorAll(".nav-link[data-page]").forEach(b =>
+    b.classList.toggle("active", b.dataset.page === page)
+  );
+
+  if (page === "members") await loadMembers();
+  if (page === "calendar") await loadBirthdays();
+  if (page === "chat") await loadChat();
+  if (page === "wishes") await loadWishes();
+
+  if (page === "profile") {
+    await loadMyProfile();
+  }
+
+  if (page === "contact") fillContactForm();
+}
 async function registerMember(e){
   e.preventDefault();
   const name=$("signupName").value.trim(), email=$("signupEmail").value.trim(), password=$("signupPassword").value;
