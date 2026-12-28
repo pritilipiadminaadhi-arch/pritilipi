@@ -8,7 +8,7 @@
 
   <title>നമ്മുടെ ലോകം ❤️ — A Little World of Us</title>
 
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -44,6 +44,7 @@
     </p>
 
     <div class="welcome-actions">
+
       <button class="btn primary" id="welcomeLoginBtn" type="button">
         Login
       </button>
@@ -51,6 +52,7 @@
       <button class="btn secondary" id="welcomeSignupBtn" type="button">
         Create Account
       </button>
+
     </div>
 
   </section>
@@ -64,6 +66,7 @@
 
       <div class="brand">
         <span>💙</span>
+
         <div>
           <b>നമ്മുടെ ലോകം</b>
           <small>A Little World of Us</small>
@@ -224,7 +227,11 @@
 
           <div id="calendarGrid" class="calendar-grid"></div>
 
-          <div id="birthdayList" class="member-grid"></div>
+          <h3>Birthday List 🎂</h3>
+
+          <div id="birthdayList" class="member-grid">
+            <p class="empty-state">Loading birthdays...</p>
+          </div>
 
         </div>
 
@@ -238,7 +245,9 @@
 
           <h3>Our Members 💙</h3>
 
-          <div id="membersList" class="member-grid"></div>
+          <div id="membersList" class="member-grid">
+            <p class="empty-state">Loading members...</p>
+          </div>
 
         </div>
 
@@ -252,12 +261,15 @@
 
           <h3>Group Chat 💬</h3>
 
-          <div id="chatMessages" class="chat-messages"></div>
+          <div id="chatMessages" class="chat-messages">
+            <p class="empty-state">Loading messages...</p>
+          </div>
 
           <form id="chatForm" class="inline-form">
 
             <input
               id="chatInput"
+              type="text"
               maxlength="1000"
               placeholder="ഒരു സന്ദേശം എഴുതൂ..."
               required
@@ -288,6 +300,7 @@
 
               <input
                 id="wishRecipient"
+                type="text"
                 maxlength="80"
                 required
                 placeholder="പേര്"
@@ -311,7 +324,9 @@
 
           </form>
 
-          <div id="wishList" class="wish-list"></div>
+          <div id="wishList" class="wish-list">
+            <p class="empty-state">Loading wishes...</p>
+          </div>
 
         </div>
 
@@ -327,20 +342,31 @@
 
           <p class="muted">
             പരാതി, സംശയം, നിർദ്ദേശം എന്നിവ അയയ്ക്കാൻ
-            താഴെയുള്ള സന്ദേശം തയ്യാറാക്കാം.
+            താഴെയുള്ള ഫോം ഉപയോഗിക്കാം.
           </p>
 
           <form id="contactForm" class="stack-form">
 
             <label>
               Your Name
-              <input id="contactName" maxlength="80" required>
+
+              <input
+                id="contactName"
+                type="text"
+                maxlength="80"
+                required
+              >
             </label>
 
             <label>
               Your Email
-              <input id="contactEmail" type="email"
-                maxlength="254" required>
+
+              <input
+                id="contactEmail"
+                type="email"
+                maxlength="254"
+                required
+              >
             </label>
 
             <label>
@@ -356,23 +382,26 @@
             </label>
 
             <label>
-              Your message
+              Your Message
 
               <textarea
                 id="contactMessage"
                 maxlength="3000"
                 required
+                placeholder="നിങ്ങളുടെ സന്ദേശം എഴുതൂ..."
               ></textarea>
             </label>
 
             <button class="btn primary" type="submit">
-              Prepare Email
+              Submit Message
             </button>
 
           </form>
 
+          <p id="contactEmailHint" class="muted"></p>
+
           <p id="contactStatus" class="message" role="status">
-            ഇമെയിൽ അയയ്ക്കാൻ Admin email app.js-ൽ ചേർക്കണം.
+            നിങ്ങളുടെ സന്ദേശം ഇവിടെ സമർപ്പിക്കാം.
           </p>
 
         </div>
@@ -388,38 +417,77 @@
           <h3>My Profile & Privacy 🔒</h3>
 
           <p class="muted">
-            പൊതുവായി കാണിക്കണോ എന്ന് നിങ്ങൾക്ക് തീരുമാനിക്കാം.
-            Public profile ആക്കിയാൽ പേര്, Bio, പിറന്നാൾ
-            മാസം/ദിവസം എന്നിവ അംഗങ്ങൾക്ക് കാണാം.
+            നിങ്ങളുടെ പ്രൊഫൈൽ വിവരങ്ങൾ ഇവിടെ അപ്ഡേറ്റ് ചെയ്യാം.
+            Public profile ആക്കിയാൽ അംഗങ്ങൾക്ക് നിങ്ങളുടെ
+            പ്രൊഫൈൽ കാണാൻ കഴിയും.
           </p>
 
           <form id="profileForm" class="stack-form">
 
             <label>
               Display Name
-              <input id="displayName" maxlength="80" required>
+
+              <input
+                id="displayName"
+                type="text"
+                maxlength="80"
+                required
+              >
             </label>
 
             <label>
               Birthday Month
+
               <select id="birthdayMonth">
+
                 <option value="">Select month</option>
+
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+
               </select>
             </label>
 
             <label>
               Birthday Day
-              <input id="birthdayDay" type="number" min="1" max="31">
+
+              <input
+                id="birthdayDay"
+                type="number"
+                min="1"
+                max="31"
+                placeholder="Day"
+              >
             </label>
 
             <label>
               About Me / Bio
-              <textarea id="bio" maxlength="500"></textarea>
+
+              <textarea
+                id="bio"
+                maxlength="500"
+                placeholder="നിങ്ങളെക്കുറിച്ച് എഴുതൂ..."
+              ></textarea>
             </label>
 
             <label class="privacy-row">
               <span>Make my profile visible to members</span>
-              <input type="checkbox" id="showProfile">
+
+              <input
+                type="checkbox"
+                id="showProfile"
+                checked
+              >
             </label>
 
             <button class="btn primary" type="submit">
@@ -452,16 +520,28 @@
 
               <label>
                 Your Name
-                <input id="signupName" maxlength="80" required>
+
+                <input
+                  id="signupName"
+                  type="text"
+                  maxlength="80"
+                  required
+                >
               </label>
 
               <label>
                 Email
-                <input id="signupEmail" type="email" required>
+
+                <input
+                  id="signupEmail"
+                  type="email"
+                  required
+                >
               </label>
 
               <label>
                 Password
+
                 <input
                   id="signupPassword"
                   type="password"
@@ -473,6 +553,7 @@
 
               <label>
                 Confirm Password
+
                 <input
                   id="confirmPassword"
                   type="password"
@@ -508,6 +589,7 @@
 
               <label>
                 Email
+
                 <input
                   id="loginEmail"
                   type="email"
@@ -518,6 +600,7 @@
 
               <label>
                 Password
+
                 <input
                   id="loginPassword"
                   type="password"
@@ -565,7 +648,7 @@
 
 
   <!-- MAIN JAVASCRIPT -->
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 
 </body>
 </html>
