@@ -728,7 +728,15 @@ async function loadUpcomingBirthdayCalendar() {
 
   const { data, error } = await db
     .from("profiles")
-    .select("id, display_name, birthday_month, birthday_day, show_name")
+    .select(`
+  id,
+  display_name,
+  birthday_month,
+  birthday_day,
+  show_name,
+  pratilipi_link,
+  show_pratilipi
+`)
     .eq("is_public", true)
     .eq("show_birth_date", true);
 
