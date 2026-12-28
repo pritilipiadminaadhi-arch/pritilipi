@@ -623,64 +623,61 @@ async function openMemberWall(memberId) {
   await loadMemberWallPosts();
 }
 
+
 async function renderMemberProfile() {
   const box = $("memberWallProfile");
-  if (!box || !currentWallMember) return;
+  if (!box || !currentWallMember || !session?.user?.id) return;
 
   const person = currentWallMember;
   const myId = session.user.id;
+  const isMe = person.id === myId;
 
-  const { data: friendship } = await db
-    .from("friendships")
-    .select("id")
-    .eq("user_one", [myId, person.id].sort()[0])
-    .eq("user_two", [myId, person.id].sort()[1])
-    .maybeSingle();
+  const [friendResult, sentResult, receivedResult] = await Promise.all([
+    db.from("friendships")
+      .select("id")
+      .eq("user_one", [myId, person.id].sort()[0])
+      .eq("user_two", [myId, person.id].sort()[1])
+      .maybeSingle(),
 
-  const { data: sentRequest } = await db
-    .from("friend_requests")
-    .select("id,status")
-    .eq("sender_id", myId)
-    .eq("receiver_id", person.id)
-    .maybeSingle();
+    db.from("friend_requests")
+      .select("id,status")
+      .eq("sender_id", myId)
+      .eq("receiver_id", person.id)
+      .maybeSingle(),
 
-  const { data: receivedRequest } = await db
-    .from("friend_requests")
-    .select("id,status")
-    .eq("sender_id", person.id)
-    .eq("receiver_id", myId)
-    .maybeSingle();
+    db.from("friend_requests")
+      .select("id,status")
+      .eq("sender_id", person.id)
+      .eq("receiver_id", myId)
+      .maybeSingle()
+  ]);
 
+  const friendship = friendResult.data;
+  const sentRequest = sentResult.data;
+  const receivedRequest = receivedResult.data;
   const isFriend = !!friendship;
+  const canViewWall = isFriend || isMe;
 
   const name = person.show_name
     ? safeText(person.display_name || "Member")
     : "Lipi Member";
 
-  const avatar = person.show_avatar
-    ? safeUrl(person.avatar_url)
-    : "";
-
-  const bio = person.show_bio
-    ? safeText(person.bio || "")
-    : "";
-
+  const avatar = person.show_avatar ? safeUrl(person.avatar_url) : "";
+  const bio = person.show_bio ? safeText(person.bio || "") : "";
   const pratilipi = person.show_pratilipi
     ? safeUrl(person.pratilipi_link)
     : "";
 
   let action = "";
 
-  if (isFriend) {
+  if (isMe) {
+    action = `<span class="friend-status">💙 My Profile</span>`;
+  } else if (isFriend) {
     action = `<span class="friend-status">💙 Friends</span>`;
   } else if (receivedRequest?.status === "pending") {
     action = `
-      <button class="btn primary" id="acceptFriendBtn">
-        Accept Request ❤️
-      </button>
-      <button class="btn secondary" id="rejectFriendBtn">
-        Reject
-      </button>`;
+      <button class="btn primary" id="acceptFriendBtn">Accept Request ❤️</button>
+      <button class="btn secondary" id="rejectFriendBtn">Reject</button>`;
   } else if (sentRequest?.status === "pending") {
     action = `<span class="friend-status">⏳ Request Sent</span>`;
   } else {
@@ -697,50 +694,25 @@ async function renderMemberProfile() {
       </div>
       <div class="member-profile-info">
         ${avatar
-          ? `<img class="member-profile-avatar"
-               src="${avatar}" alt="Profile photo">`
-          : `<div class="member-profile-avatar"
-               style="display:inline-flex;align-items:center;
-               justify-content:center;font-size:40px;">👤</div>`}
-
+          ? `<img class="member-profile-avatar" src="${avatar}" alt="Profile photo">`
+          : `<div class="member-profile-avatar">👤</div>`}
         <div class="member-profile-name">${name}</div>
         ${bio ? `<p class="member-profile-bio">${bio}</p>` : ""}
         ${pratilipi
-          ? `<p><a href="${pratilipi}" target="_blank"
-               rel="noopener noreferrer">📖 Pratilipi Profile ↗</a></p>`
+          ? `<p><a href="${pratilipi}" target="_blank" rel="noopener noreferrer">📖 Pratilipi Profile ↗</a></p>`
           : ""}
         <div class="member-profile-actions">${action}</div>
       </div>
     </div>
   `;
 
-  const canPost = isFriend || person.id === myId;
+  $("memberWallPostFormBox")?.classList.toggle("hidden", !canViewWall);
+  $("memberWallWishFormBox")?.classList.toggle("hidden", !canViewWall);
+  $("memberWallPosts")?.classList.toggle("hidden", !canViewWall);
 
-const isMe = person.id === myId;
-const canViewWall = isFriend || isMe;
-
-$("memberWallPostFormBox")?.classList.toggle("hidden", !canViewWall);
-
-$("memberWallPosts")?.classList.toggle("hidden", !canViewWall);
-  $("memberWallWishFormBox")?.classList.remove("hidden");
-
-  $("sendFriendRequestBtn")?.addEventListener(
-    "click", sendFriendRequest
-  );
-
-  $("acceptFriendBtn")?.addEventListener(
-    "click", () => respondFriendRequest("accepted")
-  );
-
-  $("rejectFriendBtn")?.addEventListener(
-    "click", () => respondFriendRequest("rejected")
-  );
-   const isMe = person.id === myId;
-const canViewWall = isFriend || isMe;
-
-$("memberWallPostFormBox")?.classList.toggle("hidden", !canViewWall);
-$("memberWallWishFormBox")?.classList.toggle("hidden", !canViewWall);
-$("memberWallPosts")?.classList.toggle("hidden", !canViewWall);
+  $("sendFriendRequestBtn")?.addEventListener("click", sendFriendRequest);
+  $("acceptFriendBtn")?.addEventListener("click", () => respondFriendRequest("accepted"));
+  $("rejectFriendBtn")?.addEventListener("click", () => respondFriendRequest("rejected"));
 }
 
 async function sendFriendRequest() {
