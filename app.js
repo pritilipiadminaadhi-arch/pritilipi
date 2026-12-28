@@ -477,6 +477,7 @@ async function loginMember(event) {
   session = data.session;
 
   await ensureProfile();
+   await loadAdminRole();
 setLoggedInUI();
    await loadAdminRole();
 await navigate("home");
