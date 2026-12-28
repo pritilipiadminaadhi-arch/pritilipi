@@ -62,7 +62,21 @@
 
       <section id="contactPage" class="page hidden"><div class="panel"><h3>Complaint / Contact Us ✉</h3><p class="muted">പരാതി, സംശയം, നിർദ്ദേശം എന്നിവ അയയ്ക്കാൻ താഴെയുള്ള സന്ദേശം തയ്യാറാക്കാം.</p><form id="contactForm" class="stack-form"><label>Your Name <input id="contactName" maxlength="80" required></label><label>Your Email <input id="contactEmail" type="email" maxlength="254" required></label><label>Category <select id="contactCategory" required><option>Complaint</option><option>Question</option><option>Suggestion</option><option>Technical Problem</option><option>Other</option></select></label><label>Your message <textarea id="contactMessage" maxlength="3000" required></textarea></label><button class="btn primary" type="submit">Prepare Email</button></form><p id="contactStatus" class="message" role="status">ഇമെയിൽ അയയ്ക്കാൻ Admin email app.js-ൽ ചേർക്കണം.</p></div></section>
 
-      <section id="profilePage" class="page hidden"><div class="panel"><h3>My Profile & Privacy 🔒</h3><p class="muted">പൊതുവായി കാണിക്കണോ എന്ന് നിങ്ങൾക്ക് തീരുമാനിക്കാം. Public profile ആക്കിയാൽ പേര്, Bio, പിറന്നാൾ മാസം/ദിവസം എന്നിവ അംഗങ്ങൾക്ക് കാണാം.</p><form id="profileForm" class="stack-form"><label>Display Name <input id="displayName" maxlength="80" required></label><label>Birthday Month <select id="birthdayMonth"><option value="">Select month</option></select></label><label>Birthday Day <input id="birthdayDay" type="number" min="1" max="31"></label><label>About Me / Bio <textarea id="bio" maxlength="500"></textarea></label><label class="privacy-row"><span>Make my profile visible to members</span><input type="checkbox" id="showProfile"></label><button class="btn primary" type="submit">Save Profile</button></form></div></section>
+      <section id="profilePage" class="page hidden"><div class="panel"><h3>My Profile & Privacy 🔒</h3><p class="muted">പൊതുവായി കാണിക്കണോ എന്ന് നിങ്ങൾക്ക് തീരുമാനിക്കാം. Public profile ആക്കിയാൽ പേര്, Bio, പിറന്നാൾ മാസം/ദിവസം എന്നിവ അംഗങ്ങൾക്ക് കാണാം.</p><form id="profileForm" class="stack-form"><label>Display Name <input id="displayName" maxlength="80" required></label><label>Birthday Month <select id="birthdayMonth" required>
+  <option value="">Select month</option>
+  <option value="1">January</option>
+  <option value="2">February</option>
+  <option value="3">March</option>
+  <option value="4">April</option>
+  <option value="5">May</option>
+  <option value="6">June</option>
+  <option value="7">July</option>
+  <option value="8">August</option>
+  <option value="9">September</option>
+  <option value="10">October</option>
+  <option value="11">November</option>
+  <option value="12">December</option>
+</select></label><label>Birthday Day <input id="birthdayDay" type="number" min="1" max="31"></label><label>About Me / Bio <textarea id="bio" maxlength="500"></textarea></label><label class="privacy-row"><span>Make my profile visible to members</span><input type="checkbox" id="showProfile"></label><button class="btn primary" type="submit">Save Profile</button></form></div></section>
 
       <section id="authPage" class="page hidden"><div class="panel auth-panel"><button class="text-button" id="backWelcomeBtn" type="button">← Back to Welcome</button>
         <div id="signupSection" class="hidden"><h3>Create your account 💙</h3><form id="signupForm" class="stack-form"><label>Your Name <input id="signupName" maxlength="80" required></label><label>Email <input id="signupEmail" type="email" required></label><label>Password <input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required></label><label>Confirm Password <input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn primary" type="submit">Create Account</button></form><p class="muted">Already a member? <button class="text-button" id="showLoginBtn" type="button">Login</button></p></div>
