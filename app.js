@@ -402,167 +402,163 @@ async function refreshHome() {
 
 
 async function loadBirthdayDashboard() {
-  const todayBox = $("todayBirthdays");
-  const upcomingBox = $("upcomingBirthdays");
+  const box = $("todayBirthdays");
+  if (!box || !session) return;
 
-  if (!todayBox || !upcomingBox) return;
-
-  todayBox.innerHTML = "Loading...";
-  upcomingBox.innerHTML = "Loading...";
+  box.innerHTML = `
+    <p class="empty-state">🎂 Loading birthday members...</p>
+  `;
 
   const { data, error } = await db
     .from("profiles")
     .select(`
-      id, display_name, birthday_month, birthday_day,
-      show_name, show_birth_date, show_pratilipi,
-      pratilipi_link, is_public
+      id,
+      display_name,
+      birthday_month,
+      birthday_day,
+      avatar_url,
+      pratilipi_link,
+      show_name,
+      show_birth_date,
+      show_avatar,
+      show_pratilipi,
+      is_public
     `)
     .eq("is_public", true)
     .eq("show_birth_date", true);
 
   if (error) {
-    console.error("Birthday dashboard error:", error);
-    todayBox.textContent = "Birthday information could not be loaded.";
-    upcomingBox.textContent = "Birthday information could not be loaded.";
+    console.error("Birthday loading error:", error);
+    box.innerHTML = `
+      <p class="empty-state">
+        Birthday information load ചെയ്യാനായില്ല.
+      </p>
+    `;
     return;
   }
 
-  const profiles = (data || []).filter(p => {
-    const m = Number(p.birthday_month);
-    const d = Number(p.birthday_day);
-    return Number.isInteger(m) && Number.isInteger(d) &&
-      m >= 1 && m <= 12 && d >= 1 && d <= 31;
-  });
-
+  // Browser-ന്റെ local date അനുസരിച്ച് ഇന്നത്തെ ജന്മദിനം കണ്ടെത്തുന്നു
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
   const todayMonth = today.getMonth() + 1;
   const todayDay = today.getDate();
 
-  
-function memberCard(person, icon, extra = "", allowWish = false) {
-  const name = person.show_name
-    ? safeText(person.display_name || "Member")
-    : "A member";
-
-  const linkUrl = person.show_pratilipi
-    ? safeUrl(person.pratilipi_link)
-    : "";
-
-  const link = linkUrl
-    ? `<a class="birthday-profile-link"
-         href="${linkUrl}"
-         target="_blank"
-         rel="noopener noreferrer">
-         📖 Pratilipi Profile ↗
-       </a>`
-    : "";
-
-  const wishButton = allowWish ? `
-    <button type="button"
-      class="birthday-wish-toggle"
-      data-wish-toggle="${safeText(person.id)}">
-      💌 Wish അയക്കാം
-    </button>
-
-    <form class="birthday-wish-form hidden"
-      data-wish-form="${safeText(person.id)}"
-      data-recipient-name="${safeText(person.show_name ? (person.display_name || "Member") : "A member")}">
-
-      <textarea name="message" rows="3"
-        maxlength="1000"
-        placeholder="Birthday Wish എഴുതൂ..."
-        required></textarea>
-
-      <button type="submit">❤️ Send Wish</button>
-    </form>
-  ` : "";
-
-  return `
-    <article class="birthday-card colorful-birthday-card">
-
-      <div class="birthday-decoration">
-        <span class="birthday-balloon balloon-one">🎈</span>
-        <span class="birthday-balloon balloon-two">🎈</span>
-        <span class="birthday-sparkle">✨</span>
-        <span class="birthday-cake">${icon}</span>
-        <span class="birthday-sparkle sparkle-two">🌟</span>
-      </div>
-
-      <div class="birthday-info">
-        <span class="birthday-label">SPECIAL DAY 💜</span>
-
-        <h4>
-          <a href="#"
-            data-open-member="${safeText(person.id)}"
-            class="member-name-link">
-            ${name}
-          </a>
-        </h4>
-
-        <div class="birthday-extra">${extra}</div>
-
-        <h3 class="birthday-greeting">Happy Birthday! 🎉</h3>
-
-        ${link}
-
-        ${wishButton}
-      </div>
-
-    </article>
-  `;
-}
-
-  const todays = profiles.filter(p =>
-    Number(p.birthday_month) === todayMonth &&
-    Number(p.birthday_day) === todayDay
+  const birthdayMembers = (data || []).filter(person =>
+    Number(person.birthday_month) === todayMonth &&
+    Number(person.birthday_day) === todayDay
   );
 
-  
-todayBox.innerHTML = todays.length
-  ? todays.map(p => memberCard(
-      p,
-      "🎂",
-      "<p>🎉 Happy Birthday!</p>",
-      true
-    )).join("")
-  : '<p class="empty-state">ഇന്ന് ജന്മദിനങ്ങളില്ല. 💙</p>';
+  if (!birthdayMembers.length) {
+    box.innerHTML = `
+      <div class="no-birthday-today">
+        <div class="no-birthday-icon">🎂</div>
+        <h3>No Birthdays Today</h3>
+        <p>ഇന്ന് ജന്മദിനങ്ങളില്ല. 💙</p>
+      </div>
+    `;
+    return;
+  }
 
+  box.innerHTML = birthdayMembers.map(person => {
+    const name = person.show_name
+      ? safeText(person.display_name || "Member")
+      : "Lipi Member";
 
-  const upcoming = profiles.map(person => {
-    const month = Number(person.birthday_month);
-    const day = Number(person.birthday_day);
+    const photoUrl = person.show_avatar
+      ? safeUrl(person.avatar_url)
+      : "";
 
-    let date = new Date(today.getFullYear(), month - 1, day);
+    const photo = photoUrl
+      ? `
+        <img
+          class="birthday-member-photo"
+          src="${photoUrl}"
+          alt="${name}"
+          loading="lazy"
+          onerror="this.style.display='none';"
+        >
+      `
+      : `<div class="birthday-photo-placeholder">👤</div>`;
 
-    if (date.getMonth() !== month - 1 || date.getDate() !== day) {
-      return null;
-    }
+    const profileButton = `
+      <button
+        type="button"
+        class="birthday-view-profile"
+        data-open-member="${safeText(person.id)}">
+        📖 View Profile
+      </button>
+    `;
 
-    date.setHours(0, 0, 0, 0);
+    const pratilipiButton =
+      person.show_pratilipi && safeUrl(person.pratilipi_link)
+        ? `
+          <a
+            class="birthday-pratilipi-link"
+            href="${safeUrl(person.pratilipi_link)}"
+            target="_blank"
+            rel="noopener noreferrer">
+            Pratilipi ↗
+          </a>
+        `
+        : "";
 
-    if (date <= today) {
-      date = new Date(today.getFullYear() + 1, month - 1, day);
-    }
+    return `
+      <article class="birthday-member-card">
 
-    const daysLeft = Math.round((date - today) / 86400000);
+        <div class="birthday-card-photo">
+          ${photo}
+          <span class="birthday-crown">👑</span>
+        </div>
 
-    return { person, date, daysLeft };
-  }).filter(x => x && x.daysLeft <= 30)
-    .sort((a, b) => a.daysLeft - b.daysLeft);
+        <div class="birthday-card-details">
 
-  
-upcomingBox.innerHTML = upcoming.length
-  ? upcoming.map(item => memberCard(
-      item.person,
-      "🎁",
-      `<p>🎂 ${String(item.person.birthday_day).padStart(2, "0")}/${String(item.person.birthday_month).padStart(2, "0")}</p>
-       <small>${item.daysLeft === 1 ? "Tomorrow!" : "In " + item.daysLeft + " days"}</small>`,
-      false
-    )).join("")
-  : '<p class="empty-state">അടുത്ത 30 ദിവസത്തിനുള്ളിൽ ജന്മദിനങ്ങളില്ല. 💙</p>';
+          <span class="birthday-star-badge">
+            ⭐ BIRTHDAY STAR
+          </span>
 
+          <h3>${name} 💙</h3>
+
+          <p class="birthday-happy-message">
+            🎉 Happy Birthday! 🎉
+          </p>
+
+          <div class="birthday-card-actions">
+            ${profileButton}
+            ${pratilipiButton}
+          </div>
+
+          <button
+            type="button"
+            class="birthday-wish-toggle"
+            data-wish-toggle="${safeText(person.id)}">
+            💌 Send Birthday Wish
+          </button>
+
+          <form
+            class="birthday-wish-form hidden"
+            data-wish-form="${safeText(person.id)}"
+            data-recipient-name="${name}">
+
+            <textarea
+              name="message"
+              rows="3"
+              maxlength="1000"
+              placeholder="ഒരു മനോഹരമായ Birthday Wish എഴുതൂ..."
+              required></textarea>
+
+            <button type="submit">
+              ❤️ Send Wish
+            </button>
+          </form>
+
+        </div>
+
+        <div class="birthday-card-cake">🎂</div>
+        <span class="birthday-card-heart heart-one">💗</span>
+        <span class="birthday-card-heart heart-two">✨</span>
+
+      </article>
+    `;
+  }).join("");
 }
 let birthdayCelebrationChecked = false;
 
