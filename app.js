@@ -721,7 +721,11 @@ async function loadMyProfile() {
   setValue("birthdayMonth", data.birthday_month);
   setValue("birthdayDay", data.birthday_day);
   setValue("bio", data.bio);
+setValue("pratilipiLink", data.pratilipi_link);
 
+if ($("showPratilipi")) {
+  $("showPratilipi").checked = data.show_pratilipi ?? true;
+}
   if ($("showProfile")) {
     $("showProfile").checked = data.is_public ?? true;
   }
