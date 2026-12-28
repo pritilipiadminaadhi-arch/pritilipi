@@ -465,47 +465,44 @@
       </section>
 
 
-      <!-- WISH WALL -->
-      <section id="wishesPage" class="page hidden">
+     
+<!-- WISH WALL -->
+<section id="wishesPage" class="page hidden">
+  <div class="panel">
 
-        <div class="panel">
+    <h3>Birthday Wish Wall 🎁</h3>
 
-          <h3>Birthday Wish Wall 🎁</h3>
+    <form id="wishForm" class="stack-form">
 
-          <form id="wishForm" class="stack-form">
+      <label>
+        ആർക്കാണ് ആശംസ?
+        <select id="wishRecipient" required>
+          <option value="">ഒരു Member-നെ തിരഞ്ഞെടുക്കുക</option>
+        </select>
+      </label>
 
-            
+      <label>
+        ആശംസ
+        <textarea
+          id="wishMessage"
+          maxlength="1000"
+          required
+          placeholder="നല്ലൊരു ആശംസ എഴുതൂ..."
+        ></textarea>
+      </label>
 
-            <label>
-              ആശംസ
+      <button class="btn primary" type="submit">
+        Post Wish
+      </button>
 
-              <textarea
-                id="wishMessage"
-                maxlength="1000"
-                required<label>
-  ആർക്കാണ് ആശംസ?
+    </form>
 
-  <select id="wishRecipient" required>
-    <option value="">ഒരു Member-നെ തിരഞ്ഞെടുക്കുക</option>
-  </select>
-</label>
-                placeholder="നല്ലൊരു ആശംസ എഴുതൂ..."
-              ></textarea>
-            </label>
+    <div id="wishList" class="wish-list">
+      <p class="empty-state">Loading wishes...</p>
+    </div>
 
-            <button class="btn primary" type="submit">
-              Post Wish
-            </button>
-
-          </form>
-
-          <div id="wishList" class="wish-list">
-            <p class="empty-state">Loading wishes...</p>
-          </div>
-
-        </div>
-
-      </section>
+  </div>
+</section>
 
 
       <!-- CONTACT -->
