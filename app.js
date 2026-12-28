@@ -45,6 +45,146 @@ const privacyFields = {
   showCalendar: "show_calendar"
 };
 
+/* -------------------- ADMIN SYSTEM -------------------- */
+
+async function loadAdminRole() {
+  if (!session?.user?.id) {
+    currentAdminRole = null;
+    return;
+  }
+
+  const { data, error } = await db
+    .from("admin_roles")
+    .select("role")
+    .eq("user_id", session.user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Admin role check:", error);
+    currentAdminRole = null;
+    return;
+  }
+
+  currentAdminRole = data?.role || null;
+
+  renderAdminPanel();
+}
+
+function isAdmin() {
+  return currentAdminRole === "admin" ||
+         currentAdminRole === "master";
+}
+
+function isMasterAdmin() {
+  return currentAdminRole === "master";
+}
+
+function renderAdminPanel() {
+  const box = $("adminPanel");
+  if (!box) return;
+
+  if (!isAdmin()) {
+    box.innerHTML = "";
+    box.classList.add("hidden");
+    return;
+  }
+
+  box.classList.remove("hidden");
+
+  box.innerHTML = `
+    <div class="admin-panel-card">
+      <h2>🛡️ Admin Control Panel</h2>
+
+      <p>
+        ${isMasterAdmin()
+          ? "👑 MASTER ADMIN"
+          : "🛡️ ADMIN"}
+      </p>
+
+      <h3>🗑️ Delete Controls</h3>
+      <p>Group Chat, Member Wall Posts എന്നിവയിൽ
+      Delete ബട്ടൺ ലഭ്യമാണ്.</p>
+
+      ${isMasterAdmin() ? `
+        <hr>
+        <h3>👑 Master Admin — Manage Admins</h3>
+
+        <form id="addAdminForm">
+          <input
+            type="email"
+            id="newAdminEmail"
+            placeholder="പുതിയ Admin-ന്റെ Gmail"
+            required>
+          <button type="submit">➕ Add Admin</button>
+        </form>
+
+        <form id="removeAdminForm">
+          <input
+            type="email"
+            id="removeAdminEmail"
+            placeholder="നീക്കം ചെയ്യേണ്ട Admin-ന്റെ Gmail"
+            required>
+          <button type="submit">➖ Remove Admin</button>
+        </form>
+
+        <div id="adminActionStatus"></div>
+      ` : ""}
+    </div>
+  `;
+
+  if (isMasterAdmin()) {
+    $("addAdminForm")?.addEventListener("submit", addAdmin);
+    $("removeAdminForm")?.addEventListener("submit", removeAdmin);
+  }
+}
+
+async function addAdmin(event) {
+  event.preventDefault();
+
+  if (!isMasterAdmin()) return;
+
+  const email = $("newAdminEmail")?.value.trim();
+  if (!email) return;
+
+  const { data, error } = await db.rpc("master_add_admin", {
+    p_email: email
+  });
+
+  if (error) {
+    toast("Admin ചേർക്കാനായില്ല: " + error.message);
+    return;
+  }
+
+  toast(data || "Admin added successfully!");
+  $("addAdminForm")?.reset();
+}
+
+async function removeAdmin(event) {
+  event.preventDefault();
+
+  if (!isMasterAdmin()) return;
+
+  const email = $("removeAdminEmail")?.value.trim();
+  if (!email) return;
+
+  if (!confirm(email + " എന്ന Admin-ന്റെ അധികാരം നീക്കട്ടെയോ?")) {
+    return;
+  }
+
+  const { data, error } = await db.rpc("master_remove_admin", {
+    p_email: email
+  });
+
+  if (error) {
+    toast("Admin നീക്കാനായില്ല: " + error.message);
+    return;
+  }
+
+  toast(data || "Admin removed successfully!");
+  $("removeAdminForm")?.reset();
+}
+
+
 /* -------------------- BASIC HELPERS -------------------- */
 
 function safeText(value) {
