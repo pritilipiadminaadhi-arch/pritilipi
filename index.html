@@ -891,5 +891,36 @@
   <!-- MAIN JAVASCRIPT -->
   <script src="app.js?v=9"></script>
 
+<!-- FLOATING GROUP CHAT -->
+<div id="floatingChat">
+  <button id="floatingChatToggle" type="button">
+    💬 Group Chat
+    <span id="floatingChatUnread" class="hidden">0</span>
+  </button>
+
+  <section id="floatingChatPanel" class="hidden">
+    <header class="floating-chat-header">
+      <strong>💬 നമ്മുടെ ലോകം — Group Chat</strong>
+      <button id="floatingChatClose" type="button" aria-label="Close">✕</button>
+    </header>
+
+    <div id="floatingChatMessages" class="chat-messages">
+      <p class="empty-state">Loading messages...</p>
+    </div>
+
+    <form id="floatingChatForm">
+      <input
+        id="floatingChatInput"
+        type="text"
+        maxlength="1000"
+        placeholder="ഒരു സന്ദേശം എഴുതൂ..."
+        required
+      >
+      <button type="submit">Send</button>
+    </form>
+  </section>
+</div>
+
+  
 </body>
 </html>
