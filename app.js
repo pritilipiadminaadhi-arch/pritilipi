@@ -191,6 +191,7 @@ async function navigate(page) {
     if (page === "calendar") await loadBirthdays();
     if (page === "chat") await loadChat();
     if (page === "wishes") await loadWishes();
+     if (page === "myWall") await loadMyWall();
     if (page === "profile") await loadMyProfile();
     if (page === "contact") fillContactForm();
   } catch (error) {
