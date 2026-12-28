@@ -2303,6 +2303,52 @@ $("friendsListBtn")?.addEventListener("click", loadFriends);
 
   $("profileForm")?.addEventListener("submit", saveProfile);
   $("chatForm")?.addEventListener("submit", sendChat);
+   
+/* FLOATING CHAT EVENTS */
+
+$("floatingChatToggle")?.addEventListener("click", async () => {
+  const panel = $("floatingChatPanel");
+  if (!panel) return;
+
+  panel.classList.remove("hidden");
+
+  if (!chatChannel) {
+    await loadChat();
+  } else {
+    await loadChatMessagesOnly();
+  }
+
+  $("floatingChatInput")?.focus();
+});
+
+$("floatingChatClose")?.addEventListener("click", () => {
+  $("floatingChatPanel")?.classList.add("hidden");
+});
+
+$("floatingChatForm")?.addEventListener("submit", sendChat);
+
+$("floatingChatMessages")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-delete-chat]");
+  if (!button || !isAdmin()) return;
+
+  const messageId = button.dataset.deleteChat;
+
+  if (!confirm("ഈ Chat Message Delete ചെയ്യട്ടെയോ?")) return;
+
+  const { error } = await db
+    .from("chat_messages")
+    .delete()
+    .eq("id", messageId);
+
+  if (error) {
+    toast("Delete ചെയ്യാനായില്ല: " + error.message);
+    return;
+  }
+
+  toast("Message Deleted! 🗑️");
+  await loadChatMessagesOnly();
+});
+
    $("memberWallPosts")?.addEventListener("click", async event => {
   const button = event.target.closest("[data-delete-wall-post]");
   if (!button || !isAdmin()) return;
