@@ -2235,6 +2235,27 @@ $("friendsListBtn")?.addEventListener("click", loadFriends);
 
   $("profileForm")?.addEventListener("submit", saveProfile);
   $("chatForm")?.addEventListener("submit", sendChat);
+   $("chatMessages")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-delete-chat]");
+  if (!button || !isAdmin()) return;
+
+  const messageId = button.dataset.deleteChat;
+
+  if (!confirm("ഈ Chat Message Delete ചെയ്യട്ടെയോ?")) return;
+
+  const { error } = await db
+    .from("chat_messages")
+    .delete()
+    .eq("id", messageId);
+
+  if (error) {
+    toast("Delete ചെയ്യാനായില്ല: " + error.message);
+    return;
+  }
+
+  toast("Message Deleted! 🗑️");
+  await loadChatMessagesOnly();
+});
    $("chatInput")?.addEventListener("input", () => {
   if (typingTimer) return;
 
