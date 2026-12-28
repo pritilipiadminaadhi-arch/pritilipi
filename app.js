@@ -72,6 +72,9 @@ function navigate(page){
   if(page==="wishes") loadWishes();
   if(page==="profile") fillProfile();
   if(page==="contact") fillContactForm();
+   if (page === "profile") {
+  await loadMyProfile();
+}
 }
 function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultPrivacy(){return Object.fromEntries(Object.values(privacyFields).map(k=>[k,false]))}
