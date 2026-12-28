@@ -337,7 +337,6 @@ setLoggedInUI();
 await navigate("home");
 
 await showBirthdayCelebration();
-await showBirthdayCelebration();
 
 toast("Welcome back!");
 }
