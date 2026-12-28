@@ -1547,6 +1547,37 @@ async function loadMembers() {
     });
   });
 }
+async function loadWishRecipients() {
+  const select = $("wishRecipient");
+  if (!select) return;
+
+  select.innerHTML =
+    '<option value="">ഒരു Member-നെ തിരഞ്ഞെടുക്കുക</option>';
+
+  const { data, error } = await db
+    .from("profiles")
+    .select("id,display_name,show_name")
+    .eq("is_public", true)
+    .order("display_name");
+
+  if (error) {
+    console.error("Wish recipients error:", error);
+    toast("Members ലോഡ് ചെയ്യാനായില്ല.");
+    return;
+  }
+
+  select.innerHTML += (data || []).map(person => {
+    const name = person.show_name === false
+      ? "Lipi Member"
+      : (person.display_name || "Member");
+
+    return `
+      <option value="${safeText(person.id)}">
+        ${safeText(name)}
+      </option>
+    `;
+  }).join("");
+}
 
 function memberCard(member) {
   const photoUrl = member.show_avatar
