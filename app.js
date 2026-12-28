@@ -408,11 +408,11 @@ async function loadBirthdayDashboard() {
   todayBox.innerHTML = '<p class="empty-state">Loading birthdays...</p>';
   upcomingBox.innerHTML = '<p class="empty-state">Loading birthdays...</p>';
 
-  const { data, error } = await db
-    .from("profiles")
-    .select("id, display_name, birthday_month, birthday_day, show_name, show_calendar, is_public")
-    .eq("is_public", true)
-    .eq("show_calendar", true);
+ const { data, error } = await db
+  .from("profiles")
+  .select("id, display_name, birthday_month, birthday_day, show_name, show_birth_date, show_calendar, is_public")
+  .eq("is_public", true)
+  .eq("show_birth_date", true);
 
   if (error) {
     console.error("Birthday dashboard error:", error);
