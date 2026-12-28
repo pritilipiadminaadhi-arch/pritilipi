@@ -1946,3 +1946,72 @@ footer {
     padding: 25px 14px;
   }
 }
+/* WELCOME SCREEN FULL WIDTH ALIGNMENT */
+#welcomeScreen {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  padding: 0;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+#welcomeScreen .welcome-intro {
+  width: 100%;
+  padding: 55px 20px 40px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+#welcomeScreen .welcome-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+#welcomeScreen .heart-message {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 55px 20px;
+  box-sizing: border-box;
+  border-radius: 0;
+  background: linear-gradient(135deg, #17113b, #54246f, #123b68);
+}
+
+#welcomeScreen .heart-card {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 40px 30px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+#welcomeScreen .heart-card h2 {
+  color: #ffd1ef;
+  font-size: clamp(24px, 4vw, 36px);
+}
+
+#welcomeScreen .poem-lines p {
+  text-align: center;
+  line-height: 2;
+}
+
+@media (max-width: 600px) {
+  #welcomeScreen .welcome-intro {
+    padding: 35px 14px;
+  }
+
+  #welcomeScreen .heart-message {
+    padding: 25px 12px;
+  }
+
+  #welcomeScreen .heart-card {
+    padding: 25px 14px;
+  }
+}
