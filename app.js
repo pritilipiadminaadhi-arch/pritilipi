@@ -174,55 +174,30 @@ async function saveProfile(e) {
     return;
   }
 
-  const form = $("profileForm");
-  const button = form?.querySelector('button[type="submit"]');
-
-  if (button) {
-    button.disabled = true;
-    button.textContent = "Saving...";
-  }
-
   try {
-    const dateValue = $("birthDate")?.value;
-    const date = dateValue
-      ? new Date(dateValue + "T12:00:00")
-      : null;
+    const name = document.getElementById("displayName").value.trim();
+    const month = document.getElementById("birthdayMonth").value;
+    const dayValue = document.getElementById("birthdayDay").value;
+    const day = dayValue ? Number(dayValue) : null;
 
-    let avatarUrl = profile?.avatar_url || null;
-    const file = $("avatarFile")?.files?.[0];
+    if (name.length < 2) {
+      toast("Please enter your name.");
+      return;
+    }
 
-    if (file) {
-      const path = `${session.user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-
-      const { error: uploadError } = await db.storage
-        .from("avatars")
-        .upload(path, file, { upsert: true });
-
-      if (uploadError) throw uploadError;
-
-      const { data } = db.storage.from("avatars").getPublicUrl(path);
-      avatarUrl = data.publicUrl;
+    if (day !== null && (day < 1 || day > 31)) {
+      toast("Enter a valid birthday day.");
+      return;
     }
 
     const row = {
       id: session.user.id,
-      display_name: $("displayName").value.trim(),
-      birthday_month: date ? date.getMonth() + 1 : null,
-      birthday_day: date ? date.getDate() : null,
-      location: $("location").value.trim() || null,
-      bio: $("bio").value.trim() || null,
-      interests: $("interests").value.trim() || null,
-      pratilipi_link: $("pratilipiLink").value.trim() || null,
-      avatar_url: avatarUrl
+      display_name: name,
+      birthday_month: month ? Number(month) : null,
+      birthday_day: day,
+      bio: document.getElementById("bio").value.trim() || null,
+      is_public: document.getElementById("showProfile").checked
     };
-
-    Object.entries(privacyFields).forEach(([id, col]) => {
-      row[col] = $(id).checked;
-    });
-
-    if (row.display_name.length < 2) {
-      throw new Error("Please enter your name.");
-    }
 
     const { data, error } = await db
       .from("profiles")
@@ -234,21 +209,14 @@ async function saveProfile(e) {
 
     profile = data;
 
-    if ($("userChip")) {
-      $("userChip").textContent = "💙 " + profile.display_name;
-    }
+    const chip = document.getElementById("userChip");
+    if (chip) chip.textContent = "💙 " + data.display_name;
 
-    toast("Profile saved! ❤️");
+    toast("Profile saved successfully! ❤️");
 
   } catch (error) {
     console.error("Profile save error:", error);
     toast("Save failed: " + error.message);
-
-  } finally {
-    if (button) {
-      button.disabled = false;
-      button.textContent = "Save Profile ❤️";
-    }
   }
 }
 async function loadChat(){
