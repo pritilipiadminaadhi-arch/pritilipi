@@ -475,11 +475,11 @@ async function loginMember(event) {
   }
 
   session = data.session;
-
-  await ensureProfile();
+   
+await ensureProfile();
 await loadAdminRole();
 setLoggedInUI();
-await navigate("home");
+await navigate("home");  
 await showBirthdayCelebration();
 
 toast("Welcome back!");
