@@ -2245,6 +2245,27 @@ $("friendsListBtn")?.addEventListener("click", loadFriends);
 
   $("profileForm")?.addEventListener("submit", saveProfile);
   $("chatForm")?.addEventListener("submit", sendChat);
+   $("memberWallPosts")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-delete-wall-post]");
+  if (!button || !isAdmin()) return;
+
+  const postId = button.dataset.deleteWallPost;
+
+  if (!confirm("ഈ Wall Post Delete ചെയ്യട്ടെയോ?")) return;
+
+  const { error } = await db
+    .from("member_wall_posts")
+    .delete()
+    .eq("id", postId);
+
+  if (error) {
+    toast("Delete ചെയ്യാനായില്ല: " + error.message);
+    return;
+  }
+
+  toast("Wall Post Deleted! 🗑️");
+  await loadMemberWallPosts();
+});
    $("chatMessages")?.addEventListener("click", async event => {
   const button = event.target.closest("[data-delete-chat]");
   if (!button || !isAdmin()) return;
