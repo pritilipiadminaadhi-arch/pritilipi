@@ -571,6 +571,327 @@ async function showBirthdayCelebration() {
   }, 10000);
 }
 
+/* =========================================
+   MEMBER PROFILE + FRIEND REQUESTS
+========================================= */
+
+let currentWallMember = null;
+
+async function openMemberWall(memberId) {
+  if (!session?.user?.id || !memberId) return;
+
+  if (memberId === session.user.id) {
+    toast("ഇത് നിങ്ങളുടെ സ്വന്തം Profile ആണ്.");
+    return;
+  }
+
+  const { data: person, error } = await db
+    .from("profiles")
+    .select("*")
+    .eq("id", memberId)
+    .eq("is_public", true)
+    .maybeSingle();
+
+  if (error || !person) {
+    toast("Profile തുറക്കാൻ കഴിഞ്ഞില്ല.");
+    return;
+  }
+
+  currentWallMember = person;
+
+  document.querySelectorAll("#appShell .page").forEach(el => {
+    el.classList.add("hidden");
+  });
+
+  $("memberWallPage")?.classList.remove("hidden");
+  setText("pageHeading", person.display_name || "Member Profile");
+
+  await renderMemberProfile();
+  await loadMemberWallPosts();
+}
+
+async function renderMemberProfile() {
+  const box = $("memberWallProfile");
+  if (!box || !currentWallMember) return;
+
+  const person = currentWallMember;
+  const myId = session.user.id;
+
+  const { data: friendship } = await db
+    .from("friendships")
+    .select("id")
+    .eq("user_one", [myId, person.id].sort()[0])
+    .eq("user_two", [myId, person.id].sort()[1])
+    .maybeSingle();
+
+  const { data: sentRequest } = await db
+    .from("friend_requests")
+    .select("id,status")
+    .eq("sender_id", myId)
+    .eq("receiver_id", person.id)
+    .maybeSingle();
+
+  const { data: receivedRequest } = await db
+    .from("friend_requests")
+    .select("id,status")
+    .eq("sender_id", person.id)
+    .eq("receiver_id", myId)
+    .maybeSingle();
+
+  const isFriend = !!friendship;
+
+  const name = person.show_name
+    ? safeText(person.display_name || "Member")
+    : "Lipi Member";
+
+  const avatar = person.show_avatar
+    ? safeUrl(person.avatar_url)
+    : "";
+
+  const bio = person.show_bio
+    ? safeText(person.bio || "")
+    : "";
+
+  const pratilipi = person.show_pratilipi
+    ? safeUrl(person.pratilipi_link)
+    : "";
+
+  let action = "";
+
+  if (isFriend) {
+    action = `<span class="friend-status">💙 Friends</span>`;
+  } else if (receivedRequest?.status === "pending") {
+    action = `
+      <button class="btn primary" id="acceptFriendBtn">
+        Accept Request ❤️
+      </button>
+      <button class="btn secondary" id="rejectFriendBtn">
+        Reject
+      </button>`;
+  } else if (sentRequest?.status === "pending") {
+    action = `<span class="friend-status">⏳ Request Sent</span>`;
+  } else {
+    action = `
+      <button class="btn primary" id="sendFriendRequestBtn">
+        ➕ Add Friend
+      </button>`;
+  }
+
+  box.innerHTML = `
+    <div class="member-profile-card">
+      <div class="member-profile-cover">
+        <h2>💙 നമ്മുടെ ലോകം</h2>
+      </div>
+      <div class="member-profile-info">
+        ${avatar
+          ? `<img class="member-profile-avatar"
+               src="${avatar}" alt="Profile photo">`
+          : `<div class="member-profile-avatar"
+               style="display:inline-flex;align-items:center;
+               justify-content:center;font-size:40px;">👤</div>`}
+
+        <div class="member-profile-name">${name}</div>
+        ${bio ? `<p class="member-profile-bio">${bio}</p>` : ""}
+        ${pratilipi
+          ? `<p><a href="${pratilipi}" target="_blank"
+               rel="noopener noreferrer">📖 Pratilipi Profile ↗</a></p>`
+          : ""}
+        <div class="member-profile-actions">${action}</div>
+      </div>
+    </div>
+  `;
+
+  $("memberWallPostFormBox")?.classList.toggle("hidden", !isFriend);
+  $("memberWallWishFormBox")?.classList.remove("hidden");
+
+  $("sendFriendRequestBtn")?.addEventListener(
+    "click", sendFriendRequest
+  );
+
+  $("acceptFriendBtn")?.addEventListener(
+    "click", () => respondFriendRequest("accepted")
+  );
+
+  $("rejectFriendBtn")?.addEventListener(
+    "click", () => respondFriendRequest("rejected")
+  );
+}
+
+async function sendFriendRequest() {
+  if (!currentWallMember || !session) return;
+
+  const { error } = await db
+    .from("friend_requests")
+    .insert({
+      sender_id: session.user.id,
+      receiver_id: currentWallMember.id,
+      status: "pending"
+    });
+
+  if (error) {
+    toast("Request അയയ്ക്കാൻ കഴിഞ്ഞില്ല: " + error.message);
+    return;
+  }
+
+  toast("Friend Request അയച്ചു! ❤️");
+  await renderMemberProfile();
+}
+
+async function respondFriendRequest(status) {
+  if (!currentWallMember || !session) return;
+
+  const { data: request, error: findError } = await db
+    .from("friend_requests")
+    .select("id")
+    .eq("sender_id", currentWallMember.id)
+    .eq("receiver_id", session.user.id)
+    .eq("status", "pending")
+    .maybeSingle();
+
+  if (findError || !request) {
+    toast("Pending request കണ്ടെത്താനായില്ല.");
+    return;
+  }
+
+  const { error } = await db
+    .from("friend_requests")
+    .update({ status })
+    .eq("id", request.id);
+
+  if (error) {
+    toast("Update failed: " + error.message);
+    return;
+  }
+
+  toast(status === "accepted"
+    ? "ഇപ്പോൾ നിങ്ങൾ Friends ആണ്! 💙"
+    : "Request rejected.");
+
+  await renderMemberProfile();
+  await loadMemberWallPosts();
+}
+
+async function loadMemberWallPosts() {
+  const box = $("memberWallPosts");
+  if (!box || !currentWallMember) return;
+
+  box.innerHTML = '<p class="empty-state">Loading posts...</p>';
+
+  const { data, error } = await db
+    .from("member_wall_posts")
+    .select("*")
+    .eq("profile_id", currentWallMember.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "Posts load ചെയ്യാനായില്ല: " + error.message;
+    return;
+  }
+
+  box.innerHTML = (data || []).map(post => `
+    <article class="member-wall-post">
+      <small class="muted">
+        ${new Date(post.created_at).toLocaleString()}
+      </small>
+      <p>${safeText(post.message)}</p>
+      ${post.image_url
+        ? `<img src="${safeUrl(post.image_url)}" alt="Wall photo">`
+        : ""}
+    </article>
+  `).join("") ||
+    '<p class="empty-state">ഇതുവരെ Wall Posts ഒന്നുമില്ല. 💙</p>';
+}
+
+async function postMemberWall(event) {
+  event.preventDefault();
+
+  if (!session?.user?.id || !currentWallMember) return;
+
+  const message = $("memberWallPostMessage")?.value.trim();
+
+  if (!message) {
+    toast("ഒരു സന്ദേശം എഴുതൂ.");
+    return;
+  }
+
+  const { error } = await db
+    .from("member_wall_posts")
+    .insert({
+      author_id: session.user.id,
+      profile_id: currentWallMember.id,
+      message
+    });
+
+  if (error) {
+    toast("Post ചെയ്യാനായില്ല: " + error.message);
+    return;
+  }
+
+  $("memberWallPostForm")?.reset();
+  toast("Wall-ൽ Post ചെയ്തു! ❤️");
+  await loadMemberWallPosts();
+}
+
+async function loadFriends() {
+  const box = $("friendsList");
+  if (!box || !session?.user?.id) return;
+
+  box.innerHTML = '<p class="empty-state">Loading friends...</p>';
+
+  const myId = session.user.id;
+
+  const { data, error } = await db
+    .from("friendships")
+    .select("user_one,user_two")
+    .or(`user_one.eq.${myId},user_two.eq.${myId}`);
+
+  if (error) {
+    box.textContent = error.message;
+    return;
+  }
+
+  const friendIds = (data || []).map(row =>
+    row.user_one === myId ? row.user_two : row.user_one
+  );
+
+  if (!friendIds.length) {
+    box.innerHTML =
+      '<p class="empty-state">ഇതുവരെ Friends ഇല്ല. ❤️</p>';
+    return;
+  }
+
+  const { data: people, error: peopleError } = await db
+    .from("profiles")
+    .select("id,display_name,show_name,avatar_url,show_avatar")
+    .in("id", friendIds)
+    .eq("is_public", true);
+
+  if (peopleError) {
+    box.textContent = peopleError.message;
+    return;
+  }
+
+  box.innerHTML = (people || []).map(person => `
+    <article class="friend-request-card">
+      <strong>
+        ${person.show_name
+          ? safeText(person.display_name || "Member")
+          : "Lipi Member"}
+      </strong>
+      <button class="btn secondary"
+        data-open-friend="${safeText(person.id)}">
+        View Profile
+      </button>
+    </article>
+  `).join("");
+
+  box.querySelectorAll("[data-open-friend]").forEach(button => {
+    button.addEventListener("click", () =>
+      openMemberWall(button.dataset.openFriend)
+    );
+  });
+}
+
 /* -------------------- MEMBERS -------------------- */
 
 async function loadMembers() {
