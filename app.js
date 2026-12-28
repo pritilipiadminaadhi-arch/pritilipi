@@ -1313,7 +1313,12 @@ function memberCard(member) {
   `;
 }
 
+
 /* -------------------- BIRTHDAY CALENDAR -------------------- */
+
+let calendarMonth = new Date().getMonth();
+let calendarYear = new Date().getFullYear();
+let calendarBirthdays = [];
 
 async function loadBirthdays() {
   const box = $("birthdayList");
@@ -1323,47 +1328,117 @@ async function loadBirthdays() {
 
   const { data, error } = await db
     .from("profiles")
-    .select("*")
+    .select("id,display_name,birthday_month,birthday_day,show_name,show_birth_date,show_calendar,is_public")
     .eq("is_public", true)
-    .eq("show_calendar", true);
+    .eq("show_calendar", true)
+    .eq("show_birth_date", true);
 
   if (error) {
-    box.textContent = error.message;
+    console.error("Birthday load error:", error);
+    box.textContent = "Birthday list load ചെയ്യാനായില്ല: " + error.message;
     return;
   }
 
-  const list = (data || [])
-    .filter(person => {
-      const month = Number(person.birthday_month);
-      const day = Number(person.birthday_day);
+  calendarBirthdays = (data || []).filter(person => {
+    const month = Number(person.birthday_month);
+    const day = Number(person.birthday_day);
 
-      return (
-        Number.isInteger(month) &&
-        Number.isInteger(day) &&
-        month >= 1 &&
-        month <= 12 &&
-        day >= 1 &&
-        day <= 31
-      );
-    })
-    .sort((a, b) =>
-      Number(a.birthday_month) - Number(b.birthday_month) ||
-      Number(a.birthday_day) - Number(b.birthday_day)
+    if (!Number.isInteger(month) || !Number.isInteger(day)) return false;
+
+    const date = new Date(2024, month - 1, day);
+
+    return month >= 1 && month <= 12 &&
+      day >= 1 && day <= 31 &&
+      date.getMonth() === month - 1 &&
+      date.getDate() === day;
+  });
+
+  renderBirthdayCalendar();
+}
+
+function renderBirthdayCalendar() {
+  const grid = $("calendarGrid");
+  const listBox = $("birthdayList");
+  const label = $("monthLabel");
+
+  if (!grid || !listBox || !label) return;
+
+  const monthName = new Date(calendarYear, calendarMonth)
+    .toLocaleString("en", { month: "long" });
+
+  label.textContent = `🎂 ${monthName} ${calendarYear}`;
+
+  const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+  const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+
+  const today = new Date();
+  const isCurrentMonth =
+    today.getMonth() === calendarMonth &&
+    today.getFullYear() === calendarYear;
+
+  const headings = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  let html = headings.map(day =>
+    `<div class="day-name">${day}</div>`
+  ).join("");
+
+  for (let i = 0; i < firstDay; i++) {
+    html += `<div class="day-cell empty"></div>`;
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const birthdays = calendarBirthdays.filter(person =>
+      Number(person.birthday_month) === calendarMonth + 1 &&
+      Number(person.birthday_day) === day
     );
 
-  box.innerHTML = list.map(person => {
-    const name = person.show_name
-      ? safeText(person.display_name || "Member")
-      : "Lipi Member";
+    const classes = [
+      "day-cell",
+      isCurrentMonth && day === today.getDate() ? "today" : "",
+      birthdays.length ? "has-birthday" : ""
+    ].filter(Boolean).join(" ");
 
-    return `
-      <article class="member-card">
-        <h4>${name}</h4>
-        <p>🎂 ${String(person.birthday_day).padStart(2, "0")}/${String(person.birthday_month).padStart(2, "0")}</p>
-      </article>
+    html += `
+      <div class="${classes}">
+        <span>${day}</span>
+        ${birthdays.length
+          ? `<small>🎂 ${birthdays.length}</small>`
+          : ""}
+      </div>
     `;
-  }).join("") ||
-    '<p class="empty-state">No birthdays shared yet.</p>';
+  }
+
+  grid.innerHTML = html;
+
+  const monthBirthdays = calendarBirthdays
+    .filter(person => Number(person.birthday_month) === calendarMonth + 1)
+    .sort((a, b) => Number(a.birthday_day) - Number(b.birthday_day));
+
+  listBox.innerHTML = monthBirthdays.map(person => `
+    <article class="birthday-side-item">
+      <strong>${person.show_name
+        ? safeText(person.display_name || "Member")
+        : "Lipi Member"}</strong>
+      <span>🎂 ${String(person.birthday_day).padStart(2, "0")}/${String(person.birthday_month).padStart(2, "0")}</span>
+    </article>
+  `).join("") ||
+    '<p class="empty-state">ഈ മാസത്തിൽ ജന്മദിനങ്ങളില്ല. 💙</p>';
+}
+
+function changeCalendarMonth(amount) {
+  calendarMonth += amount;
+
+  if (calendarMonth < 0) {
+    calendarMonth = 11;
+    calendarYear--;
+  }
+
+  if (calendarMonth > 11) {
+    calendarMonth = 0;
+    calendarYear++;
+  }
+
+  renderBirthdayCalendar();
 }
 
 /* -------------------- PROFILE LOAD -------------------- */
