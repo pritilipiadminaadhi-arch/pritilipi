@@ -474,17 +474,7 @@
 
           <form id="wishForm" class="stack-form">
 
-            <label>
-              ആർക്കാണ് ആശംസ?
-
-              <input
-                id="wishRecipient"
-                type="text"
-                maxlength="80"
-                required
-                placeholder="പേര്"
-              >
-            </label>
+            
 
             <label>
               ആശംസ
@@ -492,7 +482,13 @@
               <textarea
                 id="wishMessage"
                 maxlength="1000"
-                required
+                required<label>
+  ആർക്കാണ് ആശംസ?
+
+  <select id="wishRecipient" required>
+    <option value="">ഒരു Member-നെ തിരഞ്ഞെടുക്കുക</option>
+  </select>
+</label>
                 placeholder="നല്ലൊരു ആശംസ എഴുതൂ..."
               ></textarea>
             </label>
