@@ -1064,13 +1064,23 @@ async function loadMemberWallPosts() {
       <small class="muted">
         ${new Date(post.created_at).toLocaleString()}
       </small>
+
       <p>${safeText(post.message)}</p>
+
       ${post.image_url
         ? `<img src="${safeUrl(post.image_url)}" alt="Wall photo">`
         : ""}
+
+      ${isAdmin() ? `
+        <button
+          type="button"
+          data-delete-wall-post="${safeText(post.id)}">
+          🗑️ Delete
+        </button>
+      ` : ""}
     </article>
   `).join("") ||
-    '<p class="empty-state">ഇതുവരെ Wall Posts ഒന്നുമില്ല. 💙</p>';
+    '<p class="empty-state">ഇതുവരെ Wall Posts ഒന്നുമില്ല. 💙</p>';  
 }
 
 async function postMemberWall(event) {
