@@ -1857,7 +1857,22 @@ $("incomingRequestsList")?.addEventListener("click", event => {
     );
   }
 });
+document.querySelectorAll(".mywall-tab").forEach(button => {
+  button.addEventListener("click", () => {
+    const tabName = button.dataset.tab;
 
+    document.querySelectorAll(".mywall-tab").forEach(tab => {
+      tab.classList.remove("active");
+    });
+
+    document.querySelectorAll(".mywall-tab-content").forEach(panel => {
+      panel.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    document.getElementById(tabName)?.classList.add("active");
+  });
+});
 }
 
 /* -------------------- APP START -------------------- */
