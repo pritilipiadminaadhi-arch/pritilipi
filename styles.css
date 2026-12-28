@@ -397,3 +397,59 @@ body.auth-open .auth-panel{width:100%;max-width:520px;margin:20px auto}
 .mywall-tab-content.active {
   display: block;
 }
+
+/* PREMIUM CALENDAR TWO COLUMN LAYOUT */
+
+#calendarPage .premium-calendar-panel {
+  padding: 22px;
+  border-radius: 24px;
+  background: linear-gradient(140deg,#fff,#f3f1ff);
+}
+
+#calendarPage .calendar-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+#calendarPage .calendar-main {
+  min-width: 0;
+}
+
+#calendarPage .birthday-side-panel {
+  display: block;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 20px;
+  background: linear-gradient(145deg,#eeeaff,#fff0f7);
+  border: 1px solid #e4d8ff;
+}
+
+#calendarPage .birthday-side-panel h3 {
+  color: #59439a;
+  margin-top: 0;
+}
+
+#calendarPage .birthday-side-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+#calendarPage .birthday-side-list p:not(.empty-state) {
+  display: block;
+  padding: 15px;
+  margin: 0;
+  border-radius: 14px;
+  background: white;
+  color: #514078;
+  font-weight: 700;
+  box-shadow: 0 4px 12px #5544a015;
+}
+
+@media(max-width:700px) {
+  #calendarPage .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+}
