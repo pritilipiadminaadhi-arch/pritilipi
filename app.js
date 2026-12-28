@@ -914,6 +914,11 @@ async function loadMembers() {
   members = data || [];
 
   box.innerHTML = members.map(memberCard).join("") ||
+     box.querySelectorAll("[data-open-member]").forEach(card => {
+  card.addEventListener("click", () => {
+    openMemberWall(card.dataset.openMember);
+  });
+});
     '<p class="empty-state">No public members yet.</p>';
 }
 
