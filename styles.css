@@ -2141,3 +2141,50 @@ footer {
     height: min(470px, calc(100dvh - 100px));
   }
 }
+/* FACEBOOK STYLE FULL SCREEN CHAT */
+#floatingChatPanel {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  z-index: 99999 !important;
+  display: flex;
+  flex-direction: column;
+  background: #101827;
+}
+
+#floatingChatPanel.hidden {
+  display: none !important;
+}
+
+#floatingChatMessages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+#floatingChatForm {
+  display: flex;
+  flex-shrink: 0;
+  padding: 12px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+#floatingChatToggle {
+  position: fixed;
+  right: 16px;
+  bottom: 20px;
+  z-index: 99998;
+}
+
+@media (min-width: 700px) {
+  #floatingChatPanel {
+    inset: auto 20px 20px auto !important;
+    width: 420px !important;
+    height:  min(700px, 85vh) !important;
+    border-radius: 16px !important;
+  }
+}
