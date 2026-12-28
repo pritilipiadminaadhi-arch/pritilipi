@@ -801,17 +801,65 @@ async function loadUpcomingBirthdayCalendar() {
           })}</h3>
 
           ${selected.members.length
-            ? selected.members.map(person => `
-                <div class="upcoming-birthday-person">
-                  <span>🎉</span>
-                  <strong>${person.show_name === false
-                    ? "Lipi Member"
-                    : safeText(person.display_name || "Member")}</strong>
-                  <span>Happy Birthday! 💙</span>
-                </div>
-              `).join("")
-            : `<p class="empty-state">ഈ ദിവസം ജന്മദിനങ്ങളില്ല 💙</p>`
-          }
+  ? selected.members.map(person => {
+      const name = person.show_name === false
+        ? "Lipi Member"
+        : safeText(person.display_name || "Member");
+
+      const link = person.show_pratilipi
+        ? safeUrl(person.pratilipi_link)
+        : "";
+
+      const isToday = date.getMonth() === today.getMonth() &&
+                      date.getDate() === today.getDate() &&
+                      date.getFullYear() === today.getFullYear();
+
+      return `
+        <article class="birthday-member-card upcoming-star-card">
+
+          <span class="birthday-star-badge">
+            ⭐ BIRTHDAY STAR
+          </span>
+
+          <h3>${name} 💙</h3>
+
+          <p class="birthday-happy-message">
+            🎉 Happy Birthday! 🎉
+          </p>
+
+          <div class="birthday-card-actions">
+            <button type="button"
+              class="birthday-view-profile"
+              data-open-member="${safeText(person.id)}">
+              📖 View Profile
+            </button>
+
+            ${link ? `
+              <a class="birthday-pratilipi-link"
+                href="${link}"
+                target="_blank"
+                rel="noopener noreferrer">
+                Pratilipi ↗
+              </a>
+            ` : ""}
+          </div>
+
+          ${isToday ? `
+            <button type="button"
+              class="birthday-wish-toggle"
+              data-wish-toggle="${safeText(person.id)}">
+              💌 Send Birthday Wish
+            </button>
+          ` : ""}
+
+          <p>May all your dreams come true! 💗✨</p>
+          <div class="birthday-card-cake">🎂</div>
+
+        </article>
+      `;
+    }).join("")
+  : `<p class="empty-state">ഈ ദിവസം ജന്മദിനങ്ങളില്ല 💙</p>`
+}
         </div>
       </div>
     `;
