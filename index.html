@@ -306,21 +306,40 @@
 
 </section>
 
-      <!-- MEMBERS -->
-      <section id="membersPage" class="page hidden">
+     <!-- MEMBERS -->
+<section id="membersPage" class="page hidden">
 
-        <div class="panel">
+  <div class="panel">
+    <h3>Our Members 💙</h3>
 
-          <h3>Our Members 💙</h3>
+    <div id="membersList" class="member-grid">
+      <p class="empty-state">Loading members...</p>
+    </div>
+  </div>
 
-          <div id="membersList" class="member-grid">
-            <p class="empty-state">Loading members...</p>
-          </div>
+  <!-- FRIEND REQUESTS -->
+  <div class="panel">
+    <h3>🔔 Friend Requests</h3>
 
-        </div>
+    <button class="btn primary" id="incomingRequestsBtn" type="button">
+      View Requests
+      <span id="requestCount">0</span>
+    </button>
 
-      </section>
+    <div id="incomingRequestsList" class="wish-list">
+      <p class="empty-state">Requests കാണാൻ View Requests അമർത്തുക. 💙</p>
+    </div>
+  </div>
 
+  <!-- MY FRIENDS -->
+  <div class="panel">
+    <h3>👥 My Friends</h3>
+    <div id="friendsList" class="wish-list">
+      <p class="empty-state">Loading friends...</p>
+    </div>
+  </div>
+
+</section>
 
       <!-- GROUP CHAT -->
       <section id="chatPage" class="page hidden">
