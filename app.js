@@ -1617,6 +1617,28 @@ $("friendsListBtn")?.addEventListener("click", loadFriends);
   event.preventDefault();
   openMemberWall(link.dataset.openMember);
 });
+   
+$("incomingRequestsBtn")?.addEventListener(
+  "click", loadIncomingRequests
+);
+
+$("incomingRequestsList")?.addEventListener("click", event => {
+  const accept = event.target.closest("[data-accept-request]");
+  const reject = event.target.closest("[data-reject-request]");
+
+  if (accept) {
+    updateIncomingRequest(
+      accept.dataset.acceptRequest, "accepted"
+    );
+  }
+
+  if (reject) {
+    updateIncomingRequest(
+      reject.dataset.rejectRequest, "rejected"
+    );
+  }
+});
+
 }
 
 /* -------------------- APP START -------------------- */
