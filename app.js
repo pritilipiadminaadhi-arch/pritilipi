@@ -478,6 +478,7 @@ async function loginMember(event) {
 
   await ensureProfile();
 setLoggedInUI();
+   await loadAdminRole();
 await navigate("home");
 
 await showBirthdayCelebration();
