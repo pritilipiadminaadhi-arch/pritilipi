@@ -1,377 +1,165 @@
-
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="ml">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b48">
-
+  <meta name="theme-color" content="#101a35">
   <title>നമ്മുടെ ലോകം ❤️ — A Little World of Us</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="styles.css?v=2">
-
+  <link rel="stylesheet" href="styles.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <script>
-    const SUPABASE_URL = "https://ltxjukcecttytotxvuqy.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_Dv9TCY5UOJhXwcJ675LjiQ_Cckjh6vM";
-
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
-  </script>
 </head>
-
 <body class="logged-out">
-
-<!-- WELCOME SCREEN -->
-
-<section class="lipi-full-welcome">
-  <div class="welcome-glow"></div>
-
-  <div class="welcome-content">
-
-    <!-- LEFT SIDE: LOGIN BUTTONS -->
-
-    <div class="welcome-side-actions">
-      <button type="button" id="welcomeLoginBtn">LOGIN ♡</button>
-      <button type="button" id="welcomeSignupBtn">CREATE ACCOUNT ♡</button>
+  <section class="welcome" id="welcomeScreen">
+    <div class="welcome-art" aria-hidden="true">🌙 ✨ 💙</div>
+    <p class="eyebrow">A LITTLE SPACE FOR BIG CELEBRATIONS</p>
+    <h1>നമ്മുടെ ലോകം ❤️</h1>
+    <p class="welcome-sub">A Little World of Us</p>
+    <p class="welcome-copy">സൗഹൃദങ്ങളും ഓർമ്മകളും പിറന്നാൾ ആശംസകളും പങ്കുവെക്കാനുള്ള നമ്മുടെ ചെറിയ ഇടം.</p>
+    <div class="welcome-actions">
+      <button class="btn primary" id="welcomeLoginBtn" type="button">Login</button>
+      <button class="btn secondary" id="welcomeSignupBtn" type="button">Create Account</button>
     </div>
+  </section>
 
-    <!-- RIGHT SIDE: WELCOME CONTENT -->
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar">
+      <div class="brand"><span>💙</span><div><b>നമ്മുടെ ലോകം</b><small>A Little World of Us</small></div></div>
+      <nav id="mainNav">
+        <button class="nav-link active" data-page="home">⌂ <span>Home</span></button>
+        <button class="nav-link" data-page="calendar">▦ <span>Birthday Calendar</span></button>
+        <button class="nav-link" data-page="members">♧ <span>Members</span></button>
+        <button class="nav-link" data-page="chat">☏ <span>Group Chat</span></button>
+        <button class="nav-link" data-page="wishes">♡ <span>Wish Wall</span></button>
+        <button class="nav-link" data-page="profile">⚙ <span>My Profile</span></button>
+        <button class="nav-link" data-page="contact">✉ <span>Complaint / Contact</span></button>
+      </nav>
+      <button class="nav-link logout-link" id="logoutBtn">↪ <span>Logout</span></button>
+    </aside>
 
-    <div class="welcome-main-content">
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow">WELCOME TO OUR SPACE</p><h2 id="pageHeading">Home</h2></div>
+        <div class="user-chip" id="userChip">💙 Member</div>
+      </header>
 
-      <div class="couple-art">
-        <div class="character boy">
-          <div class="hair"></div>
-          <div class="face"></div>
-          <div class="eyes"><i></i><i></i></div>
+      <section id="homePage" class="page">
+        <div class="hero-card">
+          <div><p class="eyebrow">FRIENDSHIP • MEMORIES • CELEBRATIONS</p><h2>നമ്മുടെ സൗഹൃദലോകത്തേക്ക് സ്വാഗതം! ❤️</h2>
+          <p>ഒരുമിച്ച് ചിരിക്കാനും ആശംസകൾ പങ്കുവെക്കാനും ഇവിടെ ഒരു ഇടമുണ്ട്.</p></div>
+          <div class="hero-emoji">🎂</div>
         </div>
-
-        <div class="character girl">
-          <div class="hair"></div>
-          <div class="face"></div>
-          <div class="eyes"><i></i><i></i></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>👥</span><b id="memberCount">—</b><small>Public Members</small></article>
+          <article class="stat-card"><span>🎁</span><b id="wishCount">—</b><small>Birthday Wishes</small></article>
+          <article class="stat-card"><span>💬</span><b id="chatCount">—</b><small>Chat Messages</small></article>
         </div>
-      </div>
+        <div class="panel"><h3>ഇന്നത്തെ ജന്മദിനങ്ങൾ 🎉</h3><div id="todayBirthdays" class="empty-state">ലോഡ് ചെയ്യുന്നു...</div></div>
+      </section>
 
-      <p class="welcome-small">♡ A WORLD OF FRIENDSHIP ♡</p>
+      <section id="calendarPage" class="page hidden"><div class="panel"><h3>Birthday Calendar 🎂</h3><div id="birthdayList" class="member-grid"></div></div></section>
+      <section id="membersPage" class="page hidden"><div class="panel"><h3>Our Members 💙</h3><div id="membersList" class="member-grid"></div></div></section>
 
-      <h1>Welcome to</h1>
-      <h2>നമ്മുടെ ലോകം</h2>
-      <h3>A Little World of Us ♡</h3>
-
-      <p class="welcome-malayalam">
-        നമ്മുടെ സ്വന്തം സൗഹൃദലോകത്തിലേക്ക്<br>
-        ഹൃദയം നിറഞ്ഞ സ്വാഗതം! ❤️
-      </p>
-
-      <div class="welcome-admin">
-        <p>✦ HOSTED &amp; MANAGED BY ✦</p>
-        <h3>Aadhi Dev</h3>
-        <span>OWNER &amp; ADMIN</span>
-      </div>
-
-      <p class="welcome-tagline">
-        Together in Friendship,<br>
-        Forever in Memories! 🌸
-      </p>
-
-      <p class="welcome-malayalam">
-        സൗഹൃദം പങ്കുവെക്കാം… ഓർമ്മകൾ സൃഷ്ടിക്കാം! 💙
-      </p>
-
-    </div>
-  </div>
-</section>
-
-
-<!-- FLOATING CHAT -->
-
-<div id="floatingChat" class="hidden">
-  <div class="floating-chat-window">
-
-    <div class="floating-chat-header">
-      <strong>💬 നമ്മുടെ ലോകം – ഗ്രൂപ്പ് ചാറ്റ് ❤️</strong>
-    </div>
-
-    <div id="floatingChatMessages">
-      <p>Loading messages...</p>
-    </div>
-
-    <form id="floatingChatForm">
-      <input
-        id="floatingChatInput"
-        type="text"
-        maxlength="1000"
-        placeholder="Write a message..."
-        required
-      >
-      <button type="submit">➤</button>
-    </form>
-
-  </div>
-</div>
-
-
-<!-- MAIN APPLICATION -->
-
-<div class="app-shell">
-
-  <aside class="sidebar" id="sidebar">
-
-    <a class="brand" href="#" aria-label="Lipi home">
-      <span class="brand-crown">♕</span>
-      <span class="brand-name">നമ്മുടെ ലോകം ♥</span>
-      <span class="brand-sub">A Little World of Us</span>
-    </a>
-
-    <nav class="nav" aria-label="Main navigation">
-      <button class="nav-link active" data-page="home">⌂ Home</button>
-      <button class="nav-link" data-page="calendar">▦ Birthday Calendar</button>
-      <button class="nav-link" data-page="birthday">🎂 My Birthday</button>
-      <button class="nav-link" data-page="members">👥 Members</button>
-      <button class="nav-link" data-page="chat">💬 Group Chat</button>
-      <button class="nav-link" data-page="wishes">♡ Wish Wall</button>
-      <button class="nav-link" data-page="friendship">♧ Friendship Corner</button>
-      <button class="nav-link" data-page="guide">📖 How to Use Lipi</button>
-      <button class="nav-link" data-page="join">＋ My Profile</button>
-      <button class="nav-link" data-page="contact">📩 Contact / Complaint</button>
-      <button class="nav-link" data-page="about">ⓘ About Us</button>
-    </nav>
-
-    <div class="sidebar-quote">
-      “Different birthdays,<br>
-      one beautiful<br>
-      friendship!”
-      <span>♥</span>
-    </div>
-
-    <div class="side-art" aria-hidden="true">🌷　♡</div>
-    <p class="side-small">A little space for big celebrations.</p>
-
-  </aside>
-
-
-  <!-- MAIN CONTENT -->
-
-  <main class="main">
-
-    <header class="hero">
-      <div class="hero-copy">
-
-        <p class="eyebrow">WELCOME TO OUR LITTLE WORLD</p>
-
-        <h1>
-          Good Friends… Great Memories…<br>
-          <em>A Lifetime of Friendship…</em>
-          <span>♥</span>
-        </h1>
-
-        <p class="hero-note">
-          Let’s never forget to celebrate each other’s special day!
-        </p>
-
-      </div>
-
-      <div class="hero-art" aria-hidden="true">
-        <div class="balloons"><i></i><i></i><i></i></div>
-
-        <div class="cake">
-          <div class="candles">♨ ♨ ♨</div>
-          <div class="icing"></div>
-          <div class="cake-base"></div>
-          <div class="plate"></div>
+      <section id="chatPage" class="page hidden">
+        <div class="panel"><h3>Group Chat 💬</h3><div id="chatMessages" class="chat-messages"></div>
+          <form id="chatForm" class="inline-form"><input id="chatInput" maxlength="1000" placeholder="ഒരു സന്ദേശം എഴുതൂ..." required><button class="btn primary">Send</button></form>
         </div>
+      </section>
 
-        <div class="birthday-sign">Happy<br>Birthday! ♥</div>
-      </div>
-    </header>
-
-
-    <!-- STATISTICS -->
-
-    <section class="stats" aria-label="Birthday statistics">
-
-      <article class="stat-card">
-        <span class="stat-icon">♧</span>
-        <div>
-          <small>Total Friends</small>
-          <strong id="totalFriends">—</strong>
+      <section id="wishesPage" class="page hidden">
+        <div class="panel"><h3>Birthday Wish Wall 🎁</h3>
+          <form id="wishForm" class="stack-form">
+            <label>ആർക്കാണ് ആശംസ? <input id="wishRecipient" maxlength="80" required placeholder="പേര്"></label>
+            <label>ആശംസ <textarea id="wishMessage" maxlength="1000" required placeholder="നല്ലൊരു ആശംസ എഴുതൂ..."></textarea></label>
+            <button class="btn primary">Post Wish</button>
+          </form>
+          <div id="wishList" class="wish-list"></div>
         </div>
-      </article>
+      </section>
 
-      <article class="stat-card">
-        <span class="stat-icon">🎂</span>
-        <div>
-          <small>This Month’s Birthdays</small>
-          <strong id="monthCount">—</strong>
+      <section id="contactPage" class="page hidden">
+        <div class="panel">
+          <h3>Complaint / Contact Us ✉</h3>
+          <p class="muted">പരാതി, സംശയം, നിർദ്ദേശം എന്നിവ ഇവിടെ അയക്കാം. ഈ സന്ദേശം മറ്റ് അംഗങ്ങൾക്ക് കാണാനാവില്ല.</p>
+          <form id="contactForm" class="stack-form">
+            <label>Your Name <input id="contactName" maxlength="80" required></label>
+            <label>Your Email <input id="contactEmail" type="email" maxlength="254" required></label>
+            <label>Category
+              <select id="contactCategory" required>
+                <option value="Complaint">Complaint</option>
+                <option value="Question">Question</option>
+                <option value="Suggestion">Suggestion</option>
+                <option value="Technical Problem">Technical Problem</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+            <label>Your message <textarea id="contactMessage" maxlength="3000" required placeholder="Write your complaint or question..."></textarea></label>
+            <button class="btn primary" type="submit">Submit Message</button>
+          </form>
+          <p id="contactStatus" class="message" role="status"></p>
+          <p class="muted">Email വഴി ബന്ധപ്പെടാൻ: <span id="contactEmailHint">Admin email will be added here.</span></p>
         </div>
-      </article>
+      </section>
 
-      <article class="stat-card">
-        <span class="stat-icon">♧</span>
-        <div>
-          <small>Upcoming Birthdays</small>
-          <strong id="upcomingCount">—</strong>
+      <section id="profilePage" class="page hidden">
+        <div class="panel">
+          <h3>My Profile & Privacy 🔒</h3>
+          <p class="muted">നിങ്ങൾ ON ആക്കുന്ന വിവരങ്ങൾ മാത്രമേ മറ്റ് അംഗങ്ങൾക്ക് കാണാൻ കഴിയൂ. എല്ലാ visibility ഓപ്ഷനുകളും ആദ്യം OFF ആണ്.</p>
+          <form id="profileForm" class="profile-form">
+            <div class="form-grid">
+              <label>Display Name <input id="displayName" maxlength="80" required></label>
+              <label>Date of Birth <input id="birthDate" type="date"></label>
+              <label>Location <input id="location" maxlength="100" placeholder="നഗരം / സ്ഥലം"></label>
+              <label>Pratilipi Profile Link <input id="pratilipiLink" type="url" maxlength="500" placeholder="https://..."></label>
+              <label class="wide">About Me / Bio <textarea id="bio" maxlength="500" placeholder="നിങ്ങളെക്കുറിച്ച് കുറച്ച് വാക്കുകൾ..."></textarea></label>
+              <label class="wide">My Interests / Hobbies <textarea id="interests" maxlength="300" placeholder="വായന, എഴുത്ത്, സംഗീതം..."></textarea></label>
+              <label class="wide">Profile Photo (optional) <input id="avatarFile" type="file" accept="image/*"><small class="muted">ഫോട്ടോ ചേർക്കുന്നത് നിർബന്ധമല്ല. Storage bucket `avatars` തയ്യാറാക്കിയാൽ upload പ്രവർത്തിക്കും.</small></label>
+            </div>
+            <h4>What can other members see?</h4>
+            <div class="privacy-list">
+              <label class="privacy-row"><span>Name</span><input type="checkbox" id="showName"></label>
+              <label class="privacy-row"><span>Date of Birth</span><input type="checkbox" id="showBirthDate"></label>
+              <label class="privacy-row"><span>Location</span><input type="checkbox" id="showLocation"></label>
+              <label class="privacy-row"><span>Bio</span><input type="checkbox" id="showBio"></label>
+              <label class="privacy-row"><span>Interests / Hobbies</span><input type="checkbox" id="showInterests"></label>
+              <label class="privacy-row"><span>Pratilipi Link</span><input type="checkbox" id="showPratilipi"></label>
+              <label class="privacy-row"><span>Profile Photo</span><input type="checkbox" id="showAvatar"></label>
+              <label class="privacy-row"><span>Show birthday in Birthday Calendar</span><input type="checkbox" id="showCalendar"></label>
+            </div>
+            <button class="btn primary" type="submit">Save Profile</button>
+          </form>
         </div>
-      </article>
+      </section>
 
-      <article class="stat-card highlight">
-        <span class="stat-icon">🎁</span>
-        <div>
-          <small>Today’s Birthday</small>
-          <strong id="todayCount">—</strong>
-        </div>
-      </article>
-
-    </section>
-
-
-    <!-- DASHBOARD TOP -->
-
-    <section class="top-grid">
-
-      <article class="panel calendar-panel" id="calendarPanel">
-
-        <div class="panel-heading">
-          <h2>▦ <span>Birthday Calendar</span></h2>
-
-          <div class="month-controls">
-            <button id="prevMonth" type="button">‹</button>
-            <strong id="monthLabel"></strong>
-            <button id="nextMonth" type="button">›</button>
+      <section id="authPage" class="page hidden">
+        <div class="panel auth-panel">
+          <button class="text-button" id="backWelcomeBtn" type="button">← Back to Welcome</button>
+          <div id="signupSection" class="hidden">
+            <h3>Create your account 💙</h3>
+            <form id="signupForm" class="stack-form">
+              <label>Your Name <input id="signupName" maxlength="80" required></label>
+              <label>Email <input id="signupEmail" type="email" required></label>
+              <label>Password <input id="signupPassword" type="password" minlength="6" required></label>
+              <button class="btn primary">Create Account</button>
+            </form>
+            <p class="muted">Already a member? <button class="text-button" id="showLoginBtn" type="button">Login</button></p>
           </div>
-        </div>
-
-        <div class="calendar-grid" id="calendarGrid"></div>
-
-        <div class="calendar-legend">
-          <span>🎂 Birthday</span>
-          <span class="muted">Birthdays shared by members</span>
-        </div>
-
-      </article>
-
-
-      <article class="panel today-panel">
-
-        <div class="ribbon">Today’s Birthday 🎂</div>
-
-        <div class="today-content">
-
-          <div class="gift-art">🎁</div>
-
-          <div class="today-message">
-            <h2>Happy Birthday! <span>♥</span></h2>
-            <p class="dear">Dear Friend ❤️</p>
-
-            <span class="date-pill" id="todayDate"></span>
-
-            <p>
-              Another year, another<br>
-              beautiful chapter in your life!
-            </p>
-
-            <button class="primary-btn" data-page="wishes" type="button">
-              Add Your Wishes 💌
-            </button>
+          <div id="loginSection" class="hidden">
+            <h3>Login to our world ❤️</h3>
+            <form id="loginForm" class="stack-form">
+              <label>Email <input id="loginEmail" type="email" required></label>
+              <label>Password <input id="loginPassword" type="password" required></label>
+              <button class="btn primary">Login</button>
+            </form>
+            <p class="muted">New here? <button class="text-button" id="showSignupBtn" type="button">Create Account</button></p>
           </div>
-
+          <p id="authMessage" class="message" role="status"></p>
         </div>
+      </section>
+      <footer>നമ്മുടെ ലോകം | A Little Space for Big Celebrations! <b>Together… Always… ♡</b></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
 
-      </article>
-
-    </section>
-
-
-    <!-- DASHBOARD BOTTOM -->
-
-    <section class="bottom-grid">
-
-      <article class="panel list-panel">
-
-        <div class="panel-heading">
-          <h2>♧ <span>Upcoming Birthdays</span></h2>
-          <button class="text-btn" data-page="calendar" type="button">
-            View All →
-          </button>
-        </div>
-
-        <div id="upcomingList" class="upcoming-list"></div>
-
-      </article>
-
-
-      <article class="panel wish-panel">
-
-        <div class="panel-heading">
-          <h2>♡ <span>Wish Wall</span></h2>
-          <button class="text-btn" data-page="wishes" type="button">
-            View All →
-          </button>
-        </div>
-
-        <div id="homeWishList"></div>
-
-      </article>
-
-
-      <article class="panel friendship-panel">
-
-        <div class="panel-heading">
-          <h2>✦ <span>Friendship Corner</span></h2>
-        </div>
-
-        <blockquote>
-          “Some friendships make life brighter, and our Lipi family is one of them… ♥”
-        </blockquote>
-
-        <div class="memory-links">
-          <span>✓ Our Story</span>
-          <span>✓ Friendship Quotes</span>
-          <span>✓ Memories</span>
-          <span>✓ Lipi Family</span>
-        </div>
-
-      </article>
-
-    </section>
-
-
-    <!-- DYNAMIC CONTENT -->
-
-    <section class="panel content-page hidden" id="contentPage">
-
-      <div class="panel-heading">
-        <h2 id="contentTitle">Welcome</h2>
-      </div>
-
-      <div id="contentBody"></div>
-
-    </section>
-
-
-    <footer class="footer">
-      <span>നമ്മുടെ ലോകം | A Little Space for Big Celebrations!</span>
-      <strong>Together… Always… ♡</strong>
-      <span>Made with ♥ for our Friendship Family</span>
-    </footer>
-
-  </main>
-
-</div>
-
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script src="app.js"></script>
-
+  <script src="app.js?v=3"></script>
 </body>
 </html>

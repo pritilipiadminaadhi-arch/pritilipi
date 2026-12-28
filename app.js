@@ -1,1150 +1,302 @@
+/* നമ്മുടെ ലോകം — Supabase client
+   Keep your existing Supabase URL and publishable/anon key here.
+   Never put a service_role key in browser code. */
+const SUPABASE_URL = "https://ltxjukcecttytotxvuqy.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Dv9TCY5UOJhXwcJ675LjiQ_Cckjh6vM";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-/* =========================================
-   NAMMUTE LOKAM - APP.JS
-   Updated Authentication & App
-   ========================================= */
+const $ = (id) => document.getElementById(id);
+let session = null, profile = null, members = [], chatChannel = null;
+const privacyFields = {
+  showName: "show_name",
+  showBirthDate: "show_birth_date",
+  showLocation: "show_location",
+  showBio: "show_bio",
+  showInterests: "show_interests",
+  showPratilipi: "show_pratilipi",
+  showAvatar: "show_avatar",
+  showCalendar: "show_calendar"
+};
+const pageNames = {home:"Home",calendar:"Birthday Calendar",members:"Members",chat:"Group Chat",wishes:"Wish Wall",profile:"My Profile",contact:"Complaint / Contact"};
+// Optional: add the official support email when you have one.
+const ADMIN_CONTACT_EMAIL = "";
 
-const today = new Date();
-let shownMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-
-let currentSession = null;
-let currentProfile = null;
-let members = [];
-let birthdays = [];
-let wishes = [];
-let chatChannel = null;
-let floatingChatChannel = null;
-let isSigningUp = false;
-
-const $ = id => document.getElementById(id);
-
-/* HELPERS */
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+function toast(message){
+  const el=$("toast");
+  if(!el){ console.log(message); return; }
+  el.textContent=message;
+  el.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>el.classList.remove("show"),2800);
 }
+function showAuth(mode){
+  document.body.classList.remove("logged-out");
+  document.body.classList.add("auth-open");
+  $("welcomeScreen")?.classList.add("hidden");
+  $("appShell")?.classList.remove("hidden");
+  document.querySelectorAll("#appShell .page").forEach(p=>p.classList.add("hidden"));
+  $("authPage")?.classList.remove("hidden");
+  $("signupSection")?.classList.toggle("hidden",mode!=="signup");
+  $("loginSection")?.classList.toggle("hidden",mode!=="login");
+  if($("authMessage")) $("authMessage").textContent="";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function showWelcome(){
+  document.body.classList.add("logged-out");
+  document.body.classList.remove("auth-open");
+  $("authPage")?.classList.add("hidden");
+  $("appShell")?.classList.add("hidden");
+  $("welcomeScreen")?.classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function setLoggedInUI(){
+  const loggedIn=!!session;
+  document.body.classList.toggle("logged-out",!loggedIn);
+  if(loggedIn) document.body.classList.remove("auth-open");
+  $("welcomeScreen")?.classList.toggle("hidden",loggedIn);
+  $("appShell")?.classList.toggle("hidden",!loggedIn);
+  $("authPage")?.classList.add("hidden");
+  if(loggedIn && $("userChip")) $("userChip").textContent="💙 "+(profile?.display_name || "Member");
+}
+function navigate(page){
+  if(!session){showAuth("login");return}
+  document.body.classList.remove("auth-open","logged-out");
+  $("appShell")?.classList.remove("hidden");
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  $(page+"Page")?.classList.remove("hidden");
+  $("pageHeading").textContent=pageNames[page]||page;
+  document.querySelectorAll(".nav-link[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  if(page==="members") loadMembers();
+  if(page==="calendar") loadBirthdays();
+  if(page==="chat") loadChat();
+  if(page==="wishes") loadWishes();
+  if(page==="profile") fillProfile();
+  if(page==="contact") fillContactForm();
+}
+function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function defaultPrivacy(){return Object.fromEntries(Object.values(privacyFields).map(k=>[k,false]))}
 
-function showToast(message) {
-  const toast = $("toast");
-  if (!toast) {
-    console.log(message);
+async function registerMember(e){
+  e.preventDefault();
+  const name=$("signupName").value.trim(), email=$("signupEmail").value.trim(), password=$("signupPassword").value;
+  $("authMessage").textContent="Creating account...";
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name}}});
+  if(error){$("authMessage").textContent=error.message;return}
+  if(data.session){
+    session=data.session;
+    await ensureProfile(name);
+    setLoggedInUI(); navigate("home"); await refreshHome();
+    toast("Account created. Welcome!");
+  }else{
+    $("authMessage").textContent="Account created. Email confirmation ആവശ്യമായിരിക്കാം. Email verify ചെയ്ത ശേഷം Login ചെയ്യൂ.";
+    $("loginEmail").value=email;
+    $("signupForm").reset();
+  }
+}
+async function loginMember(e){
+  e.preventDefault();
+  $("authMessage").textContent="Logging in...";
+  const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+  if(error){$("authMessage").textContent=error.message;return}
+  session=data.session;
+  await ensureProfile();
+  setLoggedInUI(); navigate("home"); await refreshHome();
+  toast("Welcome back!");
+}
+async function logout(){
+  if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null}
+  await db.auth.signOut();session=null;profile=null;setLoggedInUI();showWelcome();
+}
+async function ensureProfile(nameFromSignup){
+  if(!session?.user)return;
+  const {data,error}=await db.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
+  if(error){console.error(error);return}
+  if(data){profile=data;return}
+  const name=nameFromSignup||session.user.user_metadata?.display_name||"Lipi Member";
+  const {data:created,error:insertError}=await db.from("profiles").insert({
+    id:session.user.id,display_name:name,is_public:true,
+    ...defaultPrivacy()
+  }).select().single();
+  if(insertError){console.error(insertError);toast("Profile setup: "+insertError.message);return}
+  profile=created;
+}
+async function refreshHome(){
+  const [{count:memberCount},{count:wishCount},{count:chatCount}]=await Promise.all([
+    db.from("profiles").select("*",{count:"exact",head:true}).eq("is_public",true),
+    db.from("birthday_wishes").select("*",{count:"exact",head:true}),
+    db.from("chat_messages").select("*",{count:"exact",head:true})
+  ]);
+  $("memberCount").textContent=memberCount??0;$("wishCount").textContent=wishCount??0;$("chatCount").textContent=chatCount??0;
+  await loadTodayBirthdays();
+}
+async function loadMembers(){
+  const {data,error}=await db.from("profiles").select("*").eq("is_public",true).limit(200);
+  if(error){$("membersList").textContent=error.message;return}
+  members=data||[];
+  $("membersList").innerHTML=members.map(memberCard).join("")||'<p class="empty-state">No public members yet.</p>';
+}
+function memberCard(m){
+  const photo=m.show_avatar&&m.avatar_url?`<img src="${safeText(m.avatar_url)}" alt="Profile photo">`:"";
+  const name=m.show_name===true?safeText(m.display_name):"Lipi Member";
+  const bits=[];
+  if(m.show_birth_date&&m.birthday_month&&m.birthday_day)bits.push("🎂 "+String(m.birthday_day).padStart(2,"0")+"/"+String(m.birthday_month).padStart(2,"0"));
+  if(m.show_location&&m.location)bits.push("📍 "+safeText(m.location));
+  if(m.show_bio&&m.bio)bits.push(safeText(m.bio));
+  if(m.show_interests&&m.interests)bits.push("♡ "+safeText(m.interests));
+  if(m.show_pratilipi&&m.pratilipi_link)bits.push(`<a href="${safeText(m.pratilipi_link)}" target="_blank" rel="noopener">Pratilipi Profile ↗</a>`);
+  return `<article class="member-card">${photo}<h4>${name}</h4>${bits.map(x=>`<p>${x}</p>`).join("")}</article>`;
+}
+async function loadBirthdays(){
+  const {data,error}=await db.from("profiles").select("*").eq("is_public",true).eq("show_calendar",true);
+  if(error){$("birthdayList").textContent=error.message;return}
+  const list=(data||[]).filter(m=>m.birthday_month&&m.birthday_day).sort((a,b)=>a.birthday_month-b.birthday_month||a.birthday_day-b.birthday_day);
+  $("birthdayList").innerHTML=list.map(m=>`<article class="member-card"><h4>${m.show_name?safeText(m.display_name):"Lipi Member"}</h4><p>🎂 ${String(m.birthday_day).padStart(2,"0")}/${String(m.birthday_month).padStart(2,"0")}</p></article>`).join("")||'<p class="empty-state">No birthdays shared yet.</p>';
+}
+async function loadTodayBirthdays(){
+  const today=new Date(), month=today.getMonth()+1, day=today.getDate();
+  const {data}=await db.from("profiles").select("*").eq("is_public",true).eq("show_calendar",true).eq("birthday_month",month).eq("birthday_day",day);
+  $("todayBirthdays").innerHTML=(data||[]).length?(data||[]).map(m=>`<p>🎉 ${m.show_name?safeText(m.display_name):"A member"} — Happy Birthday!</p>`).join(""):"ഇന്ന് പങ്കുവെച്ച ജന്മദിനങ്ങളൊന്നുമില്ല.";
+}
+async function fillProfile(){
+  if(!profile)await ensureProfile();
+  const p=profile||{};
+  $("displayName").value=p.display_name||"";
+  $("birthDate").value=p.birthday_month&&p.birthday_day?`${new Date().getFullYear()}-${String(p.birthday_month).padStart(2,"0")}-${String(p.birthday_day).padStart(2,"0")}`:"";
+  $("location").value=p.location||"";$("bio").value=p.bio||"";$("interests").value=p.interests||"";$("pratilipiLink").value=p.pratilipi_link||"";
+  Object.entries(privacyFields).forEach(([id,col])=>$(id).checked=p[col]===true);
+}
+async function saveProfile(e){
+  e.preventDefault();
+  const date=$("birthDate").value?new Date($("birthDate").value+"T12:00:00"):null;
+  let avatarUrl=profile?.avatar_url||null;
+  const file=$("avatarFile").files[0];
+  if(file){
+    const path=`${session.user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+    const {error:uploadError}=await db.storage.from("avatars").upload(path,file,{upsert:true});
+    if(uploadError){toast("Photo upload: create public Storage bucket 'avatars' first.");console.error(uploadError)}
+    else {const {data}=db.storage.from("avatars").getPublicUrl(path);avatarUrl=data.publicUrl}
+  }
+  const row={
+    display_name:$("displayName").value.trim(),
+    birthday_month:date?date.getMonth()+1:null,birthday_day:date?date.getDate():null,
+    location:$("location").value.trim()||null,bio:$("bio").value.trim()||null,
+    interests:$("interests").value.trim()||null,pratilipi_link:$("pratilipiLink").value.trim()||null,
+    avatar_url:avatarUrl
+  };
+  Object.entries(privacyFields).forEach(([id,col])=>row[col]=$(id).checked);
+  const {data,error}=await db.from("profiles").update(row).eq("id",session.user.id).select().single();
+  if(error){toast("Save failed: "+error.message);console.error(error);return}
+  profile=data;$("userChip").textContent="💙 "+profile.display_name;toast("Profile saved!");
+}
+async function loadChat(){
+  const {data,error}=await db.from("chat_messages").select("*").order("created_at",{ascending:true}).limit(150);
+  if(error){$("chatMessages").textContent=error.message;return}
+  renderChat(data||[]);
+  if(chatChannel)await db.removeChannel(chatChannel);
+  chatChannel=db.channel("lipi-chat-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},payload=>{
+    const box=$("chatMessages");if(box&&!$("chatPage").classList.contains("hidden"))loadChatMessagesOnly();
+  }).subscribe();
+}
+async function loadChatMessagesOnly(){
+  const {data}=await db.from("chat_messages").select("*").order("created_at",{ascending:true}).limit(150);
+  renderChat(data||[]);
+}
+function renderChat(rows){
+  $("chatMessages").innerHTML=rows.map(m=>`<div class="chat-bubble"><small>${safeText(m.sender_name||"Member")} · ${new Date(m.created_at).toLocaleString()}</small>${safeText(m.message)}</div>`).join("");
+  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+}
+async function sendChat(e){
+  e.preventDefault();const message=$("chatInput").value.trim();if(!message)return;
+  const {error}=await db.from("chat_messages").insert({sender_id:session.user.id,message});
+  if(error){toast(error.message);return}$("chatInput").value="";await loadChatMessagesOnly();
+}
+async function loadWishes(){
+  const {data,error}=await db.from("birthday_wishes").select("*").order("created_at",{ascending:false}).limit(100);
+  if(error){$("wishList").textContent=error.message;return}
+  $("wishList").innerHTML=(data||[]).map(w=>`<article class="wish-card"><strong>🎁 ${safeText(w.recipient_name)}</strong><p>${safeText(w.message)}</p><small class="muted">From ${safeText(w.sender_name||"Member")} · ${new Date(w.created_at).toLocaleDateString()}</small></article>`).join("")||'<p class="empty-state">No wishes yet.</p>';
+}
+async function postWish(e){
+  e.preventDefault();
+  const {error}=await db.from("birthday_wishes").insert({sender_id:session.user.id,sender_name:profile?.display_name||"Member",recipient_name:$("wishRecipient").value.trim(),message:$("wishMessage").value.trim()});
+  if(error){toast(error.message);return}$("wishForm").reset();toast("Wish posted!");loadWishes();refreshHome();
+}
+function fillContactForm(){
+  $("contactName").value=profile?.display_name||"";
+  $("contactEmail").value=session?.user?.email||"";
+  $("contactEmailHint").textContent=ADMIN_CONTACT_EMAIL||"Admin email not configured yet.";
+}
+async function submitContactMessage(e){
+  e.preventDefault();
+  const status=$("contactStatus");
+  status.textContent="Sending...";
+  const payload={
+    sender_id:session.user.id,
+    sender_name:$("contactName").value.trim(),
+    sender_email:$("contactEmail").value.trim(),
+    category:$("contactCategory").value,
+    message:$("contactMessage").value.trim()
+  };
+  const {error}=await db.from("contact_messages").insert(payload);
+  if(error){
+    status.textContent="Message could not be sent: "+error.message;
     return;
   }
-
-  toast.textContent = message;
-  toast.classList.add("show");
-
-  clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 3000);
+  $("contactForm").reset();
+  fillContactForm();
+  status.textContent="Your message has been submitted. Thank you!";
 }
 
-function requireLogin() {
-  if (currentSession) return true;
-  showToast("Please login first ❤️");
-  openAuthPage("login");
-  return false;
-}
-
-function formatDate(month, day) {
-  return new Date(2000, month - 1, day).toLocaleDateString(
-    "en-IN",
-    { day: "numeric", month: "short" }
-  );
-}
-
-function isValidMonthDay(month, day) {
-  return Number.isInteger(month) &&
-    Number.isInteger(day) &&
-    month >= 1 && month <= 12 &&
-    day >= 1 &&
-    day <= new Date(2000, month, 0).getDate();
-}
-
-/* AUTH VIEW */
-
-function updateAuthView() {
-  const loggedIn = !!currentSession;
-
-  document.body.classList.toggle("logged-out", !loggedIn);
-
-  if (loggedIn) {
-    document.body.classList.remove("auth-open");
-  }
-
-  const floatingChat = $("floatingChat");
-  if (floatingChat) {
-    floatingChat.classList.toggle("hidden", !loggedIn);
-  }
-
-  document.querySelectorAll(".nav-link").forEach(button => {
-    button.style.display = loggedIn ? "" : "none";
-  });
-}
-
-/* PROFILE */
-
-async function loadProfile() {
-  if (!currentSession) return;
-
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("*")
-    .eq("id", currentSession.user.id)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Profile error:", error);
-    showToast("Could not load profile.");
-    return;
-  }
-
-  if (data) {
-    currentProfile = data;
-    return;
-  }
-
-  const defaultName =
-    currentSession.user.user_metadata?.display_name || "";
-
-  const { data: created, error: createError } =
-    await supabaseClient
-      .from("profiles")
-      .insert({
-        id: currentSession.user.id,
-        display_name: defaultName,
-        is_public: false
-      })
-      .select()
-      .single();
-
-  if (createError) {
-    console.error("Create profile:", createError);
-    showToast("Profile could not be created.");
-    return;
-  }
-
-  currentProfile = created;
-}
-
-/* LOAD DATA */
-
-async function loadMembers() {
-  if (!currentSession) return;
-
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("id,display_name,bio,birthday_month,birthday_day,is_public")
-    .eq("is_public", true)
-    .order("display_name");
-
-  if (error) {
-    console.error("Members:", error);
-    return;
-  }
-
-  members = data || [];
-}
-
-async function loadWishes() {
-  if (!currentSession) return;
-
-  const { data, error } = await supabaseClient
-    .from("birthday_wishes")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(100);
-
-  if (error) {
-    console.error("Wishes:", error);
-    return;
-  }
-
-  wishes = data || [];
-}
-
-async function refreshData() {
-  if (!currentSession) return;
-
-  await Promise.all([loadMembers(), loadWishes()]);
-
-  birthdays = members.filter(member =>
-    isValidMonthDay(
-      Number(member.birthday_month),
-      Number(member.birthday_day)
-    )
-  );
-
-  renderDashboard();
-}
-
-/* DASHBOARD */
-
-function renderDashboard() {
-  if (!currentSession) return;
-
-  if ($("totalFriends")) {
-    $("totalFriends").textContent = members.length;
-  }
-
-  const month = today.getMonth() + 1;
-  const day = today.getDate();
-
-  const monthBirthdays = birthdays.filter(member =>
-    Number(member.birthday_month) === month
-  );
-
-  const todayBirthdays = birthdays.filter(member =>
-    Number(member.birthday_month) === month &&
-    Number(member.birthday_day) === day
-  );
-
-  if ($("monthCount")) {
-    $("monthCount").textContent = monthBirthdays.length;
-  }
-
-  if ($("todayCount")) {
-    $("todayCount").textContent = todayBirthdays.length;
-  }
-
-  if ($("upcomingCount")) {
-    $("upcomingCount").textContent = getUpcomingBirthdays().length;
-  }
-
-  if ($("todayDate")) {
-    $("todayDate").textContent = today.toLocaleDateString(
-      "en-IN",
-      { day: "numeric", month: "long", year: "numeric" }
-    );
-  }
-
-  renderUpcomingList();
-  renderHomeWishes();
-  renderCalendar();
-}
-
-function getUpcomingBirthdays() {
-  return birthdays
-    .map(member => {
-      const month = Number(member.birthday_month);
-      const day = Number(member.birthday_day);
-
-      let next = new Date(today.getFullYear(), month - 1, day);
-
-      if (next < new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate()
-      )) {
-        next = new Date(today.getFullYear() + 1, month - 1, day);
-      }
-
-      return { ...member, nextBirthday: next };
-    })
-    .sort((a, b) => a.nextBirthday - b.nextBirthday)
-    .slice(0, 10);
-}
-
-function renderUpcomingList() {
-  const container = $("upcomingList");
-  if (!container) return;
-
-  const upcoming = getUpcomingBirthdays();
-
-  container.innerHTML = upcoming.length
-    ? upcoming.map(member => `
-        <div class="upcoming-item">
-          <div>
-            <strong>${escapeHTML(member.display_name)}</strong>
-            <small>${formatDate(
-              Number(member.birthday_month),
-              Number(member.birthday_day)
-            )}</small>
-          </div>
-          <span>🎂</span>
-        </div>
-      `).join("")
-    : "<p>No birthdays shared yet. Add yours! 🎂</p>";
-}
-
-function renderHomeWishes() {
-  const container = $("homeWishList");
-  if (!container) return;
-
-  container.innerHTML = wishes.length
-    ? wishes.slice(0, 3).map(wish => `
-        <div class="wish-item">
-          <strong>${escapeHTML(wish.sender_name || "Friend")}</strong>
-          <p>${escapeHTML(wish.message)}</p>
-          <small>For ${escapeHTML(wish.recipient_name)}</small>
-        </div>
-      `).join("")
-    : "<p>No wishes yet. Be the first! ❤️</p>";
-}
-
-/* CALENDAR */
-
-function renderCalendar() {
-  const grid = $("calendarGrid");
-  if (!grid) return;
-
-  const year = shownMonth.getFullYear();
-  const month = shownMonth.getMonth();
-
-  if ($("monthLabel")) {
-    $("monthLabel").textContent = shownMonth.toLocaleDateString(
-      "en-IN",
-      { month: "long", year: "numeric" }
-    );
-  }
-
-  const firstDay = new Date(year, month, 1).getDay();
-  const totalDays = new Date(year, month + 1, 0).getDate();
-  const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-  let html = weekdays.map(day =>
-    `<div class="calendar-day">${day}</div>`
-  ).join("");
-
-  for (let i = 0; i < firstDay; i++) {
-    html += `<div class="calendar-date"></div>`;
-  }
-
-  for (let day = 1; day <= totalDays; day++) {
-    const hasBirthday = birthdays.some(member =>
-      Number(member.birthday_month) === month + 1 &&
-      Number(member.birthday_day) === day
-    );
-
-    const isToday =
-      year === today.getFullYear() &&
-      month === today.getMonth() &&
-      day === today.getDate();
-
-    html += `
-      <div class="calendar-date ${hasBirthday ? "has-birthday" : ""} ${isToday ? "today" : ""}">
-        ${day}${hasBirthday ? " 🎂" : ""}
-      </div>
-    `;
-  }
-
-  grid.innerHTML = html;
-}
-
-/* AUTH PAGE - FIXED */
-
-function openAuthPage(mode = "login") {
-  if (currentSession) {
-    document.body.classList.remove("auth-open");
-  } else {
-    document.body.classList.add("logged-out", "auth-open");
-  }
-
-  const page = $("contentPage");
-  const title = $("contentTitle");
-  const body = $("contentBody");
-
-  if (!page || !title || !body) {
-    console.error("Missing contentPage, contentTitle or contentBody in index.html");
-    showToast("Login page could not open. Please check index.html.");
-    return;
-  }
-
-  page.classList.remove("hidden");
-
-  title.textContent = mode === "signup"
-    ? "Create Your Account ❤️"
-    : "Welcome Back ❤️";
-
-  body.innerHTML = `
-    <div class="auth-card">
-      <h2>${mode === "signup" ? "Join Our Family" : "Member Login"}</h2>
-
-      ${
-        mode === "signup"
-        ? `
-          <form id="signupForm">
-            <label>Your Name</label>
-            <input id="signupName" maxlength="80" required>
-
-            <label>Email</label>
-            <input id="signupEmail" type="email" autocomplete="email" required>
-
-            <label>Password</label>
-            <input id="signupPassword" type="password"
-              minlength="8" autocomplete="new-password" required>
-
-            <label>Confirm Password</label>
-            <input id="signupConfirm" type="password"
-              minlength="8" autocomplete="new-password" required>
-
-            <button type="submit">Create Account ❤️</button>
-          </form>
-
-          <p>Already a member?
-            <button type="button" id="switchLogin">Login</button>
-          </p>
-        `
-        : `
-          <form id="loginForm">
-            <label>Email</label>
-            <input id="loginEmail" type="email"
-              autocomplete="email" required>
-
-            <label>Password</label>
-            <input id="loginPassword" type="password"
-              autocomplete="current-password" required>
-
-            <button type="submit">Login ❤️</button>
-          </form>
-
-          <p>New here?
-            <button type="button" id="switchSignup">Create Account</button>
-          </p>
-        `
-      }
-
-      <button type="button" id="backWelcomeBtn"
-        class="back-welcome-btn">← Back to Welcome</button>
-    </div>
-  `;
-
-  if (mode === "signup") {
-    $("signupForm").addEventListener("submit", registerMember);
-    $("switchLogin").addEventListener("click", () => openAuthPage("login"));
-  } else {
-    $("loginForm").addEventListener("submit", loginMember);
-    $("switchSignup").addEventListener("click", () => openAuthPage("signup"));
-  }
-
-  $("backWelcomeBtn").addEventListener("click", () => {
-    page.classList.add("hidden");
-    document.body.classList.remove("auth-open");
-    document.body.classList.add("logged-out");
-  });
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-/* REGISTER */
-
-async function registerMember(event) {
-  event.preventDefault();
-  if (isSigningUp) return;
-
-  const name = $("signupName").value.trim();
-  const email = $("signupEmail").value.trim();
-  const password = $("signupPassword").value;
-  const confirm = $("signupConfirm").value;
-
-  if (!name || !email || !password) {
-    showToast("Please complete all fields.");
-    return;
-  }
-
-  if (password.length < 8) {
-    showToast("Password must contain at least 8 characters.");
-    return;
-  }
-
-  if (password !== confirm) {
-    showToast("Passwords do not match.");
-    return;
-  }
-
-  isSigningUp = true;
-
-  const submitButton = $("signupForm")?.querySelector('[type="submit"]');
-  if (submitButton) submitButton.disabled = true;
-
+$("welcomeLoginBtn").addEventListener("click",()=>showAuth("login"));
+$("welcomeSignupBtn").addEventListener("click",()=>showAuth("signup"));
+$("backWelcomeBtn").addEventListener("click",showWelcome);
+$("showLoginBtn").addEventListener("click",()=>showAuth("login"));
+$("showSignupBtn").addEventListener("click",()=>showAuth("signup"));
+$("signupForm").addEventListener("submit",registerMember);
+$("loginForm").addEventListener("submit",loginMember);
+$("logoutBtn").addEventListener("click",logout);
+$("profileForm").addEventListener("submit",saveProfile);
+$("chatForm").addEventListener("submit",sendChat);
+$("wishForm").addEventListener("submit",postWish);
+$("contactForm").addEventListener("submit",submitContactMessage);
+document.querySelectorAll(".nav-link[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+
+async function start(){
   try {
-    const { data, error } = await supabaseClient.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { display_name: name }
+    if(!window.supabase || !db){
+      throw new Error("Supabase library or client did not load. Check internet connection and configuration.");
+    }
+    const {data,error}=await db.auth.getSession();
+    if(error) throw error;
+    session=data?.session || null;
+    if(session){
+      await ensureProfile();
+      setLoggedInUI();
+      navigate("home");
+      await refreshHome();
+    } else {
+      setLoggedInUI();
+      showWelcome();
+    }
+    db.auth.onAuthStateChange((_event,newSession)=>{
+      if(newSession && !session){
+        session=newSession;
+        setTimeout(async()=>{
+          try {
+            await ensureProfile();
+            setLoggedInUI();
+            navigate("home");
+            await refreshHome();
+          } catch(err){ console.error("Auth state update:",err); toast(err.message||"Could not load your account."); }
+        },0);
+      } else if(!newSession && session){
+        session=null; profile=null;
+        setLoggedInUI(); showWelcome();
       }
     });
-
-    if (error) throw error;
-
-    if (data.session) {
-      currentSession = data.session;
-      updateAuthView();
-      await loadProfile();
-      await refreshData();
-      await openPage("home");
-      startFloatingChatRealtime();
-      showToast("Welcome to our family! ❤️");
-    } else {
-      showToast("Account created. Check your email for confirmation, then login.");
-      openAuthPage("login");
-    }
-  } catch (error) {
-    console.error("Signup error:", error);
-    showToast(error.message || "Signup failed.");
-  } finally {
-    isSigningUp = false;
-    if (submitButton) submitButton.disabled = false;
+  } catch(error){
+    console.error("Startup error:",error);
+    showWelcome();
+    toast("App connection error: "+(error.message||"Please refresh."));
   }
 }
-
-/* LOGIN */
-
-async function loginMember(event) {
-  event.preventDefault();
-
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
-
-  const submitButton = $("loginForm")?.querySelector('[type="submit"]');
-  if (submitButton) submitButton.disabled = true;
-
-  try {
-    const { data, error } =
-      await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
-
-    if (error) throw error;
-
-    currentSession = data.session;
-    updateAuthView();
-
-    await loadProfile();
-    await refreshData();
-    await openPage("home");
-    startFloatingChatRealtime();
-
-    showToast("Welcome back! ❤️");
-  } catch (error) {
-    console.error("Login error:", error);
-    showToast(error.message || "Login failed.");
-  } finally {
-    if (submitButton) submitButton.disabled = false;
-  }
-}
-
-/* LOGOUT */
-
-async function logoutMember() {
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    showToast("Logout failed.");
-    return;
-  }
-
-  currentSession = null;
-  currentProfile = null;
-  members = [];
-  birthdays = [];
-  wishes = [];
-
-  if (chatChannel) {
-    await supabaseClient.removeChannel(chatChannel);
-    chatChannel = null;
-  }
-
-  if (floatingChatChannel) {
-    await supabaseClient.removeChannel(floatingChatChannel);
-    floatingChatChannel = null;
-  }
-
-  updateAuthView();
-
-  $("contentPage")?.classList.add("hidden");
-  showToast("You have logged out.");
-}
-
-/* MEMBERS PAGE */
-
-function renderMembersPage() {
-  const container = $("contentBody");
-
-  container.innerHTML = `
-    <h3>Our Friendship Family ❤️</h3>
-    <p>Members who have chosen to share their profiles.</p>
-
-    <div class="members-grid">
-      ${members.length ? members.map(member => `
-        <article class="member-card">
-          <h3>♡ ${escapeHTML(member.display_name)}</h3>
-          <p>${escapeHTML(member.bio || "A member of our Lipi family ❤️")}</p>
-          ${
-            isValidMonthDay(Number(member.birthday_month), Number(member.birthday_day))
-            ? `<p>🎂 ${formatDate(Number(member.birthday_month), Number(member.birthday_day))}</p>`
-            : ""
-          }
-        </article>
-      `).join("") : "<p>No public members yet.</p>"}
-    </div>
-  `;
-}
-
-/* BIRTHDAY PAGE */
-
-function renderBirthdayPage() {
-  const profile = currentProfile || {};
-
-  $("contentBody").innerHTML = `
-    <h3>My Birthday 🎂</h3>
-    <p>Celebrate your special day with our friendship family.</p>
-
-    <div class="auth-card">
-      <label>Birthday Month</label>
-      <select id="birthdayMonth">
-        <option value="">Select month</option>
-        ${Array.from({ length: 12 }, (_, i) => `
-          <option value="${i + 1}" ${Number(profile.birthday_month) === i + 1 ? "selected" : ""}>
-            ${new Date(2000, i, 1).toLocaleString("en", { month: "long" })}
-          </option>
-        `).join("")}
-      </select>
-
-      <label>Birthday Day</label>
-      <input id="birthdayDay" type="number" min="1" max="31"
-        value="${escapeHTML(profile.birthday_day || "")}" placeholder="Day">
-
-      <button id="saveBirthdayBtn" type="button">Save Birthday ❤️</button>
-    </div>
-  `;
-
-  $("saveBirthdayBtn").addEventListener("click", saveBirthday);
-}
-
-async function saveBirthday() {
-  const month = Number($("birthdayMonth").value);
-  const day = Number($("birthdayDay").value);
-
-  if (!isValidMonthDay(month, day)) {
-    showToast("Please enter a valid birthday.");
-    return;
-  }
-
-  const { error } = await supabaseClient.from("profiles").update({
-    birthday_month: month,
-    birthday_day: day
-  }).eq("id", currentSession.user.id);
-
-  if (error) {
-    console.error(error);
-    showToast("Could not save birthday.");
-    return;
-  }
-
-  await loadProfile();
-  await refreshData();
-  showToast("Birthday saved! 🎂");
-}
-
-/* PROFILE PAGE */
-
-function renderProfilePage() {
-  const profile = currentProfile || {};
-
-  $("contentBody").innerHTML = `
-    <h3>My Profile ♡</h3>
-
-    <div class="auth-card">
-      <label>Display Name</label>
-      <input id="profileName" maxlength="80"
-        value="${escapeHTML(profile.display_name || "")}">
-
-      <label>About Me</label>
-      <textarea id="profileBio" maxlength="500">${escapeHTML(profile.bio || "")}</textarea>
-
-      <label>Birthday Month</label>
-      <select id="profileMonth">
-        <option value="">Select month</option>
-        ${Array.from({ length: 12 }, (_, i) => `
-          <option value="${i + 1}" ${Number(profile.birthday_month) === i + 1 ? "selected" : ""}>
-            ${new Date(2000, i, 1).toLocaleString("en", { month: "long" })}
-          </option>
-        `).join("")}
-      </select>
-
-      <label>Birthday Day</label>
-      <input id="profileDay" type="number" min="1" max="31"
-        value="${escapeHTML(profile.birthday_day || "")}">
-
-      <label>
-        <input id="publicProfile" type="checkbox" ${profile.is_public ? "checked" : ""}>
-        Show my profile in Members
-      </label>
-
-      <button id="saveProfileBtn" type="button">Save Profile ❤️</button>
-      <hr>
-      <button id="logoutBtn" type="button">Logout</button>
-    </div>
-  `;
-
-  $("saveProfileBtn").addEventListener("click", saveProfile);
-  $("logoutBtn").addEventListener("click", logoutMember);
-}
-
-async function saveProfile() {
-  const name = $("profileName").value.trim();
-  const bio = $("profileBio").value.trim();
-
-  const monthValue = $("profileMonth").value;
-  const dayValue = $("profileDay").value;
-
-  let month = null;
-  let day = null;
-
-  if (monthValue || dayValue) {
-    month = Number(monthValue);
-    day = Number(dayValue);
-
-    if (!isValidMonthDay(month, day)) {
-      showToast("Please enter a valid birthday.");
-      return;
-    }
-  }
-
-  if (!name) {
-    showToast("Please enter your display name.");
-    return;
-  }
-
-  const { error } = await supabaseClient.from("profiles").update({
-    display_name: name,
-    bio,
-    birthday_month: month,
-    birthday_day: day,
-    is_public: $("publicProfile").checked
-  }).eq("id", currentSession.user.id);
-
-  if (error) {
-    console.error(error);
-    showToast("Profile update failed.");
-    return;
-  }
-
-  await loadProfile();
-  await refreshData();
-  showToast("Profile updated! ❤️");
-}
-
-/* WISH WALL */
-
-function renderWishesPage() {
-  $("contentBody").innerHTML = `
-    <h3>Birthday Wish Wall 💌</h3>
-
-    <div class="auth-card">
-      <label>For whom?</label>
-      <input id="wishRecipient" maxlength="80" placeholder="Friend's name">
-
-      <label>Your Wish</label>
-      <textarea id="wishMessage" maxlength="1000" placeholder="Write your birthday wish..."></textarea>
-
-      <button id="sendWishBtn" type="button">Send Wish ❤️</button>
-    </div>
-
-    <h3>Recent Wishes</h3>
-    <div id="allWishes"></div>
-  `;
-
-  $("sendWishBtn").addEventListener("click", sendWish);
-  renderAllWishes();
-}
-
-function renderAllWishes() {
-  const container = $("allWishes");
-  if (!container) return;
-
-  container.innerHTML = wishes.length
-    ? wishes.map(wish => `
-        <div class="wish-item">
-          <strong>${escapeHTML(wish.sender_name || "Friend")}</strong>
-          <p>${escapeHTML(wish.message)}</p>
-          <small>For ${escapeHTML(wish.recipient_name)}</small>
-        </div>
-      `).join("")
-    : "<p>No wishes yet.</p>";
-}
-
-async function sendWish() {
-  const recipient = $("wishRecipient").value.trim();
-  const message = $("wishMessage").value.trim();
-
-  if (!recipient || !message) {
-    showToast("Please complete both fields.");
-    return;
-  }
-
-  const { error } = await supabaseClient.from("birthday_wishes").insert({
-    sender_id: currentSession.user.id,
-    sender_name: currentProfile?.display_name || "Friend",
-    recipient_name: recipient,
-    message
-  });
-
-  if (error) {
-    console.error(error);
-    showToast("Could not send wish.");
-    return;
-  }
-
-  await loadWishes();
-  renderWishesPage();
-  showToast("Your wish has been sent! 💌");
-}
-
-/* GROUP CHAT */
-
-async function loadChatMessages() {
-  const container = $("chatMessages");
-  if (!container) return;
-
-  const { data, error } = await supabaseClient
-    .from("chat_messages")
-    .select("*")
-    .order("created_at", { ascending: true })
-    .limit(100);
-
-  if (error) {
-    console.error(error);
-    container.innerHTML = "<p>Could not load messages.</p>";
-    return;
-  }
-
-  container.innerHTML = (data || []).map(message => `
-    <div class="chat-message">
-      <strong>${escapeHTML(message.sender_name || "Friend")}</strong>
-      ${escapeHTML(message.message)}
-    </div>
-  `).join("");
-
-  container.scrollTop = container.scrollHeight;
-}
-
-function renderChatPage() {
-  $("contentBody").innerHTML = `
-    <h3>Our Group Chat 💬</h3>
-
-    <div class="chat-layout">
-      <div class="chat-box">
-        <div class="chat-messages" id="chatMessages">Loading messages...</div>
-        <form class="chat-form" id="chatForm">
-          <input id="chatInput" maxlength="1000" placeholder="Write something..." required>
-          <button type="submit">Send</button>
-        </form>
-      </div>
-
-      <aside class="chat-members">
-        <h3>Our Members ♡</h3>
-        <div class="chat-members-list" id="chatMembersList">Loading members...</div>
-      </aside>
-    </div>
-  `;
-
-  $("chatForm").addEventListener("submit", sendChatMessage);
-  loadChatMessages();
-  renderChatMembers();
-  startChatRealtime();
-}
-
-function renderChatMembers() {
-  const container = $("chatMembersList");
-  if (!container) return;
-
-  container.innerHTML = members.length
-    ? members.map(member => `<div>♡ ${escapeHTML(member.display_name)}</div>`).join("")
-    : "<p>No public members.</p>";
-}
-
-async function sendChatMessage(event) {
-  event.preventDefault();
-  if (!requireLogin()) return;
-
-  const input = $("chatInput");
-  const message = input.value.trim();
-  if (!message) return;
-
-  const { error } = await supabaseClient.from("chat_messages").insert({
-    sender_id: currentSession.user.id,
-    message
-  });
-
-  if (error) {
-    console.error(error);
-    showToast("Message could not be sent.");
-    return;
-  }
-
-  input.value = "";
-  await loadChatMessages();
-}
-
-function startChatRealtime() {
-  if (chatChannel) {
-    supabaseClient.removeChannel(chatChannel);
-  }
-
-  chatChannel = supabaseClient
-    .channel("lipi-group-chat")
-    .on("postgres_changes", {
-      event: "*",
-      schema: "public",
-      table: "chat_messages"
-    }, loadChatMessages)
-    .subscribe();
-}
-
-/* FLOATING CHAT */
-
-async function loadFloatingMessages() {
-  const container = $("floatingChatMessages");
-  if (!container || !currentSession) return;
-
-  const { data, error } = await supabaseClient
-    .from("chat_messages")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(30);
-
-  if (error) return;
-
-  container.innerHTML = (data || []).reverse().map(message => `
-    <div class="chat-message">
-      <strong>${escapeHTML(message.sender_name || "Friend")}</strong>
-      ${escapeHTML(message.message)}
-    </div>
-  `).join("");
-
-  container.scrollTop = container.scrollHeight;
-}
-
-async function sendFloatingMessage(event) {
-  event.preventDefault();
-  if (!requireLogin()) return;
-
-  const input = $("floatingChatInput");
-  const message = input.value.trim();
-  if (!message) return;
-
-  const { error } = await supabaseClient.from("chat_messages").insert({
-    sender_id: currentSession.user.id,
-    message
-  });
-
-  if (error) {
-    console.error(error);
-    showToast("Could not send message.");
-    return;
-  }
-
-  input.value = "";
-  await loadFloatingMessages();
-}
-
-function startFloatingChatRealtime() {
-  if (floatingChatChannel) {
-    supabaseClient.removeChannel(floatingChatChannel);
-  }
-
-  loadFloatingMessages();
-
-  floatingChatChannel = supabaseClient
-    .channel("lipi-floating-chat")
-    .on("postgres_changes", {
-      event: "*",
-      schema: "public",
-      table: "chat_messages"
-    }, loadFloatingMessages)
-    .subscribe();
-}
-
-/* STATIC PAGES */
-
-function renderFriendshipPage() {
-  $("contentBody").innerHTML = `
-    <h3>Friendship Corner ♡</h3>
-    <div class="member-card">
-      <h3>Friendship is a beautiful gift.</h3>
-      <p>Every member is a part of our little world.
-      Let us respect each other, support each other,
-      and create beautiful memories together. ❤️</p>
-    </div>
-    <div class="member-card">
-      <h3>Our Friendship Promise</h3>
-      <p>Respect • Kindness • Trust • Happiness • Togetherness</p>
-    </div>
-  `;
-}
-
-function renderGuidePage() {
-  $("contentBody").innerHTML = `
-    <h3>How to Use Lipi 📖</h3>
-    <div class="member-card"><h3>1. Create your account</h3><p>Register using your name, email and password.</p></div>
-    <div class="member-card"><h3>2. Update your profile</h3><p>Add your display name, birthday and a short bio.</p></div>
-    <div class="member-card"><h3>3. Choose your visibility</h3><p>You can choose whether your profile appears in Members.</p></div>
-    <div class="member-card"><h3>4. Celebrate together</h3><p>Share birthday wishes and enjoy our group chat.</p></div>
-  `;
-}
-
-function renderAboutPage() {
-  $("contentBody").innerHTML = `
-    <h3>About നമ്മുടെ ലോകം ❤️</h3>
-    <div class="member-card">
-      <h3>A Little World of Us</h3>
-      <p>നമ്മുടെ ലോകം is a small friendship community created to celebrate birthdays, share wishes and make beautiful memories.</p>
-      <p><strong>Hosted by Aadhi Dev</strong></p>
-      <p>Together… Always… ♡</p>
-    </div>
-  `;
-}
-
-function renderContactPage() {
-  $("contentBody").innerHTML = `
-    <h3>Contact / Complaint 📩</h3>
-    <div class="member-card">
-      <p>If you have a problem or suggestion about our community, please contact the admin.</p>
-      <p>This page is currently an information page. A private complaint submission system needs a separate Supabase table and access policies before it can be enabled.</p>
-    </div>
-  `;
-}
-
-/* PAGE NAVIGATION */
-
-async function openPage(pageName) {
-  if (!currentSession) {
-    openAuthPage(pageName === "join" ? "signup" : "login");
-    return;
-  }
-
-  const page = $("contentPage");
-  const title = $("contentTitle");
-  const body = $("contentBody");
-
-  if (!page || !title || !body) return;
-
-  page.classList.remove("hidden");
-  document.body.classList.remove("auth-open");
-
-  document.querySelectorAll(".nav-link").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === pageName);
-  });
-
-  if (pageName === "home") {
-    page.classList.add("hidden");
-    return;
-  }
-
-  const pages = {
-    calendar: {
-      title: "Birthday Calendar 🎂",
-      render: () => {
-        body.innerHTML = `
-          <h3>Our Birthday Calendar</h3>
-          <div class="calendar-grid" id="calendarGrid"></div>
-          <div class="month-controls">
-            <button id="prevMonth" type="button">‹</button>
-            <strong id="monthLabel"></strong>
-            <button id="nextMonth" type="button">›</button>
-          </div>
-        `;
-
-        $("prevMonth").addEventListener("click", () => {
-          shownMonth.setMonth(shownMonth.getMonth() - 1);
-          renderCalendar();
-        });
-
-        $("nextMonth").addEventListener("click", () => {
-          shownMonth.setMonth(shownMonth.getMonth() + 1);
-          renderCalendar();
-        });
-
-        renderCalendar();
-      }
-    },
-    members: { title: "Our Members 👥", render: renderMembersPage },
-    birthday: { title: "My Birthday 🎂", render: renderBirthdayPage },
-    chat: { title: "Group Chat 💬", render: renderChatPage },
-    wishes: { title: "Wish Wall 💌", render: renderWishesPage },
-    friendship: { title: "Friendship Corner ♡", render: renderFriendshipPage },
-    guide: { title: "How to Use Lipi 📖", render: renderGuidePage },
-    join: { title: "My Profile ♡", render: renderProfilePage },
-    contact: { title: "Contact / Complaint 📩", render: renderContactPage },
-    about: { title: "About Us", render: renderAboutPage }
-  };
-
-  const selected = pages[pageName];
-
-  if (!selected) {
-    title.textContent = "Welcome";
-    body.innerHTML = "<p>Page not found.</p>";
-    return;
-  }
-
-  title.textContent = selected.title;
-  selected.render();
-}
-
-/* WELCOME BUTTONS AND NAVIGATION */
-
-function bindAppEvents() {
-  $("welcomeLoginBtn")?.addEventListener("click", () => openAuthPage("login"));
-  $("welcomeSignupBtn")?.addEventListener("click", () => openAuthPage("signup"));
-
-  document.querySelectorAll(".nav-link").forEach(button => {
-    button.addEventListener("click", () => openPage(button.dataset.page));
-  });
-
-  document.querySelectorAll("[data-page]").forEach(button => {
-    if (button.classList.contains("nav-link")) return;
-    button.addEventListener("click", () => openPage(button.dataset.page));
-  });
-
-  $("floatingChatForm")?.addEventListener("submit", sendFloatingMessage);
-}
-
-/* AUTH STATE LISTENER */
-
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  currentSession = session;
-  updateAuthView();
-
-  if (!session) {
-    currentProfile = null;
-    members = [];
-    birthdays = [];
-    wishes = [];
-  }
-});
-
-/* START APPLICATION */
-
-async function startLipi() {
-  try {
-    const { data, error } = await supabaseClient.auth.getSession();
-    if (error) throw error;
-
-    currentSession = data.session;
-    updateAuthView();
-
-    if (currentSession) {
-      await loadProfile();
-      await refreshData();
-      await openPage("home");
-      startFloatingChatRealtime();
-    }
-  } catch (error) {
-    console.error("Startup error:", error);
-    showToast("Could not connect. Please refresh.");
-  }
-}
-
-bindAppEvents();
-startLipi();
+start();
