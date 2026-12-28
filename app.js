@@ -1161,7 +1161,6 @@ async function postMyWallPost(event) {
   toast("നിങ്ങളുടെ Wall-ൽ Post ചെയ്തു! ❤️");
   await loadMyWall();
 }
-}
 
 async function updateIncomingRequest(requestId, status) {
   if (!session?.user?.id) return;
