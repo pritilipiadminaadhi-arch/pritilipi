@@ -2357,27 +2357,9 @@ $("floatingChatMessages")?.addEventListener("click", async event => {
   toast("Message Deleted! 🗑️");
   await loadChatMessagesOnly();
 });
-   const button = event.target.closest("[data-delete-wall-post]");
-  if (!button || !isAdmin()) return;
 
-  const id = button.dataset.deleteWallPost;
-
-  if (!confirm("ഈ Wall Post Delete ചെയ്യട്ടെയോ?")) return;
-
-  const { error } = await db
-    .from("member_wall_posts")
-    .delete()
-    .eq("id", id);
-
-  if (error) {
-    toast("Delete failed: " + error.message);
-    return;
-  }
-
-  toast("Wall Post deleted.");
-  await loadMemberWallPosts();
-});
-   $("memberWallPosts")?.addEventListener("click", async event => {
+/* WALL POST DELETE */
+$("memberWallPosts")?.addEventListener("click", async event => {
   const button = event.target.closest("[data-delete-wall-post]");
   if (!button || !isAdmin()) return;
 
@@ -2398,8 +2380,7 @@ $("floatingChatMessages")?.addEventListener("click", async event => {
   toast("Wall Post Deleted! 🗑️");
   await loadMemberWallPosts();
 });
-   $("chatMessages")?.addEventListener("click", async event => {
-  const button = event.target.closest("[data-delete-chat]");
+   const button = event.target.closest("[data-delete-chat]");
   if (!button || !isAdmin()) return;
 
   const messageId = button.dataset.deleteChat;
