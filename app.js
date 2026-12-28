@@ -560,6 +560,104 @@ async function loadBirthdayDashboard() {
     `;
   }).join("");
 }
+async function loadUpcomingBirthdayCalendar() {
+  const box = $("upcomingBirthdays");
+  if (!box) return;
+
+  box.innerHTML = `<p class="empty-state">🎂 Loading calendar...</p>`;
+
+  const { data, error } = await db
+    .from("profiles")
+    .select("id, display_name, birthday_month, birthday_day, show_name")
+    .eq("is_public", true)
+    .eq("show_birth_date", true);
+
+  if (error) {
+    box.innerHTML = `<p class="empty-state">ജന്മദിനങ്ങൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല.</p>`;
+    console.error(error);
+    return;
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const days = [];
+
+  for (let i = 0; i < 30; i++) {
+    const date = new Date(today);
+    date.setDate(today.getDate() + i);
+
+    const membersToday = (data || []).filter(person =>
+      Number(person.birthday_month) === date.getMonth() + 1 &&
+      Number(person.birthday_day) === date.getDate()
+    );
+
+    days.push({ date, members: membersToday });
+  }
+
+  let selectedDate = 0;
+
+  function render() {
+    const selected = days[selectedDate];
+    const date = selected.date;
+
+    box.innerHTML = `
+      <div class="upcoming-calendar">
+        <div class="upcoming-calendar-heading">
+          <h3>📅 അടുത്ത 30 ദിവസങ്ങൾ</h3>
+          <p>🎂 ജന്മദിനമുള്ള തീയതികൾ തിരഞ്ഞെടുക്കൂ</p>
+        </div>
+
+        <div class="upcoming-calendar-grid">
+          ${days.map((day, index) => {
+            const d = day.date;
+            const hasBirthday = day.members.length > 0;
+
+            return `
+              <button type="button"
+                class="upcoming-day ${hasBirthday ? "has-birthday" : ""} ${selectedDate === index ? "selected-day" : ""}"
+                data-day-index="${index}">
+                <small>${d.toLocaleDateString("en", { weekday: "short" })}</small>
+                <strong>${d.getDate()}</strong>
+                ${hasBirthday ? `<span>🎂 ${day.members.length}</span>` : ""}
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="upcoming-selected-date">
+          <h3>🎂 ${date.toLocaleDateString("en", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          })}</h3>
+
+          ${selected.members.length
+            ? selected.members.map(person => `
+                <div class="upcoming-birthday-person">
+                  <span>🎉</span>
+                  <strong>${person.show_name === false
+                    ? "Lipi Member"
+                    : safeText(person.display_name || "Member")}</strong>
+                  <span>Happy Birthday! 💙</span>
+                </div>
+              `).join("")
+            : `<p class="empty-state">ഈ ദിവസം ജന്മദിനങ്ങളില്ല 💙</p>`
+          }
+        </div>
+      </div>
+    `;
+
+    box.querySelectorAll("[data-day-index]").forEach(button => {
+      button.addEventListener("click", () => {
+        selectedDate = Number(button.dataset.dayIndex);
+        render();
+      });
+    });
+  }
+
+  render();
+}
 let birthdayCelebrationChecked = false;
 
 async function showBirthdayCelebration() {
