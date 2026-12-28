@@ -709,7 +709,7 @@ async function renderMemberProfile() {
   `;
 
   $("memberWallPostFormBox")?.classList.toggle("hidden", !canViewWall);
-  $("memberWallWishFormBox")?.classList.toggle("hidden", !canViewWall);
+  $("memberWallWishFormBox")?.classList.add("hidden");
   $("memberWallPosts")?.classList.toggle("hidden", !canViewWall);
 
   $("sendFriendRequestBtn")?.addEventListener("click", sendFriendRequest);
