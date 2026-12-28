@@ -1858,14 +1858,6 @@ footer {
   }
 }
 
-/* FULL WIDTH WELCOME POETRY */
-#welcomeScreen {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
 #welcomeScreen .heart-message {
   display: block;
   width: 100%;
