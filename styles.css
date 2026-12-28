@@ -541,3 +541,261 @@ body.auth-open .auth-panel{width:100%;max-width:520px;margin:20px auto}
     font-size: 13px;
   }
 }
+
+/* =====================================
+   A LITTLE WORLD — YOUTH NEON THEME
+===================================== */
+
+:root {
+  --navy: #0b1020;
+  --navy2: #151f38;
+  --blue: #20cfff;
+  --pale: #172440;
+  --ink: #edf4ff;
+  --muted: #9aaccb;
+  --white: #111b30;
+  --line: #293a5b;
+  --shadow: 0 12px 35px rgba(0,0,0,.25);
+}
+
+/* MAIN BACKGROUND */
+
+body {
+  background: #0b1020;
+  color: #edf4ff;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  background: linear-gradient(180deg,#080d1b,#121e39);
+  border-right: 1px solid #263957;
+}
+
+.brand small {
+  color: #55dfff;
+}
+
+.nav-link {
+  color: #b9c9e8;
+  border: 1px solid transparent;
+  transition: .25s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background: linear-gradient(100deg,#123b62,#24204f);
+  color: #55dfff;
+  border-color: #28618b;
+  box-shadow: 0 0 15px #20cfff22;
+}
+
+/* MAIN AREA */
+
+.main {
+  background:
+    radial-gradient(circle at 90% 5%,#182b4b 0,transparent 30%),
+    #0b1020;
+}
+
+.topbar h2 {
+  color: #ffffff;
+}
+
+.topbar .eyebrow {
+  color: #55dfff;
+}
+
+.user-chip {
+  background: #172440;
+  color: #55dfff;
+  border: 1px solid #28547a;
+}
+
+/* WELCOME HERO */
+
+.hero-card {
+  background:
+    radial-gradient(circle at 85% 20%,#513c91 0,transparent 35%),
+    linear-gradient(120deg,#101b36,#123b62,#24204f);
+  border: 1px solid #315b83;
+  box-shadow: 0 0 30px #20cfff18;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-card h2 {
+  color: #ffffff;
+}
+
+.hero-card p {
+  color: #c6d9f5;
+}
+
+.hero-card .eyebrow {
+  color: #55dfff;
+}
+
+.hero-emoji {
+  filter: drop-shadow(0 0 15px #55dfff88);
+}
+
+/* STAT CARDS */
+
+.stat-card {
+  background: linear-gradient(145deg,#172440,#111b30);
+  border: 1px solid #294567;
+  color: #ffffff;
+  box-shadow: 0 8px 25px #00000030;
+  transition: .25s;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  border-color: #55dfff;
+  box-shadow: 0 0 20px #20cfff25;
+}
+
+.stat-card span {
+  color: #55dfff;
+}
+
+.stat-card b {
+  color: #ffffff;
+}
+
+.stat-card small {
+  color: #a9bddc;
+}
+
+/* PANELS */
+
+.panel {
+  background: #121e35;
+  border: 1px solid #293e60;
+  color: #edf4ff;
+  box-shadow: 0 10px 30px #00000025;
+}
+
+.panel h3 {
+  color: #55dfff;
+}
+
+.empty-state,
+.muted {
+  color: #9aaccb;
+}
+
+/* MEMBER AND WISH CARDS */
+
+.member-card,
+.wish-card {
+  background: #172440;
+  border: 1px solid #2b456b;
+  color: #edf4ff;
+  transition: .25s;
+}
+
+.member-card:hover,
+.wish-card:hover {
+  border-color: #55dfff;
+  transform: translateY(-3px);
+}
+
+.member-card h4,
+.wish-card strong {
+  color: #55dfff;
+}
+
+/* BUTTONS */
+
+.primary {
+  background: linear-gradient(110deg,#168bd1,#6552d9);
+  color: white;
+  box-shadow: 0 0 15px #168bd155;
+}
+
+.primary:hover {
+  box-shadow: 0 0 22px #55dfff66;
+}
+
+.secondary {
+  background: #1b2c4b;
+  color: #55dfff;
+  border: 1px solid #31577c;
+}
+
+/* INPUTS */
+
+input,
+textarea,
+select {
+  background: #111d33;
+  color: #ffffff;
+  border: 1px solid #304565;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #8398b9;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #55dfff;
+  box-shadow: 0 0 0 3px #55dfff22;
+}
+
+/* CHAT */
+
+.chat-messages {
+  background: #0d172b;
+  border: 1px solid #293e60;
+}
+
+.chat-bubble {
+  background: #192945;
+  border: 1px solid #30496c;
+  color: #ffffff;
+}
+
+.chat-bubble small {
+  color: #55dfff;
+}
+
+/* FOOTER */
+
+footer {
+  color: #8198bb;
+}
+
+/* SMOOTH EFFECT */
+
+.btn,
+.nav-link,
+.member-card,
+.wish-card {
+  transition: all .25s ease;
+}
+
+/* MOBILE */
+
+@media(max-width:800px) {
+  .sidebar {
+    background: #0b1428;
+  }
+
+  .sidebar nav {
+    scrollbar-width: thin;
+  }
+
+  .nav-link.active {
+    background: #17385c;
+    color: #55dfff;
+  }
+
+  .main {
+    background: #0b1020;
+  }
+}
