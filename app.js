@@ -1186,6 +1186,7 @@ async function updateIncomingRequest(requestId, status) {
    if (!$("myWallPage")?.classList.contains("hidden")) {
   await loadMyWall();
 }
+}
 
 /* -------------------- MEMBERS -------------------- */
 
