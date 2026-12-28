@@ -333,10 +333,12 @@ async function loginMember(event) {
   session = data.session;
 
   await ensureProfile();
-  setLoggedInUI();
-  await navigate("home");
+setLoggedInUI();
+await navigate("home");
 
-  toast("Welcome back!");
+await showBirthdayCelebration();
+
+toast("Welcome back!");
 }
 
 /* -------------------- LOGOUT -------------------- */
