@@ -1904,7 +1904,14 @@ $("friendsListBtn")?.addEventListener("click", loadFriends);
   $("chatForm")?.addEventListener("submit", sendChat);
   $("wishForm")?.addEventListener("submit", postWish);
   $("contactForm")?.addEventListener("submit", submitContactMessage);
+$("prevMonth")?.addEventListener("click", () => {
+  changeCalendarMonth(-1);
+});
 
+$("nextMonth")?.addEventListener("click", () => {
+  changeCalendarMonth(1);
+});
+   
    ["todayBirthdays", "upcomingBirthdays"].forEach(id => {
   const box = $(id);
   if (!box) return;
