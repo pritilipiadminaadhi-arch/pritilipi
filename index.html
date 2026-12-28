@@ -245,6 +245,36 @@
   </button>
   <div id="friendsList" class="wish-list"></div>
 </div>
+      <!-- MY WALL -->
+<section id="myWallPage" class="page hidden">
+  <div class="panel">
+    <h3>💙 My Wall</h3>
+
+    <form id="myWallPostForm" class="stack-form">
+      <textarea
+        id="myWallPostMessage"
+        maxlength="2000"
+        rows="4"
+        placeholder="നിങ്ങളുടെ Wall-ൽ ഒരു പോസ്റ്റ് എഴുതൂ..."
+        required
+      ></textarea>
+
+      <button class="btn primary" type="submit">
+        Post ❤️
+      </button>
+    </form>
+
+    <h3>My Posts ✍️</h3>
+    <div id="myWallPosts" class="wish-list">
+      <p class="empty-state">Loading posts...</p>
+    </div>
+
+    <h3>Wishes Received 🎁</h3>
+    <div id="myWallWishes" class="wish-list">
+      <p class="empty-state">Loading wishes...</p>
+    </div>
+  </div>
+</section>
 <!-- PERSONAL MEMBER WALL -->
 <section id="memberWallPage" class="page hidden">
 
