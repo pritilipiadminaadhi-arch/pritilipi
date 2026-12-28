@@ -941,6 +941,189 @@ async function loadIncomingRequests() {
       </article>
     `;
   }).join("");
+   /* -------------------- MY WALL -------------------- */
+
+async function loadMyWall() {
+  if (!session?.user?.id) return;
+
+  const myId = session.user.id;
+
+  const postsBox = $("myWallPosts");
+  const wishesBox = $("myWallWishes");
+  const notificationsBox = $("myWallNotifications");
+  const incomingBox = $("myWallIncomingRequests");
+  const sentBox = $("myWallSentRequests");
+
+  if (postsBox) postsBox.innerHTML = "Loading posts...";
+  if (wishesBox) wishesBox.innerHTML = "Loading wishes...";
+  if (notificationsBox) notificationsBox.innerHTML = "Loading...";
+  if (incomingBox) incomingBox.innerHTML = "Loading...";
+  if (sentBox) sentBox.innerHTML = "Loading...";
+
+  const [postsResult, wishesResult, incomingResult, sentResult] =
+    await Promise.all([
+      db.from("member_wall_posts")
+        .select("*")
+        .eq("profile_id", myId)
+        .order("created_at", { ascending: false }),
+
+      db.from("birthday_wishes")
+        .select("*")
+        .eq("recipient_id", myId)
+        .order("created_at", { ascending: false }),
+
+      db.from("friend_requests")
+        .select("id,sender_id,created_at")
+        .eq("receiver_id", myId)
+        .eq("status", "pending")
+        .order("created_at", { ascending: false }),
+
+      db.from("friend_requests")
+        .select("id,receiver_id,created_at")
+        .eq("sender_id", myId)
+        .eq("status", "pending")
+        .order("created_at", { ascending: false })
+    ]);
+
+  if (postsResult.error) {
+    postsBox.textContent = "Posts load ചെയ്യാനായില്ല: " + postsResult.error.message;
+  } else {
+    postsBox.innerHTML = (postsResult.data || []).map(post => `
+      <article class="member-wall-post">
+        <small class="muted">
+          ${post.created_at ? new Date(post.created_at).toLocaleString() : ""}
+        </small>
+        <p>${safeText(post.message)}</p>
+      </article>
+    `).join("") ||
+      '<p class="empty-state">ഇതുവരെ പോസ്റ്റുകളില്ല. ആദ്യ പോസ്റ്റ് എഴുതൂ! 💙</p>';
+  }
+
+  if (wishesResult.error) {
+    wishesBox.textContent = "Wishes load ചെയ്യാനായില്ല: " + wishesResult.error.message;
+  } else {
+    wishesBox.innerHTML = (wishesResult.data || []).map(wish => `
+      <article class="wish-card">
+        <strong>🎁 ${safeText(wish.sender_name || "Member")}</strong>
+        <p>${safeText(wish.message)}</p>
+        <small class="muted">
+          ${wish.created_at ? new Date(wish.created_at).toLocaleString() : ""}
+        </small>
+      </article>
+    `).join("") ||
+      '<p class="empty-state">ഇതുവരെ Birthday Wishes ലഭിച്ചിട്ടില്ല. 💙</p>';
+  }
+
+  const incoming = incomingResult.data || [];
+  const sent = sentResult.data || [];
+
+  if (incomingResult.error) {
+    incomingBox.textContent = incomingResult.error.message;
+    notificationsBox.textContent = incomingResult.error.message;
+  } else {
+    setText("requestCount", incoming.length);
+
+    notificationsBox.innerHTML = incoming.length
+      ? `<p>🔔 നിങ്ങൾക്ക് ${incoming.length} പുതിയ Friend Request ഉണ്ട്!</p>`
+      : '<p class="empty-state">പുതിയ Notifications ഇല്ല. 💙</p>';
+
+    if (incoming.length) {
+      const senderIds = incoming.map(r => r.sender_id);
+
+      const { data: people, error: peopleError } = await db
+        .from("profiles")
+        .select("id,display_name,show_name")
+        .in("id", senderIds);
+
+      if (peopleError) {
+        incomingBox.textContent = peopleError.message;
+      } else {
+        incomingBox.innerHTML = incoming.map(request => {
+          const person = people?.find(p => p.id === request.sender_id);
+          const name = person?.show_name
+            ? safeText(person.display_name || "Member")
+            : "Lipi Member";
+
+          return `
+            <article class="friend-request-card">
+              <strong>💙 ${name}</strong>
+              <button class="btn primary"
+                data-mywall-accept="${safeText(request.id)}">Accept</button>
+              <button class="btn secondary"
+                data-mywall-reject="${safeText(request.id)}">Reject</button>
+            </article>
+          `;
+        }).join("");
+      }
+    } else {
+      incomingBox.innerHTML =
+        '<p class="empty-state">Received Requests ഇല്ല. 💙</p>';
+    }
+  }
+
+  if (sentResult.error) {
+    sentBox.textContent = sentResult.error.message;
+  } else if (!sent.length) {
+    sentBox.innerHTML =
+      '<p class="empty-state">നിങ്ങൾ അയച്ച Pending Requests ഇല്ല.</p>';
+  } else {
+    const receiverIds = sent.map(r => r.receiver_id);
+
+    const { data: people, error: peopleError } = await db
+      .from("profiles")
+      .select("id,display_name,show_name")
+      .in("id", receiverIds);
+
+    if (peopleError) {
+      sentBox.textContent = peopleError.message;
+    } else {
+      sentBox.innerHTML = sent.map(request => {
+        const person = people?.find(p => p.id === request.receiver_id);
+        const name = person?.show_name
+          ? safeText(person.display_name || "Member")
+          : "Lipi Member";
+
+        return `
+          <article class="friend-request-card">
+            <strong>${name}</strong>
+            <span class="friend-status">⏳ Request Sent</span>
+          </article>
+        `;
+      }).join("");
+    }
+  }
+}
+
+
+async function postMyWallPost(event) {
+  event.preventDefault();
+
+  if (!session?.user?.id) return;
+
+  const message = $("myWallPostMessage")?.value.trim();
+
+  if (!message) {
+    toast("ഒരു സന്ദേശം എഴുതൂ.");
+    return;
+  }
+
+  const { error } = await db
+    .from("member_wall_posts")
+    .insert({
+      author_id: session.user.id,
+      profile_id: session.user.id,
+      message
+    });
+
+  if (error) {
+    toast("Post ചെയ്യാനായില്ല: " + error.message);
+    return;
+  }
+
+  $("myWallPostForm")?.reset();
+  toast("നിങ്ങളുടെ Wall-ൽ Post ചെയ്തു! ❤️");
+  await loadMyWall();
+}
 }
 
 async function updateIncomingRequest(requestId, status) {
