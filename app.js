@@ -1116,10 +1116,11 @@ async function start() {
     session = data?.session || null;
 
     if (session) {
-      await ensureProfile();
-      setLoggedInUI();
-      await navigate("home");
-    } else {
+  await ensureProfile();
+  setLoggedInUI();
+  await navigate("home");
+  await showBirthdayCelebration();
+} else {
       setLoggedInUI();
       showWelcome();
     }
