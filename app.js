@@ -2400,8 +2400,9 @@ async function start() {
 
     if (session) {
   await ensureProfile();
+  await loadAdminRole();
   setLoggedInUI();
-  await navigate("home");
+     await navigate("home");
   await showBirthdayCelebration();
 } else {
       setLoggedInUI();
