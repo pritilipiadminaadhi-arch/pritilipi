@@ -1971,12 +1971,14 @@ async function loadChat() {
       schema: "public",
       table: "chat_messages"
     }, () => {
-      if (
-        $("chatPage") &&
-        !$("chatPage").classList.contains("hidden")
-      ) {
-        loadChatMessagesOnly();
-      }
+      const popup = $("floatingChatPanel");
+
+if (
+  (popup && !popup.classList.contains("hidden")) ||
+  ($("chatPage") && !$("chatPage").classList.contains("hidden"))
+) {
+  loadChatMessagesOnly();
+}
     })
     .on("broadcast", { event: "typing" }, ({ payload }) => {
       if (!payload || payload.user_id === session?.user?.id) return;
