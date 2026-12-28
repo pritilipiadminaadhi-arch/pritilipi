@@ -411,15 +411,9 @@ async function loadBirthdayDashboard() {
   const { data, error } = await db
     .from("profiles")
     .select(`
-      id,
-      display_name,
-      birthday_month,
-      birthday_day,
-      show_name,
-      show_birth_date,
-      show_pratilipi,
-      pratilipi_link,
-      is_public
+      id, display_name, birthday_month, birthday_day,
+      show_name, show_birth_date, show_pratilipi,
+      pratilipi_link, is_public
     `)
     .eq("is_public", true)
     .eq("show_birth_date", true);
@@ -449,9 +443,13 @@ async function loadBirthdayDashboard() {
       ? safeText(person.display_name || "Member")
       : "A member";
 
-    const link = person.show_pratilipi && person.pratilipi_link
-      ? `<a href="${safeText(person.pratilipi_link)}"
-           target="_blank" rel="noopener noreferrer">📖 Pratilipi Profile</a>`
+    const linkUrl = person.show_pratilipi
+      ? safeUrl(person.pratilipi_link)
+      : "";
+
+    const link = linkUrl
+      ? `<p><a href="${linkUrl}" target="_blank"
+           rel="noopener noreferrer">📖 Pratilipi Profile</a></p>`
       : "";
 
     return `
@@ -461,6 +459,24 @@ async function loadBirthdayDashboard() {
           <h4>${name}</h4>
           ${extra}
           ${link}
+
+          <button type="button"
+            class="birthday-wish-toggle"
+            data-wish-toggle="${safeText(person.id)}">
+            💌 Wish അയക്കാം
+          </button>
+
+          <form class="birthday-wish-form hidden"
+            data-wish-form="${safeText(person.id)}"
+            data-recipient-name="${safeText(person.show_name ? (person.display_name || "Member") : "A member")}">
+
+            <textarea name="message" rows="3"
+              maxlength="1000"
+              placeholder="${name}-ന് ഒരു Birthday Wish എഴുതൂ..."
+              required></textarea>
+
+            <button type="submit">❤️ Send Wish</button>
+          </form>
         </div>
       </article>
     `;
@@ -508,7 +524,6 @@ async function loadBirthdayDashboard() {
       )).join("")
     : '<p class="empty-state">അടുത്ത 30 ദിവസത്തിനുള്ളിൽ ജന്മദിനങ്ങളില്ല. 💙</p>';
 }
-
 let birthdayCelebrationChecked = false;
 
 async function showBirthdayCelebration() {
