@@ -1678,20 +1678,40 @@ function renderChat(rows) {
   const box = $("chatMessages");
   if (!box) return;
 
-  box.innerHTML = rows.map(message => `
-    <div class="chat-bubble">
-      <small>
-        ${safeText(message.sender_name || "Member")}
-        · ${message.created_at ? new Date(message.created_at).toLocaleString() : ""}
-      </small>
-      <p>${safeText(message.message)}</p>
-    </div>
-  `).join("") ||
-    '<p class="empty-state">No messages yet. Start the conversation! 💙</p>';
+  box.innerHTML = (rows || []).map(message => {
+    const isMine = message.sender_id === session?.user?.id;
+
+    return `
+      <div class="chat-bubble ${isMine ? "my-message" : "other-message"}">
+        <small class="chat-sender">
+          ${safeText(message.sender_name || "Member")}
+          · ${message.created_at
+            ? new Date(message.created_at).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit"
+              })
+            : ""}
+        </small>
+        <p>${safeText(message.message)}</p>
+      </div>
+    `;
+  }).join("") || `
+    <p class="empty-state">No messages yet. Start the conversation! 💙</p>
+  `;
+
+  let typingBox = $("chatTypingIndicator");
+
+  if (!typingBox) {
+    typingBox = document.createElement("div");
+    typingBox.id = "chatTypingIndicator";
+    typingBox.className = "typing-indicator hidden";
+    box.appendChild(typingBox);
+  } else {
+    box.appendChild(typingBox);
+  }
 
   box.scrollTop = box.scrollHeight;
 }
-
 async function sendChat(event) {
   event.preventDefault();
 
