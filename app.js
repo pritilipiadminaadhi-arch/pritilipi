@@ -966,7 +966,9 @@ function memberCard(member) {
     : "";
 
   return `
-    <article class="member-card">
+    <article class="member-card"
+  data-open-member="${safeText(member.id)}"
+  style="cursor:pointer">
       ${photo}
       <h4>${name}</h4>
       ${bits.map(bit => `<p>${bit}</p>`).join("")}
