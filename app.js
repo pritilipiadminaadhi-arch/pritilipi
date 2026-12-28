@@ -2311,29 +2311,13 @@ $("friendsListBtn")?.addEventListener("click", loadFriends);
    
 /* FLOATING CHAT EVENTS */
 
-/* FLOATING CHAT OPEN */
-const chatToggle = $("floatingChatToggle");
-const chatPanel = $("floatingChatPanel");
-
-if (chatToggle && chatPanel) {
-  chatToggle.addEventListener("click", async () => {
-    chatPanel.classList.remove("hidden");
-
-    if (!chatChannel) {
-      await loadChat();
-    } else {
-      await loadChatMessagesOnly();
-    }
-
-    $("floatingChatInput")?.focus();
-  });
-}
-
-$("floatingChatClose")?.addEventListener("click", () => {
-  $("floatingChatPanel")?.classList.add("hidden");
-});
+$("floatingChatToggle")?.addEventListener("click", async () => {
   const panel = $("floatingChatPanel");
-  if (!panel) return;
+
+  if (!panel) {
+    console.error("floatingChatPanel not found");
+    return;
+  }
 
   panel.classList.remove("hidden");
 
@@ -2344,11 +2328,6 @@ $("floatingChatClose")?.addEventListener("click", () => {
   }
 
   $("floatingChatInput")?.focus();
-   const floatingToggle = document.getElementById("floatingChatToggle");
-const floatingPanel = document.getElementById("floatingChatPanel");
-
-floatingToggle?.addEventListener("click", () => {
-  floatingPanel?.classList.toggle("hidden");
 });
 
 $("floatingChatClose")?.addEventListener("click", () => {
@@ -2378,9 +2357,7 @@ $("floatingChatMessages")?.addEventListener("click", async event => {
   toast("Message Deleted! 🗑️");
   await loadChatMessagesOnly();
 });
-
-   $("memberWallPosts")?.addEventListener("click", async event => {
-  const button = event.target.closest("[data-delete-wall-post]");
+   const button = event.target.closest("[data-delete-wall-post]");
   if (!button || !isAdmin()) return;
 
   const id = button.dataset.deleteWallPost;
