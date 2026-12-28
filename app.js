@@ -791,13 +791,14 @@ async function saveProfile(event) {
 const row = {
   id: session.user.id,
   display_name: name,
-  birthday_month: month ? Number(month) : null,
+  birthday_month: month,
   birthday_day: day,
-  bio: document.getElementById("bio").value.trim() || null,
-  is_public: document.getElementById("showProfile").checked,
-  show_birth_date: true
+  bio: $("bio")?.value.trim() || null,
+  pratilipi_link: safeUrl($("pratilipiLink")?.value.trim()) || null,
+  is_public: $("showProfile")?.checked ?? true,
+  show_pratilipi: $("showPratilipi")?.checked ?? false
 };
-      // Preserve and save privacy settings when those controls exist.
+     // Preserve and save privacy settings when those controls exist.
     Object.entries(privacyFields).forEach(([id, column]) => {
       const checkbox = $(id);
 
