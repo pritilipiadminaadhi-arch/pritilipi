@@ -50,7 +50,70 @@
           <article class="stat-card"><span>🎁</span><b id="wishCount">—</b><small>Birthday Wishes</small></article>
           <article class="stat-card"><span>💬</span><b id="chatCount">—</b><small>Chat Messages</small></article>
         </div>
-        <div class="panel"><h3>ഇന്നത്തെ ജന്മദിനങ്ങൾ 🎉</h3><div id="todayBirthdays" class="empty-state">ലോഡ് ചെയ്യുന്നു...</div></div>
+        
+async function loadBirthdayDashboard() {
+  const todayBox = document.getElementById("todayBirthdays");
+  const upcomingBox = document.getElementById("upcomingBirthdays");
+
+  if (!todayBox || !upcomingBox) return;
+
+  const { data, error } = await db
+    .from("profiles")
+    .select("display_name, birthday_month, birthday_day, is_public")
+    .eq("is_public", true);
+
+  if (error) {
+    console.error(error);
+    todayBox.textContent = "Birthdays could not be loaded.";
+    upcomingBox.textContent = "Birthdays could not be loaded.";
+    return;
+  }
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const birthdays = (data || [])
+    .filter(p => p.birthday_month && p.birthday_day)
+    .map(p => {
+      let date = new Date(
+        today.getFullYear(),
+        Number(p.birthday_month) - 1,
+        Number(p.birthday_day)
+      );
+
+      if (date < today) {
+        date.setFullYear(today.getFullYear() + 1);
+      }
+
+      return { ...p, nextDate: date };
+    })
+    .sort((a, b) => a.nextDate - b.nextDate);
+
+  const sameDay = birthdays.filter(p =>
+    p.nextDate.getTime() === today.getTime()
+  );
+
+  const upcoming = birthdays.filter(p =>
+    p.nextDate > today &&
+    p.nextDate <= new Date(today.getTime() + 30 * 86400000)
+  );
+
+  function render(list) {
+    if (!list.length) return "ഇപ്പോൾ ജന്മദിനങ്ങൾ ഇല്ല 💙";
+
+    return list.map(p => `
+      <div class="birthday-item">
+        🎂 <b>${escapeHTML(p.display_name || "Member")}</b>
+        <span>${p.nextDate.toLocaleDateString("en-GB", {
+          day: "numeric", month: "long"
+        })}</span>
+      </div>
+    `).join("");
+  }
+
+  todayBox.innerHTML = render(sameDay);
+  upcomingBox.innerHTML = render(upcoming);
+}
       </section>
 
       <section id="calendarPage" class="page hidden"><div class="panel"><div class="calendar-head"><button id="prevMonth" type="button" aria-label="Previous month">‹</button><h3 id="monthLabel">Birthday Calendar 🎂</h3><button id="nextMonth" type="button" aria-label="Next month">›</button></div><div id="calendarGrid" class="calendar-grid"></div><div id="birthdayList" class="member-grid"></div></div></section>
