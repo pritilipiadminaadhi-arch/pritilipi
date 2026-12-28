@@ -847,6 +847,64 @@ async function postMemberWall(event) {
 }
 
 async function loadFriends() {
+   
+async function loadIncomingRequests() {
+  const box = $("incomingRequestsList");
+  if (!box || !session?.user?.id) return;
+
+  const { data: requests, error } = await db
+    .from("friend_requests")
+    .select("id, sender_id, created_at")
+    .eq("receiver_id", session.user.id)
+    .eq("status", "pending")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "Requests load ചെയ്യാനായില്ല: " + error.message;
+    return;
+  }
+
+  setText("requestCount", requests?.length || 0);
+
+  if (!requests?.length) {
+    box.innerHTML = '<p class="empty-state">പുതിയ Requests ഇല്ല. 💙</p>';
+    return;
+  }
+
+  const ids = requests.map(r => r.sender_id);
+
+  const { data: people, error: peopleError } = await db
+    .from("profiles")
+    .select("id, display_name, show_name")
+    .in("id", ids);
+
+  if (peopleError) {
+    box.textContent = peopleError.message;
+    return;
+  }
+
+  box.innerHTML = requests.map(request => {
+    const person = people?.find(p => p.id === request.sender_id);
+    const name = person?.show_name
+      ? safeText(person.display_name || "Member")
+      : "Lipi Member";
+
+    return `
+      <article class="friend-request-card">
+        <strong>💙 ${name}</strong>
+        <button class="btn primary"
+          data-accept-request="${safeText(request.id)}">
+          Accept
+        </button>
+        <button class="btn secondary"
+          data-reject-request="${safeText(request.id)}">
+          Reject
+        </button>
+      </article>
+    `;
+  }).join("");
+}
+
   const box = $("friendsList");
   if (!box || !session?.user?.id) return;
 
