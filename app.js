@@ -2058,6 +2058,7 @@ function renderChat(rows) {
   }
 }
 
+
 async function sendChat(event) {
   event.preventDefault();
 
@@ -2066,7 +2067,11 @@ async function sendChat(event) {
     return;
   }
 
-  const message = $("chatInput")?.value.trim();
+  const input = event.target.querySelector(
+    'input[type="text"], textarea'
+  );
+
+  const message = input?.value.trim();
 
   if (!message) return;
 
@@ -2083,7 +2088,7 @@ async function sendChat(event) {
     return;
   }
 
-  $("chatInput").value = "";
+  event.target.reset();
   await loadChatMessagesOnly();
 }
 
