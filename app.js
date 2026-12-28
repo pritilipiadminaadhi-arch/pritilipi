@@ -1966,9 +1966,19 @@ function renderChat(rows) {
               })
             : ""}
         </small>
-        <p>${safeText(message.message)}</p>
+                <p>${safeText(message.message)}</p>
+
+        ${isAdmin() ? `
+          <button
+            type="button"
+            class="admin-delete-chat"
+            data-delete-chat="${safeText(message.id)}">
+            🗑️ Delete
+          </button>
+        ` : ""}
+
       </div>
-    `;
+            `;
   }).join("") || `
     <p class="empty-state">No messages yet. Start the conversation! 💙</p>
   `;
