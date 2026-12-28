@@ -905,6 +905,27 @@ async function loadIncomingRequests() {
   }).join("");
 }
 
+async function updateIncomingRequest(requestId, status) {
+  const { error } = await db
+    .from("friend_requests")
+    .update({ status })
+    .eq("id", requestId)
+    .eq("receiver_id", session.user.id)
+    .eq("status", "pending");
+
+  if (error) {
+    toast("Request update ആയില്ല: " + error.message);
+    return;
+  }
+
+  toast(status === "accepted"
+    ? "Friend Request Accepted! 💙"
+    : "Request Rejected.");
+
+  await loadIncomingRequests();
+  await loadFriends();
+}
+
   const box = $("friendsList");
   if (!box || !session?.user?.id) return;
 
