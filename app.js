@@ -1983,6 +1983,14 @@ $("friendsListBtn")?.addEventListener("click", loadFriends);
 
   $("profileForm")?.addEventListener("submit", saveProfile);
   $("chatForm")?.addEventListener("submit", sendChat);
+   $("chatInput")?.addEventListener("input", () => {
+  if (typingTimer) return;
+
+  typingTimer = setTimeout(async () => {
+    typingTimer = null;
+    await sendTypingStatus();
+  }, 700);
+});
   $("wishForm")?.addEventListener("submit", postWish);
   $("contactForm")?.addEventListener("submit", submitContactMessage);
 $("prevMonth")?.addEventListener("click", () => {
