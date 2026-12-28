@@ -519,11 +519,16 @@ function memberCard(person, icon, extra = "", allowWish = false) {
     Number(p.birthday_day) === todayDay
   );
 
-  todayBox.innerHTML = todays.length
-    ? todays.map(p => memberCard(
-        p, "🎂", "<p>🎉 Happy Birthday!</p>"
-      )).join("")
-    : '<p class="empty-state">ഇന്ന് ജന്മദിനങ്ങളില്ല. 💙</p>';
+  
+todayBox.innerHTML = todays.length
+  ? todays.map(p => memberCard(
+      p,
+      "🎂",
+      "<p>🎉 Happy Birthday!</p>",
+      true
+    )).join("")
+  : '<p class="empty-state">ഇന്ന് ജന്മദിനങ്ങളില്ല. 💙</p>';
+
 
   const upcoming = profiles.map(person => {
     const month = Number(person.birthday_month);
@@ -547,14 +552,17 @@ function memberCard(person, icon, extra = "", allowWish = false) {
   }).filter(x => x && x.daysLeft <= 30)
     .sort((a, b) => a.daysLeft - b.daysLeft);
 
-  upcomingBox.innerHTML = upcoming.length
-    ? upcoming.map(item => memberCard(
-        item.person,
-        "🎁",
-        `<p>🎂 ${String(item.person.birthday_day).padStart(2, "0")}/${String(item.person.birthday_month).padStart(2, "0")}</p>
-         <small>${item.daysLeft === 1 ? "Tomorrow!" : "In " + item.daysLeft + " days"}</small>`
-      )).join("")
-    : '<p class="empty-state">അടുത്ത 30 ദിവസത്തിനുള്ളിൽ ജന്മദിനങ്ങളില്ല. 💙</p>';
+  
+upcomingBox.innerHTML = upcoming.length
+  ? upcoming.map(item => memberCard(
+      item.person,
+      "🎁",
+      `<p>🎂 ${String(item.person.birthday_day).padStart(2, "0")}/${String(item.person.birthday_month).padStart(2, "0")}</p>
+       <small>${item.daysLeft === 1 ? "Tomorrow!" : "In " + item.daysLeft + " days"}</small>`,
+      false
+    )).join("")
+  : '<p class="empty-state">അടുത്ത 30 ദിവസത്തിനുള്ളിൽ ജന്മദിനങ്ങളില്ല. 💙</p>';
+
 }
 let birthdayCelebrationChecked = false;
 
