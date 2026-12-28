@@ -1161,6 +1161,36 @@ async function postMyWallPost(event) {
   toast("നിങ്ങളുടെ Wall-ൽ Post ചെയ്തു! ❤️");
   await loadMyWall();
 }
+async function cancelFriendRequest(requestId) {
+  if (!session?.user?.id) return;
+
+  const { data, error } = await db
+    .from("friend_requests")
+    .update({ status: "cancelled" })
+    .eq("id", requestId)
+    .eq("sender_id", session.user.id)
+    .eq("status", "pending")
+    .select("id");
+
+  if (error) {
+    toast("Cancel ചെയ്യാനായില്ല: " + error.message);
+    return;
+  }
+
+  if (!data?.length) {
+    toast("Request Cancel ചെയ്യാൻ കഴിഞ്ഞില്ല.");
+    return;
+  }
+
+  toast("Friend Request Cancel ചെയ്തു. 💙");
+
+  await loadMyWall();
+  await loadIncomingRequests();
+
+  if (currentWallMember) {
+    await renderMemberProfile();
+  }
+}
 
 async function updateIncomingRequest(requestId, status) {
   if (!session?.user?.id) return;
