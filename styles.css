@@ -799,3 +799,85 @@ footer {
     background: #0b1020;
   }
 }
+
+/* 🎂 COLORFUL BIRTHDAY THEME */
+
+#todayBirthdays .member-card,
+#upcomingBirthdays .member-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fff0f8, #eeeaff, #e5f7ff);
+  border: 2px solid #e8b8ff;
+  border-radius: 22px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 25px rgba(145, 75, 220, 0.15);
+  transition: .3s ease;
+}
+
+#todayBirthdays .member-card:hover,
+#upcomingBirthdays .member-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(145, 75, 220, 0.25);
+  border-color: #c45cff;
+}
+
+#todayBirthdays .member-card h4,
+#upcomingBirthdays .member-card h4 {
+  color: #7026b9;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+#todayBirthdays .member-card p,
+#upcomingBirthdays .member-card p {
+  color: #59436e;
+}
+
+#todayBirthdays .member-card::before {
+  content: "🎉 🎂 ✨";
+  display: block;
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+
+#todayBirthdays .member-card button,
+#todayBirthdays .member-card .primary,
+#upcomingBirthdays .member-card button {
+  background: linear-gradient(110deg, #ff3e91, #a13cff, #398cff);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 11px 20px;
+  font-weight: bold;
+  box-shadow: 0 5px 15px #b54bdb44;
+  cursor: pointer;
+}
+
+#todayBirthdays .member-card a,
+#upcomingBirthdays .member-card a {
+  color: #6734c7;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+#todayBirthdays .member-card a:hover,
+#upcomingBirthdays .member-card a:hover {
+  color: #ff3190;
+  text-decoration: underline;
+}
+
+/* Birthday heading */
+#todayBirthdays,
+#upcomingBirthdays {
+  border-radius: 18px;
+}
+
+/* Mobile */
+@media(max-width:600px) {
+  #todayBirthdays .member-card,
+  #upcomingBirthdays .member-card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+}
