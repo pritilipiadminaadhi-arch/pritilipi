@@ -455,7 +455,12 @@ async function loadBirthdayDashboard() {
       <article class="birthday-card">
         <div class="birthday-icon">${icon}</div>
         <div class="birthday-info">
-          <h4>${name}</h4>
+          <h4>
+  <a href="#" data-open-member="${safeText(person.id)}"
+     class="member-name-link">
+    ${name}
+  </a>
+</h4>
           ${extra}
           ${link}
 
