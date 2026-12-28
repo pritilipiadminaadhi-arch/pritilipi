@@ -1172,11 +1172,9 @@ async function loadFriends() {
   }
 
   const { data: people, error: peopleError } = await db
-    .from("profiles")
-    .select("id,display_name,show_name")
-    .in("id", friendIds)
-    .eq("is_public", true);
-
+  .from("profiles")
+  .select("id,display_name,show_name")
+  .in("id", friendIds);
   if (peopleError) {
     box.textContent = peopleError.message;
     return;
