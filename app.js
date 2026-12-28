@@ -505,6 +505,54 @@ async function loadBirthdayDashboard() {
     : '<p class="empty-state">അടുത്ത 30 ദിവസത്തിനുള്ളിൽ ജന്മദിനങ്ങളില്ല. 💙</p>';
 }
 
+let birthdayCelebrationChecked = false;
+
+async function showBirthdayCelebration() {
+  if (birthdayCelebrationChecked || !session) return;
+
+  birthdayCelebrationChecked = true;
+
+  const box = $("birthdayCelebration");
+  const namesBox = $("birthdayCelebrationNames");
+
+  if (!box || !namesBox) return;
+
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+
+  const { data, error } = await db
+    .from("profiles")
+    .select("display_name, birthday_month, birthday_day, show_name, show_birth_date, is_public")
+    .eq("is_public", true)
+    .eq("show_birth_date", true)
+    .eq("birthday_month", month)
+    .eq("birthday_day", day);
+
+  if (error) {
+    console.error("Birthday celebration error:", error);
+    return;
+  }
+
+  if (!data || !data.length) return;
+
+  namesBox.innerHTML = `
+    <div class="birthday-celebration-names">
+      ${data.map(person => `
+        <h2>🎂 ${person.show_name
+          ? safeText(person.display_name || "Member")
+          : "A member"} 🎂</h2>
+      `).join("")}
+    </div>
+  `;
+
+  box.classList.remove("hidden");
+
+  setTimeout(() => {
+    box.classList.add("hidden");
+  }, 10000);
+}
+
 /* -------------------- MEMBERS -------------------- */
 
 async function loadMembers() {
