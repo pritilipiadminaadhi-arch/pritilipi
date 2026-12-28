@@ -2083,7 +2083,8 @@ async function sendChat(event) {
 /* -------------------- WISH WALL -------------------- */
 
 async function loadWishes() {
-  const box = $("wishList");
+  await loadWishRecipients();
+   const box = $("wishList");
   if (!box) return;
 
   box.innerHTML = '<p class="empty-state">Loading wishes...</p>';
