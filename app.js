@@ -889,7 +889,42 @@ async function loadFriends() {
     );
   });
 }
+async function postMyWallPost(event) {
+  event.preventDefault();
 
+  if (!session?.user?.id) {
+    toast("Please login first.");
+    return;
+  }
+
+  const message = $("myWallPostMessage")?.value.trim();
+
+  if (!message) {
+    toast("ഒരു സന്ദേശം എഴുതൂ.");
+    return;
+  }
+
+  const { error } = await db
+    .from("member_wall_posts")
+    .insert({
+      author_id: session.user.id,
+      profile_id: session.user.id,
+      message: message
+    });
+
+  if (error) {
+    console.error("My Wall post error:", error);
+    toast("Post ചെയ്യാനായില്ല: " + error.message);
+    return;
+  }
+
+  $("myWallPostForm")?.reset();
+  toast("My Wall-ൽ Post ചെയ്തു! ❤️");
+
+  if (typeof loadMyWall === "function") {
+    await loadMyWall();
+  }
+}
 async function loadIncomingRequests() {
   const box = $("incomingRequestsList");
   if (!box || !session?.user?.id) return;
