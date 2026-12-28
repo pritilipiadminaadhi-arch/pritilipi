@@ -1,275 +1,571 @@
 
-/* ============================================
-   NAMMUDE LOKAM
-   BIRTHDAY DASHBOARD - FIXED VERSION
-   ============================================ */
+<!doctype html>
+<html lang="ml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a35">
 
-async function loadBirthdayDashboard() {
+  <title>നമ്മുടെ ലോകം ❤️ — A Little World of Us</title>
 
-  const todayBox = document.getElementById("todayBirthdays");
-  const upcomingBox = document.getElementById("upcomingBirthdays");
+  <link rel="stylesheet" href="styles.css?v=5">
 
-  if (!todayBox || !upcomingBox) {
-    console.error("Birthday HTML elements not found.");
-    return;
-  }
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  todayBox.innerHTML = "<p>Loading...</p>";
-  upcomingBox.innerHTML = "<p>Loading...</p>";
+  <script>
+    window.LIPI_SUPABASE_URL =
+      "https://ltxjukcecttytotxvuqy.supabase.co";
 
-  try {
+    window.LIPI_SUPABASE_ANON_KEY =
+      "sb_publishable_Dv9TCY5UOJhXwcJ675LjiQ_Cckjh6vM";
+  </script>
+</head>
 
-    const { data, error } = await db
-      .from("profiles")
-      .select("display_name, birthday_month, birthday_day, is_public")
-      .eq("is_public", true);
+<body class="logged-out">
 
-    if (error) throw error;
+  <!-- WELCOME SCREEN -->
+  <section class="welcome" id="welcomeScreen">
 
-    const now = new Date();
+    <div class="welcome-art" aria-hidden="true">
+      🌙 ✨ 💙
+    </div>
 
-    const today = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate()
-    );
+    <p class="eyebrow">
+      A LITTLE SPACE FOR BIG CELEBRATIONS
+    </p>
 
-    const birthdays = (data || [])
-      .filter(p => {
+    <h1>നമ്മുടെ ലോകം ❤️</h1>
 
-        const month = Number(p.birthday_month);
-        const day = Number(p.birthday_day);
+    <p class="welcome-sub">A Little World of Us</p>
 
-        if (!month || !day) return false;
+    <p class="welcome-copy">
+      സൗഹൃദങ്ങളും ഓർമ്മകളും പിറന്നാൾ ആശംസകളും
+      പങ്കുവെക്കാനുള്ള നമ്മുടെ ചെറിയ ഇടം.
+    </p>
 
-        const check = new Date(2024, month - 1, day);
+    <div class="welcome-actions">
+      <button class="btn primary" id="welcomeLoginBtn" type="button">
+        Login
+      </button>
 
-        return (
-          month >= 1 &&
-          month <= 12 &&
-          check.getMonth() === month - 1 &&
-          check.getDate() === day
-        );
+      <button class="btn secondary" id="welcomeSignupBtn" type="button">
+        Create Account
+      </button>
+    </div>
 
-      })
-      .map(p => {
+  </section>
 
-        const month = Number(p.birthday_month);
-        const day = Number(p.birthday_day);
 
-        let nextDate = new Date(
-          today.getFullYear(),
-          month - 1,
-          day
-        );
+  <!-- MAIN APP -->
+  <div class="app-shell" id="appShell">
 
-        if (nextDate < today) {
-          nextDate = new Date(
-            today.getFullYear() + 1,
-            month - 1,
-            day
-          );
-        }
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-        return {
-          ...p,
-          nextDate
-        };
+      <div class="brand">
+        <span>💙</span>
+        <div>
+          <b>നമ്മുടെ ലോകം</b>
+          <small>A Little World of Us</small>
+        </div>
+      </div>
 
-      })
-      .sort((a, b) => a.nextDate - b.nextDate);
+      <nav id="mainNav">
 
-    const todayList = birthdays.filter(p =>
-      p.nextDate.getTime() === today.getTime()
-    );
+        <button class="nav-link active" data-page="home" type="button">
+          ⌂ <span>Home</span>
+        </button>
 
-    const endDate = new Date(today);
-    endDate.setDate(endDate.getDate() + 30);
+        <button class="nav-link" data-page="calendar" type="button">
+          ▦ <span>Birthday Calendar</span>
+        </button>
 
-    const upcomingList = birthdays.filter(p =>
-      p.nextDate > today &&
-      p.nextDate <= endDate
-    );
+        <button class="nav-link" data-page="members" type="button">
+          ♧ <span>Members</span>
+        </button>
 
-    function renderBirthday(list, emptyText) {
+        <button class="nav-link" data-page="chat" type="button">
+          ☏ <span>Group Chat</span>
+        </button>
 
-      if (!list.length) {
-        return `
-          <div class="birthday-empty">
-            <div>💙</div>
-            <p>${emptyText}</p>
+        <button class="nav-link" data-page="wishes" type="button">
+          ♡ <span>Wish Wall</span>
+        </button>
+
+        <button class="nav-link" data-page="profile" type="button">
+          ⚙ <span>My Profile</span>
+        </button>
+
+        <button class="nav-link" data-page="contact" type="button">
+          ✉ <span>Complaint / Contact</span>
+        </button>
+
+      </nav>
+
+      <button class="nav-link logout-link" id="logoutBtn" type="button">
+        ↪ <span>Logout</span>
+      </button>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <header class="topbar">
+
+        <div>
+          <p class="eyebrow">WELCOME TO OUR SPACE</p>
+          <h2 id="pageHeading">Home</h2>
+        </div>
+
+        <div class="user-chip" id="userChip">
+          💙 Member
+        </div>
+
+      </header>
+
+
+      <!-- HOME DASHBOARD -->
+      <section id="homePage" class="page">
+
+        <div class="hero-card">
+
+          <div>
+            <p class="eyebrow">
+              FRIENDSHIP • MEMORIES • CELEBRATIONS
+            </p>
+
+            <h2>
+              നമ്മുടെ സൗഹൃദലോകത്തേക്ക് സ്വാഗതം! ❤️
+            </h2>
+
+            <p>
+              ഒരുമിച്ച് ചിരിക്കാനും ആശംസകൾ പങ്കുവെക്കാനും
+              ഇവിടെ ഒരു ഇടമുണ്ട്.
+            </p>
           </div>
-        `;
-      }
 
-      return list.map(p => {
+          <div class="hero-emoji">🎂</div>
 
-        const name = safeText(
-          p.display_name || "Member"
-        );
+        </div>
 
-        const date = p.nextDate.toLocaleDateString(
-          "en-GB",
-          {
-            day: "numeric",
-            month: "long"
-          }
-        );
 
-        return `
-          <div class="birthday-card">
-            <div class="birthday-icon">🎂</div>
-            <div class="birthday-info">
-              <h4>${name}</h4>
-              <p>🎉 ${date}</p>
-            </div>
+        <!-- STATISTICS -->
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <span>👥</span>
+            <b id="memberCount">—</b>
+            <small>Public Members</small>
+          </article>
+
+          <article class="stat-card">
+            <span>🎁</span>
+            <b id="wishCount">—</b>
+            <small>Birthday Wishes</small>
+          </article>
+
+          <article class="stat-card">
+            <span>💬</span>
+            <b id="chatCount">—</b>
+            <small>Chat Messages</small>
+          </article>
+
+        </div>
+
+
+        <!-- TODAY BIRTHDAYS -->
+        <div class="panel birthday-panel">
+
+          <h3>ഇന്നത്തെ ജന്മദിനങ്ങൾ 🎉</h3>
+
+          <div id="todayBirthdays" class="birthday-list">
+            <p class="empty-state">ലോഡ് ചെയ്യുന്നു...</p>
           </div>
-        `;
 
-      }).join("");
-
-    }
-
-    todayBox.innerHTML = renderBirthday(
-      todayList,
-      "ഇന്ന് ജന്മദിനങ്ങളൊന്നുമില്ല 💙"
-    );
-
-    upcomingBox.innerHTML = renderBirthday(
-      upcomingList,
-      "അടുത്ത 30 ദിവസത്തിനുള്ളിൽ ജന്മദിനങ്ങളില്ല 💙"
-    );
-
-  } catch (error) {
-
-    console.error("Birthday Dashboard Error:", error);
-
-    todayBox.innerHTML =
-      "<p>ജന്മദിനങ്ങൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല.</p>";
-
-    upcomingBox.innerHTML =
-      "<p>ജന്മദിനങ്ങൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല.</p>";
-
-  }
-}
+        </div>
 
 
-/* ============================================
-   BIRTHDAY CALENDAR PAGE
-   ============================================ */
+        <!-- UPCOMING BIRTHDAYS -->
+        <div class="panel birthday-panel">
 
-async function loadBirthdays() {
+          <h3>വരാനിരിക്കുന്ന ജന്മദിനങ്ങൾ 🎂</h3>
 
-  const box = document.getElementById("birthdayList");
+          <p class="muted">
+            അടുത്ത 30 ദിവസത്തിനുള്ളിൽ വരുന്ന ജന്മദിനങ്ങൾ.
+          </p>
 
-  if (!box) return;
+          <div id="upcomingBirthdays" class="birthday-list">
+            <p class="empty-state">ലോഡ് ചെയ്യുന്നു...</p>
+          </div>
 
-  box.innerHTML = "<p>Loading birthdays...</p>";
+        </div>
 
-  try {
-
-    const { data, error } = await db
-      .from("profiles")
-      .select("display_name, birthday_month, birthday_day, show_name, show_calendar, is_public")
-      .eq("is_public", true)
-      .eq("show_calendar", true);
-
-    if (error) throw error;
-
-    const list = (data || [])
-      .filter(p => p.birthday_month && p.birthday_day)
-      .sort((a, b) =>
-        Number(a.birthday_month) - Number(b.birthday_month) ||
-        Number(a.birthday_day) - Number(b.birthday_day)
-      );
-
-    if (!list.length) {
-      box.innerHTML =
-        "<p class='empty-state'>No birthdays shared yet 💙</p>";
-      return;
-    }
-
-    box.innerHTML = list.map(p => {
-
-      const name = p.show_name === true
-        ? safeText(p.display_name || "Member")
-        : "Lipi Member";
-
-      const date =
-        String(p.birthday_day).padStart(2, "0") + "/" +
-        String(p.birthday_month).padStart(2, "0");
-
-      return `
-        <article class="member-card">
-          <h4>🎂 ${name}</h4>
-          <p>${date}</p>
-        </article>
-      `;
-
-    }).join("");
-
-  } catch (error) {
-
-    console.error("Calendar Error:", error);
-
-    box.textContent = "Birthday calendar could not be loaded.";
-
-  }
-}
+      </section>
 
 
-/* ============================================
-   HOME DASHBOARD REFRESH
-   ============================================ */
+      <!-- BIRTHDAY CALENDAR -->
+      <section id="calendarPage" class="page hidden">
 
-async function refreshHome() {
+        <div class="panel">
 
-  try {
+          <div class="calendar-head">
 
-    const [
-      membersResult,
-      wishesResult,
-      chatResult
-    ] = await Promise.all([
+            <button id="prevMonth" type="button"
+              aria-label="Previous month">‹</button>
 
-      db.from("profiles")
-        .select("*", { count: "exact", head: true })
-        .eq("is_public", true),
+            <h3 id="monthLabel">Birthday Calendar 🎂</h3>
 
-      db.from("birthday_wishes")
-        .select("*", { count: "exact", head: true }),
+            <button id="nextMonth" type="button"
+              aria-label="Next month">›</button>
 
-      db.from("chat_messages")
-        .select("*", { count: "exact", head: true })
+          </div>
 
-    ]);
+          <div id="calendarGrid" class="calendar-grid"></div>
 
-    if (membersResult.error) throw membersResult.error;
-    if (wishesResult.error) throw wishesResult.error;
-    if (chatResult.error) throw chatResult.error;
+          <div id="birthdayList" class="member-grid"></div>
 
-    if (document.getElementById("memberCount")) {
-      $("memberCount").textContent =
-        membersResult.count ?? 0;
-    }
+        </div>
 
-    if (document.getElementById("wishCount")) {
-      $("wishCount").textContent =
-        wishesResult.count ?? 0;
-    }
+      </section>
 
-    if (document.getElementById("chatCount")) {
-      $("chatCount").textContent =
-        chatResult.count ?? 0;
-    }
 
-    await loadBirthdayDashboard();
+      <!-- MEMBERS -->
+      <section id="membersPage" class="page hidden">
 
-  } catch (error) {
+        <div class="panel">
 
-    console.error("Dashboard Error:", error);
+          <h3>Our Members 💙</h3>
 
-    toast("Dashboard could not be refreshed.");
+          <div id="membersList" class="member-grid"></div>
 
-  }
-}
+        </div>
+
+      </section>
+
+
+      <!-- GROUP CHAT -->
+      <section id="chatPage" class="page hidden">
+
+        <div class="panel">
+
+          <h3>Group Chat 💬</h3>
+
+          <div id="chatMessages" class="chat-messages"></div>
+
+          <form id="chatForm" class="inline-form">
+
+            <input
+              id="chatInput"
+              maxlength="1000"
+              placeholder="ഒരു സന്ദേശം എഴുതൂ..."
+              required
+            >
+
+            <button class="btn primary" type="submit">
+              Send
+            </button>
+
+          </form>
+
+        </div>
+
+      </section>
+
+
+      <!-- WISH WALL -->
+      <section id="wishesPage" class="page hidden">
+
+        <div class="panel">
+
+          <h3>Birthday Wish Wall 🎁</h3>
+
+          <form id="wishForm" class="stack-form">
+
+            <label>
+              ആർക്കാണ് ആശംസ?
+
+              <input
+                id="wishRecipient"
+                maxlength="80"
+                required
+                placeholder="പേര്"
+              >
+            </label>
+
+            <label>
+              ആശംസ
+
+              <textarea
+                id="wishMessage"
+                maxlength="1000"
+                required
+                placeholder="നല്ലൊരു ആശംസ എഴുതൂ..."
+              ></textarea>
+            </label>
+
+            <button class="btn primary" type="submit">
+              Post Wish
+            </button>
+
+          </form>
+
+          <div id="wishList" class="wish-list"></div>
+
+        </div>
+
+      </section>
+
+
+      <!-- CONTACT -->
+      <section id="contactPage" class="page hidden">
+
+        <div class="panel">
+
+          <h3>Complaint / Contact Us ✉</h3>
+
+          <p class="muted">
+            പരാതി, സംശയം, നിർദ്ദേശം എന്നിവ അയയ്ക്കാൻ
+            താഴെയുള്ള സന്ദേശം തയ്യാറാക്കാം.
+          </p>
+
+          <form id="contactForm" class="stack-form">
+
+            <label>
+              Your Name
+              <input id="contactName" maxlength="80" required>
+            </label>
+
+            <label>
+              Your Email
+              <input id="contactEmail" type="email"
+                maxlength="254" required>
+            </label>
+
+            <label>
+              Category
+
+              <select id="contactCategory" required>
+                <option>Complaint</option>
+                <option>Question</option>
+                <option>Suggestion</option>
+                <option>Technical Problem</option>
+                <option>Other</option>
+              </select>
+            </label>
+
+            <label>
+              Your message
+
+              <textarea
+                id="contactMessage"
+                maxlength="3000"
+                required
+              ></textarea>
+            </label>
+
+            <button class="btn primary" type="submit">
+              Prepare Email
+            </button>
+
+          </form>
+
+          <p id="contactStatus" class="message" role="status">
+            ഇമെയിൽ അയയ്ക്കാൻ Admin email app.js-ൽ ചേർക്കണം.
+          </p>
+
+        </div>
+
+      </section>
+
+
+      <!-- PROFILE -->
+      <section id="profilePage" class="page hidden">
+
+        <div class="panel">
+
+          <h3>My Profile & Privacy 🔒</h3>
+
+          <p class="muted">
+            പൊതുവായി കാണിക്കണോ എന്ന് നിങ്ങൾക്ക് തീരുമാനിക്കാം.
+            Public profile ആക്കിയാൽ പേര്, Bio, പിറന്നാൾ
+            മാസം/ദിവസം എന്നിവ അംഗങ്ങൾക്ക് കാണാം.
+          </p>
+
+          <form id="profileForm" class="stack-form">
+
+            <label>
+              Display Name
+              <input id="displayName" maxlength="80" required>
+            </label>
+
+            <label>
+              Birthday Month
+              <select id="birthdayMonth">
+                <option value="">Select month</option>
+              </select>
+            </label>
+
+            <label>
+              Birthday Day
+              <input id="birthdayDay" type="number" min="1" max="31">
+            </label>
+
+            <label>
+              About Me / Bio
+              <textarea id="bio" maxlength="500"></textarea>
+            </label>
+
+            <label class="privacy-row">
+              <span>Make my profile visible to members</span>
+              <input type="checkbox" id="showProfile">
+            </label>
+
+            <button class="btn primary" type="submit">
+              Save Profile
+            </button>
+
+          </form>
+
+        </div>
+
+      </section>
+
+
+      <!-- AUTHENTICATION -->
+      <section id="authPage" class="page hidden">
+
+        <div class="panel auth-panel">
+
+          <button class="text-button" id="backWelcomeBtn" type="button">
+            ← Back to Welcome
+          </button>
+
+
+          <!-- SIGNUP -->
+          <div id="signupSection" class="hidden">
+
+            <h3>Create your account 💙</h3>
+
+            <form id="signupForm" class="stack-form">
+
+              <label>
+                Your Name
+                <input id="signupName" maxlength="80" required>
+              </label>
+
+              <label>
+                Email
+                <input id="signupEmail" type="email" required>
+              </label>
+
+              <label>
+                Password
+                <input
+                  id="signupPassword"
+                  type="password"
+                  minlength="8"
+                  autocomplete="new-password"
+                  required
+                >
+              </label>
+
+              <label>
+                Confirm Password
+                <input
+                  id="confirmPassword"
+                  type="password"
+                  minlength="8"
+                  autocomplete="new-password"
+                  required
+                >
+              </label>
+
+              <button class="btn primary" type="submit">
+                Create Account
+              </button>
+
+            </form>
+
+            <p class="muted">
+              Already a member?
+
+              <button class="text-button" id="showLoginBtn" type="button">
+                Login
+              </button>
+            </p>
+
+          </div>
+
+
+          <!-- LOGIN -->
+          <div id="loginSection" class="hidden">
+
+            <h3>Login to our world ❤️</h3>
+
+            <form id="loginForm" class="stack-form">
+
+              <label>
+                Email
+                <input
+                  id="loginEmail"
+                  type="email"
+                  autocomplete="email"
+                  required
+                >
+              </label>
+
+              <label>
+                Password
+                <input
+                  id="loginPassword"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                >
+              </label>
+
+              <button class="btn primary" type="submit">
+                Login
+              </button>
+
+            </form>
+
+            <p class="muted">
+              New here?
+
+              <button class="text-button" id="showSignupBtn" type="button">
+                Create Account
+              </button>
+            </p>
+
+          </div>
+
+          <p id="authMessage" class="message" role="status"></p>
+
+        </div>
+
+      </section>
+
+
+      <!-- FOOTER -->
+      <footer>
+        നമ്മുടെ ലോകം | A Little Space for Big Celebrations!
+        <b>Together… Always… ♡</b>
+      </footer>
+
+    </main>
+
+  </div>
+
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status"></div>
+
+
+  <!-- MAIN JAVASCRIPT -->
+  <script src="app.js?v=5"></script>
+
+</body>
+</html>
