@@ -582,24 +582,31 @@ async function showBirthdayCelebration() {
 
 let currentWallMember = null;
 
+
 async function openMemberWall(memberId) {
   if (!session?.user?.id || !memberId) return;
 
-  if (memberId === session.user.id) {
-    toast("ഇത് നിങ്ങളുടെ സ്വന്തം Profile ആണ്.");
-    return;
-  }
+  const isMe = memberId === session.user.id;
 
-  const { data: person, error } = await db
-    .from("profiles")
-    .select("*")
-    .eq("id", memberId)
-    .eq("is_public", true)
-    .maybeSingle();
+  let person;
 
-  if (error || !person) {
-    toast("Profile തുറക്കാൻ കഴിഞ്ഞില്ല.");
-    return;
+  if (isMe && profile) {
+    person = profile;
+  } else {
+    const { data, error } = await db
+      .from("profiles")
+      .select("*")
+      .eq("id", memberId)
+      .eq("is_public", true)
+      .maybeSingle();
+
+    if (error || !data) {
+      console.error("Profile error:", error);
+      toast("Profile തുറക്കാൻ കഴിഞ്ഞില്ല: " + (error?.message || ""));
+      return;
+    }
+
+    person = data;
   }
 
   currentWallMember = person;
@@ -609,7 +616,7 @@ async function openMemberWall(memberId) {
   });
 
   $("memberWallPage")?.classList.remove("hidden");
-  setText("pageHeading", person.display_name || "Member Profile");
+  setText("pageHeading", isMe ? "My Profile" : person.display_name || "Member");
 
   await renderMemberProfile();
   await loadMemberWallPosts();
