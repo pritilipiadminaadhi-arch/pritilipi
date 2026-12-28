@@ -982,3 +982,157 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+/* COLORFUL BIRTHDAY CELEBRATION */
+
+#todayBirthdays,
+#upcomingBirthdays {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.colorful-birthday-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 22px 18px;
+  min-height: 310px;
+  border-radius: 24px;
+  border: 1px solid rgba(220, 180, 255, .5);
+  background:
+    radial-gradient(circle at 15% 15%, #713bd4 0, transparent 38%),
+    radial-gradient(circle at 85% 85%, #ec83c7 0, transparent 38%),
+    linear-gradient(145deg, #17113d, #29205c 55%, #41245e);
+  box-shadow: 0 10px 30px rgba(112, 55, 190, .3);
+  color: #fff;
+}
+
+.birthday-decoration {
+  position: relative;
+  width: 100%;
+  height: 115px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.birthday-cake {
+  font-size: 65px;
+  filter: drop-shadow(0 5px 12px rgba(255,255,255,.3));
+  animation: birthdayFloat 3s ease-in-out infinite;
+}
+
+.birthday-balloon {
+  position: absolute;
+  font-size: 38px;
+}
+
+.balloon-one {
+  left: 18%;
+  top: 5px;
+  transform: rotate(-15deg);
+}
+
+.balloon-two {
+  right: 18%;
+  top: 12px;
+  transform: rotate(15deg);
+}
+
+.birthday-sparkle {
+  position: absolute;
+  left: 10%;
+  bottom: 8px;
+  font-size: 23px;
+}
+
+.sparkle-two {
+  left: auto;
+  right: 10%;
+  top: 0;
+}
+
+.birthday-label {
+  display: inline-block;
+  color: #ffd5ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 5px 0 8px;
+}
+
+.colorful-birthday-card h4 {
+  margin: 5px 0;
+  font-size: 23px;
+  color: #fff !important;
+}
+
+.colorful-birthday-card .member-name-link {
+  color: #fff !important;
+  text-decoration: none;
+}
+
+.birthday-greeting {
+  color: #ffe18a;
+  font-size: 22px;
+  margin: 12px 0;
+  text-shadow: 0 0 12px rgba(255, 220, 130, .4);
+}
+
+.birthday-extra {
+  color: #f5dcff;
+  margin-top: 8px;
+}
+
+.birthday-profile-link {
+  display: inline-block;
+  color: #fff !important;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.35);
+  padding: 9px 15px;
+  border-radius: 20px;
+  text-decoration: none;
+  margin: 8px 0;
+}
+
+.colorful-birthday-card .birthday-wish-toggle,
+.colorful-birthday-card .birthday-wish-form button {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 25px;
+  padding: 11px 16px;
+  margin-top: 10px;
+  background: linear-gradient(90deg, #ff80bd, #a875ff);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.colorful-birthday-card .birthday-wish-form {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.colorful-birthday-card .birthday-wish-form textarea {
+  width: 100%;
+  border-radius: 12px;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+@keyframes birthdayFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (max-width: 600px) {
+  #todayBirthdays,
+  #upcomingBirthdays {
+    grid-template-columns: 1fr;
+  }
+}
