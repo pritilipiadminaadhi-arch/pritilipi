@@ -484,6 +484,24 @@ await showBirthdayCelebration();
 
 toast("Welcome back!");
 }
+// AUTO LOGOUT AFTER 10 MINUTES OF INACTIVITY
+let inactivityTimer;
+
+function resetInactivityTimer() {
+  clearTimeout(inactivityTimer);
+
+  if (!session?.user) return;
+
+  inactivityTimer = setTimeout(async () => {
+    toast("10 മിനിറ്റായി പ്രവർത്തനമില്ല. സുരക്ഷയ്ക്കായി Logout ചെയ്തു.");
+    await logout();
+  }, 10 * 60 * 1000);
+}
+
+["mousemove", "mousedown", "keydown", "touchstart", "scroll", "click"]
+  .forEach(eventName => {
+    document.addEventListener(eventName, resetInactivityTimer);
+  });
 
 /* -------------------- LOGOUT -------------------- */
 
