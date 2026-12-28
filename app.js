@@ -2263,6 +2263,27 @@ $("friendsListBtn")?.addEventListener("click", loadFriends);
   const button = event.target.closest("[data-delete-wall-post]");
   if (!button || !isAdmin()) return;
 
+  const id = button.dataset.deleteWallPost;
+
+  if (!confirm("ഈ Wall Post Delete ചെയ്യട്ടെയോ?")) return;
+
+  const { error } = await db
+    .from("member_wall_posts")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    toast("Delete failed: " + error.message);
+    return;
+  }
+
+  toast("Wall Post deleted.");
+  await loadMemberWallPosts();
+});
+   $("memberWallPosts")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-delete-wall-post]");
+  if (!button || !isAdmin()) return;
+
   const postId = button.dataset.deleteWallPost;
 
   if (!confirm("ഈ Wall Post Delete ചെയ്യട്ടെയോ?")) return;
