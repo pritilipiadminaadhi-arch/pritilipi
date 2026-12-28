@@ -1630,12 +1630,12 @@ async function loadChat() {
     return;
   }
 
-  renderChat(data || []);
-
   if (chatChannel) {
     await db.removeChannel(chatChannel);
     chatChannel = null;
   }
+
+  renderChat(data || []);
 
   chatChannel = db
     .channel("lipi-chat-live")
@@ -1648,7 +1648,6 @@ async function loadChat() {
       },
       () => {
         if (
-          $("chatMessages") &&
           $("chatPage") &&
           !$("chatPage").classList.contains("hidden")
         ) {
@@ -1656,9 +1655,13 @@ async function loadChat() {
         }
       }
     )
+    .on("broadcast", { event: "typing" }, ({ payload }) => {
+      if (!payload || payload.user_id === session?.user?.id) return;
+
+      showChatTyping(payload.name || "Someone");
+    })
     .subscribe();
 }
-
 async function loadChatMessagesOnly() {
   const { data, error } = await db
     .from("chat_messages")
