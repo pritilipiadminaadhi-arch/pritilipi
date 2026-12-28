@@ -1085,6 +1085,8 @@ if ($("showPratilipi")) {
   });
 
   setText("userChip", "💙 " + (data.display_name || "Member"));
+   setText("userChip", "💙 " + (data.display_name || "Member"));
+}
 }
 
 /* -------------------- PROFILE SAVE -------------------- */
