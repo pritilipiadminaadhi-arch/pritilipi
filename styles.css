@@ -340,6 +340,60 @@ body.auth-open .auth-panel{width:100%;max-width:520px;margin:20px auto}
   display: none;
 }
 
+/* BIRTHDAY CALENDAR WITH NAME SIDE PANEL */
+
+.calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(230px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.calendar-main {
+  min-width: 0;
+}
+
+.birthday-side-panel {
+  background: linear-gradient(145deg, #f8f5ff, #fff0f8);
+  border: 1px solid #e8dafa;
+  border-radius: 20px;
+  padding: 18px;
+}
+
+.birthday-side-panel h3 {
+  color: #55418e;
+  margin-top: 0;
+}
+
+.birthday-side-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  max-height: 430px;
+  overflow-y: auto;
+}
+
+.birthday-side-list p:not(.empty-state) {
+  margin: 0;
+  padding: 13px;
+  border-radius: 13px;
+  background: white;
+  border: 1px solid #eadcf5;
+  color: #493b70;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(80, 50, 120, .06);
+}
+
+@media (max-width: 700px) {
+  .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .birthday-side-list {
+    max-height: 300px;
+  }
+}
+
 .mywall-tab-content.active {
   display: block;
 }
