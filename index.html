@@ -252,34 +252,62 @@
       <!-- MY WALL -->
 <section id="myWallPage" class="page hidden">
   <div class="panel">
+
     <h3>💙 My Wall</h3>
 
-    <form id="myWallPostForm" class="stack-form">
-      <textarea
-        id="myWallPostMessage"
-        maxlength="2000"
-        rows="4"
-        placeholder="നിങ്ങളുടെ Wall-ൽ ഒരു പോസ്റ്റ് എഴുതൂ..."
-        required
-      ></textarea>
+    <!-- FRIEND NOTIFICATIONS -->
+    <div class="panel">
+      <h3>🔔 Friends Notifications</h3>
+      <div id="myWallNotifications" class="wish-list">
+        <p class="empty-state">Loading notifications...</p>
+      </div>
+    </div>
 
-      <button class="btn primary" type="submit">
-        Post ❤️
-      </button>
-    </form>
+    <!-- FRIEND REQUESTS -->
+    <div class="panel">
+      <h3>👥 Friend Requests</h3>
 
+      <h4>Received Requests</h4>
+      <div id="myWallIncomingRequests" class="wish-list"></div>
+
+      <h4>Sent Requests</h4>
+      <div id="myWallSentRequests" class="wish-list"></div>
+    </div>
+
+    <!-- CREATE POST -->
+    <div class="panel">
+      <h3>✍️ Create a Post</h3>
+
+      <form id="myWallPostForm" class="stack-form">
+        <textarea
+          id="myWallPostMessage"
+          maxlength="2000"
+          rows="4"
+          placeholder="നിങ്ങളുടെ വിശേഷങ്ങൾ പങ്കുവെക്കൂ..."
+          required
+        ></textarea>
+
+        <button class="btn primary" type="submit">
+          Post ❤️
+        </button>
+      </form>
+    </div>
+
+    <!-- MY POSTS -->
     <h3>My Posts ✍️</h3>
     <div id="myWallPosts" class="wish-list">
       <p class="empty-state">Loading posts...</p>
     </div>
 
+    <!-- BIRTHDAY WISHES -->
     <h3>Wishes Received 🎁</h3>
     <div id="myWallWishes" class="wish-list">
       <p class="empty-state">Loading wishes...</p>
     </div>
+
   </div>
 </section>
-<!-- PERSONAL MEMBER WALL -->
+      <!-- PERSONAL MEMBER WALL -->
 <section id="memberWallPage" class="page hidden">
 
   <div class="panel">
