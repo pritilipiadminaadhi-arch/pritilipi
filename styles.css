@@ -1609,3 +1609,132 @@ footer {
     max-width: 88%;
   }
 }
+/* UPCOMING BIRTHDAY CALENDAR */
+
+.upcoming-calendar {
+  background: #fff;
+  color: #263d5b;
+  padding: 20px;
+  border-radius: 22px;
+  border: 1px solid #e4edf8;
+  box-shadow: 0 8px 25px #315b8b12;
+}
+
+.upcoming-calendar-heading {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.upcoming-calendar-heading h3 {
+  color: #24558e;
+  font-size: 22px;
+}
+
+.upcoming-calendar-heading p {
+  color: #71849e;
+}
+
+.upcoming-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.upcoming-day {
+  min-width: 0;
+  min-height: 75px;
+  border: 1px solid #e3ebf5;
+  border-radius: 13px;
+  background: #f7faff;
+  color: #334d6b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.upcoming-day small {
+  color: #8496ac;
+  font-size: 11px;
+}
+
+.upcoming-day strong {
+  font-size: 19px;
+}
+
+.upcoming-day span {
+  font-size: 10px;
+  color: #e45b91;
+}
+
+.upcoming-day.has-birthday {
+  background: #fff0f6;
+  border: 1px solid #f4a8c8;
+}
+
+.upcoming-day.selected-day {
+  background: #dceeff;
+  border: 2px solid #438bd5;
+}
+
+.upcoming-selected-date {
+  margin-top: 22px;
+  padding: 18px;
+  border-radius: 17px;
+  background: #f5f9ff;
+}
+
+.upcoming-selected-date h3 {
+  color: #24558e;
+  text-align: center;
+}
+
+.upcoming-birthday-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  margin-top: 10px;
+  border-radius: 13px;
+  background: white;
+  border: 1px solid #e5edf7;
+}
+
+.upcoming-birthday-person strong {
+  color: #294d7b;
+}
+
+.upcoming-birthday-person span:last-child {
+  color: #e45b91;
+  font-size: 13px;
+}
+
+@media(max-width:500px) {
+  .upcoming-calendar {
+    padding: 10px;
+  }
+
+  .upcoming-calendar-grid {
+    gap: 4px;
+  }
+
+  .upcoming-day {
+    min-height: 65px;
+    border-radius: 9px;
+  }
+
+  .upcoming-day small {
+    font-size: 9px;
+  }
+
+  .upcoming-day strong {
+    font-size: 16px;
+  }
+
+  .upcoming-day span {
+    font-size: 9px;
+  }
+}
