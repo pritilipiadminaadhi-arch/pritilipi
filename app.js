@@ -1060,6 +1060,13 @@ async function loadMemberWallPosts() {
   }
 
   box.innerHTML = (data || []).map(post => `
+    ${isAdmin() ? `
+  <button
+    type="button"
+    data-delete-wall-post="${safeText(post.id)}">
+    🗑️ Delete
+  </button>
+` : ""}
     <article class="member-wall-post">
       <small class="muted">
         ${new Date(post.created_at).toLocaleString()}
@@ -1078,6 +1085,13 @@ async function loadMemberWallPosts() {
           🗑️ Delete
         </button>
       ` : ""}
+    ${isAdmin() ? `
+  <button
+    type="button"
+    data-delete-wall-post="${safeText(post.id)}">
+    🗑️ Delete
+  </button>
+` : ""}
     </article>
   `).join("") ||
     '<p class="empty-state">ഇതുവരെ Wall Posts ഒന്നുമില്ല. 💙</p>';  
