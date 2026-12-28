@@ -2311,7 +2311,27 @@ $("friendsListBtn")?.addEventListener("click", loadFriends);
    
 /* FLOATING CHAT EVENTS */
 
-$("floatingChatToggle")?.addEventListener("click", async () => {
+/* FLOATING CHAT OPEN */
+const chatToggle = $("floatingChatToggle");
+const chatPanel = $("floatingChatPanel");
+
+if (chatToggle && chatPanel) {
+  chatToggle.addEventListener("click", async () => {
+    chatPanel.classList.remove("hidden");
+
+    if (!chatChannel) {
+      await loadChat();
+    } else {
+      await loadChatMessagesOnly();
+    }
+
+    $("floatingChatInput")?.focus();
+  });
+}
+
+$("floatingChatClose")?.addEventListener("click", () => {
+  $("floatingChatPanel")?.classList.add("hidden");
+});
   const panel = $("floatingChatPanel");
   if (!panel) return;
 
