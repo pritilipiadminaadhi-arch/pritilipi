@@ -186,6 +186,7 @@ async function navigate(page) {
   try {
     if (page === "home") await refreshHome();
     if (page === "members") await loadMembers();
+     if (page === "members") await loadIncomingRequests();
     if (page === "calendar") await loadBirthdays();
     if (page === "chat") await loadChat();
     if (page === "wishes") await loadWishes();
