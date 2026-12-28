@@ -249,82 +249,81 @@
   </button>
   <div id="friendsList" class="wish-list"></div>
 </div>
-      <!-- MY WALL -->
-<div class="mywall-tab-content active" id="friends">
-  <!-- My Friends ഉള്ളടക്കം ഇവിടെ -->
-</div>
+    
+<!-- MY WALL -->
+<section id="myWallPage" class="page hidden">
+  <div class="panel">
 
-<div class="mywall-tab-content" id="notifications">
-  <!-- Notifications ഉള്ളടക്കം ഇവിടെ -->
-</div>
+    <h3>💙 My Wall</h3>
 
-<div class="mywall-tab-content" id="requests">
-  <!-- Received & Sent Requests ഇവിടെ -->
-</div>
+    <!-- TAB BAR -->
+    <div class="mywall-tabs">
+      <button class="mywall-tab active" data-tab="friends">👥 Friends</button>
+      <button class="mywall-tab" data-tab="notifications">🔔 Notifications</button>
+      <button class="mywall-tab" data-tab="requests">📩 Requests</button>
+      <button class="mywall-tab" data-tab="create">✍️ Create Post</button>
+      <button class="mywall-tab" data-tab="posts">💙 My Posts</button>
+      <button class="mywall-tab" data-tab="wishes">🎁 Wishes</button>
+    </div>
 
-<div class="mywall-tab-content" id="create">
-  <!-- Create Post Form ഇവിടെ -->
-</div>
+    <!-- FRIENDS -->
+    <div class="mywall-tab-content active" id="friends">
+      <h3>💙 My Friends</h3>
+      <button class="btn secondary" id="friendsListBtn" type="button">
+        View Friends
+      </button>
+      <div id="friendsList" class="wish-list"></div>
+    </div>
 
-<div class="mywall-tab-content" id="posts">
-  <!-- My Posts ഇവിടെ -->
-</div>
-
-<div class="mywall-tab-content" id="wishes">
-  <!-- Wishes Received ഇവിടെ -->
-</div>
-    <!-- FRIEND NOTIFICATIONS -->
-    <div class="panel">
+    <!-- NOTIFICATIONS -->
+    <div class="mywall-tab-content" id="notifications">
       <h3>🔔 Friends Notifications</h3>
       <div id="myWallNotifications" class="wish-list">
         <p class="empty-state">Loading notifications...</p>
       </div>
     </div>
 
-    <!-- FRIEND REQUESTS -->
-    <div class="panel">
-      <h3>👥 Friend Requests</h3>
-
-      <h4>Received Requests</h4>
+    <!-- REQUESTS -->
+    <div class="mywall-tab-content" id="requests">
+      <h3>👥 Received Requests</h3>
       <div id="myWallIncomingRequests" class="wish-list"></div>
 
-      <h4>Sent Requests</h4>
+      <h3>📩 Sent Requests</h3>
       <div id="myWallSentRequests" class="wish-list"></div>
     </div>
 
     <!-- CREATE POST -->
-    <div class="panel">
+    <div class="mywall-tab-content" id="create">
       <h3>✍️ Create a Post</h3>
-
       <form id="myWallPostForm" class="stack-form">
-        <textarea
-          id="myWallPostMessage"
+        <textarea id="myWallPostMessage"
           maxlength="2000"
           rows="4"
           placeholder="നിങ്ങളുടെ വിശേഷങ്ങൾ പങ്കുവെക്കൂ..."
-          required
-        ></textarea>
-
-        <button class="btn primary" type="submit">
-          Post ❤️
-        </button>
+          required></textarea>
+        <button class="btn primary" type="submit">Post ❤️</button>
       </form>
     </div>
 
     <!-- MY POSTS -->
-    <h3>My Posts ✍️</h3>
-    <div id="myWallPosts" class="wish-list">
-      <p class="empty-state">Loading posts...</p>
+    <div class="mywall-tab-content" id="posts">
+      <h3>My Posts ✍️</h3>
+      <div id="myWallPosts" class="wish-list">
+        <p class="empty-state">Loading posts...</p>
+      </div>
     </div>
 
-    <!-- BIRTHDAY WISHES -->
-    <h3>Wishes Received 🎁</h3>
-    <div id="myWallWishes" class="wish-list">
-      <p class="empty-state">Loading wishes...</p>
+    <!-- WISHES -->
+    <div class="mywall-tab-content" id="wishes">
+      <h3>Wishes Received 🎁</h3>
+      <div id="myWallWishes" class="wish-list">
+        <p class="empty-state">Loading wishes...</p>
+      </div>
     </div>
 
   </div>
 </section>
+
       <!-- PERSONAL MEMBER WALL -->
 <section id="memberWallPage" class="page hidden">
 
