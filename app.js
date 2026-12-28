@@ -716,7 +716,12 @@ async function renderMemberProfile() {
 
   const canPost = isFriend || person.id === myId;
 
-$("memberWallPostFormBox")?.classList.toggle("hidden", !canPost);
+const isMe = person.id === myId;
+const canViewWall = isFriend || isMe;
+
+$("memberWallPostFormBox")?.classList.toggle("hidden", !canViewWall);
+
+$("memberWallPosts")?.classList.toggle("hidden", !canViewWall);
   $("memberWallWishFormBox")?.classList.remove("hidden");
 
   $("sendFriendRequestBtn")?.addEventListener(
