@@ -1377,3 +1377,122 @@ footer {
     top: -15px;
   }
 }
+
+/* =====================================
+   GROUP CHAT — WHITE AURA STYLE
+===================================== */
+
+#chatPage {
+  background: #f7faff;
+  color: #243650;
+  padding: 8px;
+  border-radius: 22px;
+}
+
+/* CHAT TITLE */
+#chatPage h3 {
+  color: #193e70 !important;
+  font-size: 25px;
+  font-weight: 900;
+  margin-bottom: 20px;
+}
+
+/* CHAT PANEL */
+#chatPage .panel {
+  background: #ffffff !important;
+  color: #243650 !important;
+  border: 1px solid #e5edf7 !important;
+  border-radius: 22px;
+  box-shadow: 0 10px 35px rgba(45, 91, 150, .08);
+}
+
+/* MESSAGE AREA */
+#chatPage .chat-messages {
+  height: 430px;
+  overflow-y: auto;
+  background: #f5f8fd !important;
+  border: 1px solid #e5edf7;
+  border-radius: 18px;
+  padding: 20px;
+  gap: 15px;
+}
+
+/* MESSAGE BUBBLES */
+#chatPage .chat-bubble {
+  background: #ffffff !important;
+  color: #263d5b !important;
+  border: 1px solid #e2eaf5 !important;
+  border-radius: 16px 16px 16px 5px;
+  padding: 13px 16px;
+  max-width: 82%;
+  box-shadow: 0 4px 12px rgba(40, 75, 120, .06);
+  line-height: 1.7;
+}
+
+/* SENDER NAME AND TIME */
+#chatPage .chat-bubble small {
+  color: #3978bd !important;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+/* MESSAGE INPUT */
+#chatPage input,
+#chatPage textarea {
+  background: #ffffff !important;
+  color: #243650 !important;
+  border: 1px solid #dce7f4 !important;
+  border-radius: 15px;
+  padding: 14px;
+}
+
+#chatPage input:focus,
+#chatPage textarea:focus {
+  border-color: #5599e8 !important;
+  box-shadow: 0 0 0 4px #5599e81c !important;
+}
+
+/* SEND BUTTON */
+#chatPage button.primary,
+#chatPage .inline-form button {
+  background: linear-gradient(120deg, #287bd0, #55a9e8) !important;
+  color: #ffffff !important;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 24px;
+  font-weight: 900;
+  box-shadow: 0 5px 15px #398bd333;
+  transition: .25s ease;
+}
+
+#chatPage button:hover {
+  transform: translateY(-2px);
+}
+
+/* SCROLLBAR */
+#chatPage .chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+#chatPage .chat-messages::-webkit-scrollbar-thumb {
+  background: #b9d5f3;
+  border-radius: 20px;
+}
+
+/* MOBILE */
+@media(max-width:600px) {
+  #chatPage {
+    padding: 4px;
+  }
+
+  #chatPage .chat-messages {
+    height: 55vh;
+    min-height: 300px;
+    padding: 12px;
+  }
+
+  #chatPage .chat-bubble {
+    max-width: 90%;
+  }
+}
