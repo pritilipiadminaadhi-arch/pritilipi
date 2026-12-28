@@ -2378,26 +2378,7 @@ $("memberWallPosts")?.addEventListener("click", async event => {
   toast("Wall Post Deleted! 🗑️");
   await loadMemberWallPosts();
 });
-   const button = event.target.closest("[data-delete-chat]");
-  if (!button || !isAdmin()) return;
-
-  const messageId = button.dataset.deleteChat;
-
-  if (!confirm("ഈ Chat Message Delete ചെയ്യട്ടെയോ?")) return;
-
-  const { error } = await db
-    .from("chat_messages")
-    .delete()
-    .eq("id", messageId);
-
-  if (error) {
-    toast("Delete ചെയ്യാനായില്ല: " + error.message);
-    return;
-  }
-
-  toast("Message Deleted! 🗑️");
-  await loadChatMessagesOnly();
-});
+   
    $("chatInput")?.addEventListener("input", () => {
   if (typingTimer) return;
 
