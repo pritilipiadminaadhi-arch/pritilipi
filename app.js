@@ -362,6 +362,7 @@ async function logout() {
     toast("Logged out successfully.");
   } catch (error) {
     toast("Logout failed: " + error.message);
+     birthdayCelebrationChecked = false;
   }
 }
 
