@@ -311,3 +311,35 @@ body.auth-open .auth-panel{width:100%;max-width:520px;margin:20px auto}
     align-items: flex-start;
   }
 }
+.mywall-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 0;
+  margin-bottom: 18px;
+  scrollbar-width: thin;
+}
+
+.mywall-tab {
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 20px;
+  padding: 11px 16px;
+  background: #eaf1fa;
+  color: #315477;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mywall-tab.active {
+  background: #397fbd;
+  color: white;
+}
+
+.mywall-tab-content {
+  display: none;
+}
+
+.mywall-tab-content.active {
+  display: block;
+}
