@@ -989,7 +989,48 @@ async function loadWishes() {
   `).join("") ||
     '<p class="empty-state">No wishes yet. Be the first to share one! 💙</p>';
 }
+async function postBirthdayWish(event) {
+  event.preventDefault();
 
+  if (!session?.user?.id) {
+    toast("Please login first.");
+    return;
+  }
+
+  const form = event.target;
+  const recipientId = form.dataset.wishForm;
+  const recipientName = form.dataset.recipientName;
+  const message = form.querySelector('textarea[name="message"]')?.value.trim();
+
+  if (!recipientId || !message) {
+    toast("Please write your birthday wish.");
+    return;
+  }
+
+  const { error } = await db
+    .from("birthday_wishes")
+    .insert({
+      sender_id: session.user.id,
+      sender_name: profile?.display_name || "Member",
+      recipient_id: recipientId,
+      recipient_name: recipientName,
+      message: message
+    });
+
+  if (error) {
+    console.error("Birthday wish error:", error);
+    toast("Wish അയയ്ക്കാൻ കഴിഞ്ഞില്ല: " + error.message);
+    return;
+  }
+
+  form.reset();
+  form.classList.add("hidden");
+
+  toast("Birthday Wish അയച്ചു! ❤️");
+
+  await loadWishes();
+  await refreshHome();
+}
 async function postWish(event) {
   event.preventDefault();
 
