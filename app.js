@@ -1908,47 +1908,10 @@ const row = {
   }
 }
 
+
 /* -------------------- GROUP CHAT -------------------- */
 
-async function loadChat() {
-  const box = $("chatMessages");
-  if (!box) return;
-
-  box.innerHTML = '<p class="empty-state">Loading messages...</p>';
-
-  const { data, error } = await db
-    .from("chat_messages")
-    .select("*")
-    .order("created_at", { ascending: true })
-    .limit(150);
-
-  if (error) {
-    box.textContent = error.message;
-    return;
-  }
-
-  if (chatChannel) {
-    await db.removeChannel(chatChannel);
-    chatChannel = null;
-  }
-
-  renderChat(data || []);
-
-  chatChannel = db
-    .channel("lipi-chat-live")
-    .on(
-      "postgres_changes",
-      {
-        event: "INSERT",
-        schema: "public",
-        table: "chat_messages"
-      },
-      () => {
-        if (
-          $("chatPage") &&
-          !$("chatPage").classList.contains("hidden")
-        ) {
-          loadChatMessagesOnly();let typingTimer = null;
+let typingTimer = null;
 let typingHideTimer = null;
 
 async function sendTypingStatus() {
@@ -1977,17 +1940,51 @@ function showChatTyping(name) {
     indicator.classList.add("hidden");
   }, 2500);
 }
-   
-        }
+
+async function loadChat() {
+  const box = $("chatMessages");
+  if (!box) return;
+
+  box.innerHTML = '<p class="empty-state">Loading messages...</p>';
+
+  const { data, error } = await db
+    .from("chat_messages")
+    .select("*")
+    .order("created_at", { ascending: true })
+    .limit(150);
+
+  if (error) {
+    box.textContent = error.message;
+    return;
+  }
+
+  if (chatChannel) {
+    await db.removeChannel(chatChannel);
+    chatChannel = null;
+  }
+
+  renderChat(data || []);
+
+  chatChannel = db.channel("lipi-chat-live")
+    .on("postgres_changes", {
+      event: "INSERT",
+      schema: "public",
+      table: "chat_messages"
+    }, () => {
+      if (
+        $("chatPage") &&
+        !$("chatPage").classList.contains("hidden")
+      ) {
+        loadChatMessagesOnly();
       }
-    )
+    })
     .on("broadcast", { event: "typing" }, ({ payload }) => {
       if (!payload || payload.user_id === session?.user?.id) return;
-
       showChatTyping(payload.name || "Someone");
     })
     .subscribe();
 }
+
 async function loadChatMessagesOnly() {
   const { data, error } = await db
     .from("chat_messages")
