@@ -15,3 +15,15 @@ body.auth-open .sidebar,body.auth-open .topbar,body.auth-open footer{display:non
 body.auth-open .main{width:100%;min-height:100vh;padding:20px;display:flex;align-items:center;justify-content:center}
 body.auth-open #authPage{display:block!important;width:100%;max-width:560px}
 body.auth-open .auth-panel{width:100%;max-width:520px;margin:20px auto}
+#showProfile {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  width: 18px !important;
+  height: 18px !important;
+  cursor: pointer;
+  accent-color: #2563eb;
+  flex-shrink: 0;
+}
