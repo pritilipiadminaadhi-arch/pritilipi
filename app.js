@@ -331,3 +331,38 @@ async function start(){
   }
 }
 start();
+
+async function loadMyProfile() {
+  if (!session?.user?.id) return;
+
+  const { data, error } = await db
+    .from("profiles")
+    .select("*")
+    .eq("id", session.user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Profile load error:", error);
+    toast("Profile load failed: " + error.message);
+    return;
+  }
+
+  if (!data) return;
+
+  profile = data;
+
+  document.getElementById("displayName").value =
+    data.display_name || "";
+
+  document.getElementById("birthdayMonth").value =
+    data.birthday_month || "";
+
+  document.getElementById("birthdayDay").value =
+    data.birthday_day || "";
+
+  document.getElementById("bio").value =
+    data.bio || "";
+
+  document.getElementById("showProfile").checked =
+    data.is_public ?? false;
+}
