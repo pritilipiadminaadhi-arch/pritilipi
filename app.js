@@ -402,6 +402,7 @@ async function refreshHome() {
 
 
 async function loadBirthdayDashboard() {
+   loadUpcomingBirthdayCalendar();
   const box = $("todayBirthdays");
   if (!box || !session) return;
 
