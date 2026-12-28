@@ -894,6 +894,7 @@ async function loadFriends() {
 
 /* -------------------- MEMBERS -------------------- */
 
+
 async function loadMembers() {
   const box = $("membersList");
   if (!box) return;
@@ -908,18 +909,22 @@ async function loadMembers() {
 
   if (error) {
     box.textContent = error.message;
+    console.error("Members error:", error);
     return;
   }
 
   members = data || [];
 
-  box.innerHTML = members.map(memberCard).join("") ||
-     box.querySelectorAll("[data-open-member]").forEach(card => {
-  card.addEventListener("click", () => {
-    openMemberWall(card.dataset.openMember);
+  box.innerHTML = members.length
+    ? members.map(memberCard).join("")
+    : '<p class="empty-state">No public members yet.</p>';
+
+  box.querySelectorAll("[data-open-member]").forEach(card => {
+    card.addEventListener("click", (event) => {
+      if (event.target.closest("a, button")) return;
+      openMemberWall(card.dataset.openMember);
+    });
   });
-});
-    '<p class="empty-state">No public members yet.</p>';
 }
 
 function memberCard(member) {
