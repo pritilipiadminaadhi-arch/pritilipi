@@ -735,6 +735,12 @@ $("memberWallPosts")?.classList.toggle("hidden", !canViewWall);
   $("rejectFriendBtn")?.addEventListener(
     "click", () => respondFriendRequest("rejected")
   );
+   const isMe = person.id === myId;
+const canViewWall = isFriend || isMe;
+
+$("memberWallPostFormBox")?.classList.toggle("hidden", !canViewWall);
+$("memberWallWishFormBox")?.classList.toggle("hidden", !canViewWall);
+$("memberWallPosts")?.classList.toggle("hidden", !canViewWall);
 }
 
 async function sendFriendRequest() {
