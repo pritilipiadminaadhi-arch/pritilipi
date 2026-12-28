@@ -1522,6 +1522,13 @@ $("friendsListBtn")?.addEventListener("click", loadFriends);
       navigate(button.dataset.page);
     });
   });
+   document.addEventListener("click", event => {
+  const link = event.target.closest("[data-open-member]");
+  if (!link) return;
+
+  event.preventDefault();
+  openMemberWall(link.dataset.openMember);
+});
 }
 
 /* -------------------- APP START -------------------- */
