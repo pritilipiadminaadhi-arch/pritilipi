@@ -238,6 +238,67 @@
       </section>
 
 
+<!-- PERSONAL MEMBER WALL -->
+<section id="memberWallPage" class="page hidden">
+
+  <div class="panel">
+    <button class="btn secondary" id="backToMembersBtn" type="button">
+      ← Back
+    </button>
+
+    <div id="memberWallProfile">
+      <p class="empty-state">Loading member...</p>
+    </div>
+
+    <div id="memberWallPostFormBox" class="hidden">
+      <h3>✍️ ഈ Wall-ൽ ഒരു പോസ്റ്റ് എഴുതാം</h3>
+
+      <form id="memberWallPostForm" class="stack-form">
+        <textarea
+          id="memberWallPostMessage"
+          maxlength="2000"
+          rows="4"
+          placeholder="നിങ്ങളുടെ സന്ദേശം എഴുതൂ..."
+          required
+        ></textarea>
+
+        <button class="btn primary" type="submit">
+          Post to Wall ❤️
+        </button>
+      </form>
+    </div>
+
+    <div id="memberWallWishFormBox" class="hidden">
+      <h3>💌 Birthday Wish</h3>
+
+      <form id="memberWallWishForm" class="stack-form">
+        <textarea
+          id="memberWallWishMessage"
+          maxlength="1000"
+          rows="3"
+          placeholder="ഒരു നല്ല ആശംസ എഴുതൂ..."
+          required
+        ></textarea>
+
+        <button class="btn primary" type="submit">
+          Send Birthday Wish 🎂
+        </button>
+      </form>
+    </div>
+
+    <h3>Wall Posts 💙</h3>
+    <div id="memberWallPosts" class="wish-list">
+      <p class="empty-state">Loading posts...</p>
+    </div>
+
+    <h3>Birthday Wishes 🎁</h3>
+    <div id="memberWallWishes" class="wish-list">
+      <p class="empty-state">Loading wishes...</p>
+    </div>
+  </div>
+
+</section>
+
       <!-- MEMBERS -->
       <section id="membersPage" class="page hidden">
 
