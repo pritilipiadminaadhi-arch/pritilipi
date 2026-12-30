@@ -2364,12 +2364,123 @@ footer {
   font-size: 14px;
 }
 
-@media (max-width: 500px) {
+
+/* =================================
+   PREMIUM LUDO MINI RACE BOARD
+================================= */
+
+.bot-race-track {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  max-width: 550px;
+  margin: 20px auto;
+  padding: 12px;
+  border-radius: 18px;
+  background: #172440;
+  border: 2px solid #55dfff;
+  box-shadow: 0 0 20px #20cfff33;
+}
+
+.bot-race-cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #53749b;
+  border-radius: 9px;
+  background: linear-gradient(145deg,#e6f4ff,#b9dfff);
+  color: #172b50;
+  font-weight: 900;
+  overflow: hidden;
+}
+
+.bot-race-cell small {
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.bot-race-cell strong {
+  font-size: 21px;
+}
+
+/* =================================
+   PREMIUM SNAKE AND LADDER BOARD
+================================= */
+
+.bot-snake-board {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+  max-width: 650px;
+  margin: 20px auto;
+  padding: 8px;
+  border-radius: 15px;
+  background: #172440;
+  border: 2px solid #55dfff;
+  box-shadow: 0 0 20px #20cfff33;
+}
+
+.bot-snake-cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid #8bb9d8;
+  border-radius: 5px;
+  background: linear-gradient(145deg,#fff1b8,#ffd77a);
+  color: #202943;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.bot-snake-cell:nth-child(even) {
+  background: linear-gradient(145deg,#c8f4e4,#8fe0c3);
+}
+
+.bot-snake-cell strong {
+  font-size: 17px;
+}
+
+.bot-snake-cell span {
+  font-size: 14px;
+}
+
+@media(max-width:500px) {
+  .bot-race-track {
+    gap: 3px;
+    padding: 6px;
+  }
+
+  .bot-race-cell small {
+    font-size: 8px;
+  }
+
+  .bot-race-cell strong {
+    font-size: 15px;
+  }
+
+  .bot-snake-board {
+    gap: 2px;
+    padding: 4px;
+  }
+
   .bot-snake-cell {
     font-size: 9px;
   }
 
   .bot-snake-cell strong {
     font-size: 12px;
+  }
+
+  .bot-snake-cell span {
+    font-size: 10px;
   }
 }
