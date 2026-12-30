@@ -2879,7 +2879,7 @@ const homeLaneCells = LUDO_HOME_LANES.map((lane, playerIndex) =>
     }, 1200);
   }
 }
-
+}
 
 function botTakeTurn() {
   if (!botGame || botGame.finished) return;
