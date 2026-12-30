@@ -2907,3 +2907,49 @@ footer {
   font-size: 28px;
   border: 2px solid #333;
 }
+
+#ludoAttackNotice {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,.65);
+  padding: 15px;
+  animation: attackFade .25s ease;
+}
+
+.ludo-attack-card {
+  width: min(100%, 340px);
+  text-align: center;
+  padding: 25px 15px;
+  border-radius: 22px;
+  color: #fff;
+  background: linear-gradient(135deg,#7c2d12,#be185d,#6d28d9);
+  box-shadow: 0 0 30px #facc15;
+  animation: attackPop .4s ease;
+}
+
+.ludo-attack-card h2 {
+  font-size: 30px;
+  margin: 10px 0;
+}
+
+.ludo-attack-card h3 {
+  color: #fde68a;
+}
+
+.ludo-attack-emoji {
+  font-size: 38px;
+}
+
+@keyframes attackPop {
+  from { transform: scale(.5); }
+  to { transform: scale(1); }
+}
+
+@keyframes attackFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
