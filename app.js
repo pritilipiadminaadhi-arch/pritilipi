@@ -2684,7 +2684,9 @@ function startBotGame() {
   $("gameLobby")?.classList.add("hidden");
   $("gameRoomArea")?.classList.remove("hidden");
 
-  setText("activeRoomCode", "SINGLE PLAYER");
+  if ($("activeRoomCode")) {
+  $("activeRoomCode").textContent = "SINGLE PLAYER";
+}
 
   renderBotGame();
 }
