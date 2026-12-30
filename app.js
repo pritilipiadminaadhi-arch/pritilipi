@@ -3208,6 +3208,17 @@ $("gameBoard")?.addEventListener("click", event => {
     handleBotDiceRoll();
   }
 });
+   const tokenButton = event.target.closest("[data-ludo-token]");
+
+if (tokenButton && botGame?.type === "ludo") {
+  const index = Number(tokenButton.dataset.ludoToken);
+  const player = botGame.players[botGame.turn];
+
+  if (botGame.pendingTokens?.includes(index)) {
+    moveLudoToken(player, index, botGame.pendingDice);
+  }
+  return;
+}
 }
 
 /* -------------------- APP START -------------------- */
