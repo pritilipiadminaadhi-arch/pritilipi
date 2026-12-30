@@ -3083,6 +3083,15 @@ $("createGameRoom")?.addEventListener("click", createGameRoom);
 $("joinGameRoom")?.addEventListener("submit", joinGameRoom);
 
 $("quickGameMatch")?.addEventListener("click", quickMatchGame);
+   // SINGLE PLAYER VS BOTS
+
+$("playWithBot")?.addEventListener("click", startBotGame);
+
+$("gameBoard")?.addEventListener("click", event => {
+  if (event.target.closest("[data-bot-roll]")) {
+    handleBotDiceRoll();
+  }
+});
 }
 
 /* -------------------- APP START -------------------- */
