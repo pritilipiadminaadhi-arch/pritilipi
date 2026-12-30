@@ -2640,3 +2640,117 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+/* LUDO BOARD DESIGN */
+.ludo-board {
+  width: min(94vw, 560px);
+  aspect-ratio: 1 / 1;
+  margin: 25px auto;
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  grid-template-rows: repeat(15, 1fr);
+  position: relative;
+  background: white;
+  border: 4px solid #26334d;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px #0003;
+}
+
+.ludo-home {
+  grid-column: span 4;
+  grid-row: span 4;
+  margin: 3px;
+  border: 3px solid white;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 900;
+  font-size: clamp(9px, 2vw, 16px);
+}
+
+.ludo-square {
+  background: #fff;
+  border: 1px solid #aab3c2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  font-size: 8px;
+}
+
+.ludo-square small {
+  font-size: clamp(6px, 1.2vw, 10px);
+  color: #333;
+}
+
+.ludo-square-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px;
+}
+
+.ludo-token {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(12px, 2.5vw, 22px);
+  height: clamp(12px, 2.5vw, 22px);
+  border: 1px solid white;
+  border-radius: 50%;
+  color: white;
+  font-size: clamp(5px, .8vw, 8px);
+  font-weight: bold;
+  overflow: hidden;
+}
+
+.ludo-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(
+    #e53935 0deg 90deg,
+    #168b45 90deg 180deg,
+    #2878d0 180deg 270deg,
+    #f0b429 270deg 360deg
+  );
+  font-size: 35px;
+  border: 2px solid #26334d;
+  z-index: 2;
+}
+
+.ludo-home-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ludo-token-home {
+  border: 2px solid;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+
+.ludo-home-token {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  margin: 6px;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+}
+
+@media(max-width:500px) {
+  .ludo-board {
+    width: 96vw;
+    border-width: 2px;
+  }
+}
