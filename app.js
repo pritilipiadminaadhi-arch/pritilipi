@@ -2713,7 +2713,63 @@ const LUDO_HOME_LANES = [
   [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
 ];
 
+function renderSnakeBotGame(message = "") {
+  const board = $("gameBoard");
+  if (!board || !botGame) return;
 
+  let cells = "";
+
+  for (let row = 9; row >= 0; row--) {
+    const leftToRight = (9 - row) % 2 === 0;
+
+    for (let col = 0; col < 10; col++) {
+      const number = leftToRight
+        ? row * 10 + col + 1
+        : row * 10 + (9 - col) + 1;
+
+      const playersHere = botGame.players
+        .filter(p => p.position === number)
+        .map(p => p.name);
+
+      const jump = snakeLadders[number];
+
+      cells += `
+        <div class="snake-cell">
+          <strong>${number}</strong>
+          ${jump ? `<small>${jump > number ? "🪜" : "🐍"} ${jump}</small>` : ""}
+          ${playersHere.map(name =>
+            `<span title="${safeText(name)}">👤</span>`
+          ).join("")}
+        </div>
+      `;
+    }
+  }
+
+  board.innerHTML = `
+    <h3>🐍 Snake & Ladder</h3>
+    <p>${safeText(message)}</p>
+    <div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;">
+      ${cells}
+    </div>
+    <div style="margin-top:12px">
+      ${botGame.players.map(p => `
+        <p>${safeText(p.name)} — സ്ഥാനം: ${p.position}</p>
+      `).join("")}
+    </div>
+    ${botGame.finished ? "" : `
+      <button type="button" id="snakeRollBtn">🎲 Dice Roll</button>
+    `}
+  `;
+
+  $("snakeRollBtn")?.addEventListener("click", () => {
+    if (botGame.turn !== 0 || botGame.finished) return;
+    const dice = Math.floor(Math.random() * 6) + 1;
+    playBotMove(dice);
+    if (!botGame.finished && botGame.turn !== 0) {
+      setTimeout(botTakeTurn, 800);
+    }
+  });
+}
 
 function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice ഉരുട്ടൂ 🎲") {
   if (!botGame) return;
