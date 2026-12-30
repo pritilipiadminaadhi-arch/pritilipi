@@ -2640,9 +2640,6 @@ async function loadGameRoom() {
 let botGame = null;
 
 const snakeLadders = {
-
-  
-const snakeLadders = {
   // 🪜 6 Ladders
   2: 23,
   8: 26,
