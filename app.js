@@ -3459,12 +3459,12 @@ async function start() {
     session = data?.session || null;
 
     if (session) {
-  await ensureProfile();
-  await loadAdminRole();
-  setLoggedInUI();
-     await navigate("home");
-  await showBirthdayCelebration();
-} else {
+      await ensureProfile();
+      await loadAdminRole();
+      setLoggedInUI();
+      await navigate("home");
+      await showBirthdayCelebration();
+    } else {
       setLoggedInUI();
       showWelcome();
     }
@@ -3476,9 +3476,10 @@ async function start() {
         setTimeout(async () => {
           try {
             await ensureProfile();
+            await loadAdminRole();
             setLoggedInUI();
             await navigate("home");
-             await showBirthdayCelebration();
+            await showBirthdayCelebration();
           } catch (error) {
             console.error("Auth state update error:", error);
             toast(error.message || "Could not load your account.");
@@ -3490,27 +3491,24 @@ async function start() {
         profile = null;
 
         if (chatChannel) {
-          profile = null;
+          db.removeChannel(chatChannel);
+          chatChannel = null;
+        }
 
-if (chatChannel) {
-  db.removeChannel(chatChannel);
-  chatChannel = null;
-}
+        setLoggedInUI();
+        showWelcome();
+      }
+    });
 
-setLoggedInUI();
-showWelcome();
-}
+  } catch (error) {
+    console.error("Startup error:", error);
+    showWelcome();
 
-} 
-  catch (error) {
-  console.error("Startup error:", error);
-  showWelcome();
-
-  toast(
-    "App connection error: " +
-    (error.message || "Please refresh.")
-  );
-}
+    toast(
+      "App connection error: " +
+      (error.message || "Please refresh.")
+    );
+  }
 }
 
 start();
