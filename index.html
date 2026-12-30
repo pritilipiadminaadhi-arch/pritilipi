@@ -539,7 +539,31 @@
 
     <div id="gameLobby" class="game-lobby hidden">
       <h3 id="selectedGameTitle">Game Room</h3>
+<!-- SINGLE PLAYER VS BOT -->
+<div class="bot-game-option">
+  <h3>🤖 Play with Computer</h3>
 
+  <label for="botCount">
+    എത്ര Bots വേണം?
+  </label>
+
+  <select id="botCount">
+    <option value="1">1 Bot</option>
+    <option value="2">2 Bots</option>
+    <option value="3" selected>3 Bots</option>
+  </select>
+
+  <button
+    type="button"
+    id="playWithBot"
+    class="btn primary">
+    🎮 Play Single Player
+  </button>
+</div>
+
+<hr>
+<h3>🌐 Multiplayer</h3>
+      
       <button id="createGameRoom" class="btn primary">
         🏠 Create Room
       </button>
