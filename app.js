@@ -2396,6 +2396,243 @@ async function submitContactMessage(event) {
     status.textContent = "Your message has been submitted. Thank you!";
   }
 }
+// =========================
+// GAME ZONE FUNCTIONS
+// =========================
+
+function resetGameZone() {
+  const lobby = $("gameLobby");
+  const roomArea = $("gameRoomArea");
+
+  lobby?.classList.add("hidden");
+  roomArea?.classList.add("hidden");
+
+  currentGameRoom = null;
+}
+
+function selectGame(game) {
+  if (game !== "ludo" && game !== "snake") return;
+
+  currentGameType = game;
+
+  const lobby = $("gameLobby");
+  const title = $("selectedGameTitle");
+  const status = $("gameStatus");
+
+  if (!session?.user?.id) {
+    toast("Game കളിക്കാൻ ആദ്യം Login ചെയ്യുക.");
+    return;
+  }
+
+  if (title) {
+    title.textContent =
+      game === "ludo" ? "🎲 Ludo Room" : "🐍 Snake & Ladder Room";
+  }
+
+  if (status) status.textContent = "";
+
+  lobby?.classList.remove("hidden");
+  $("gameRoomArea")?.classList.add("hidden");
+}
+
+async function createGameRoom() {
+  if (!session?.user?.id) {
+    toast("ആദ്യം Login ചെയ്യുക.");
+    return;
+  }
+
+  const status = $("gameStatus");
+  if (status) status.textContent = "Room സൃഷ്ടിക്കുന്നു...";
+
+  const { data, error } = await db.rpc("create_game_room", {
+    p_game_type: currentGameType,
+    p_max_players: 4
+  });
+
+  if (error) {
+    console.error("Create game room:", error);
+    if (status) status.textContent = error.message;
+    return;
+  }
+
+  const room = Array.isArray(data) ? data[0] : data;
+
+  if (!room?.room_id) {
+    if (status) status.textContent = "Room സൃഷ്ടിക്കാനായില്ല.";
+    return;
+  }
+
+  await openGameRoom(room.room_id, room.room_code);
+}
+
+async function joinGameRoom(event) {
+  event.preventDefault();
+
+  if (!session?.user?.id) {
+    toast("ആദ്യം Login ചെയ്യുക.");
+    return;
+  }
+
+  const code = $("gameRoomCode")?.value.trim().toUpperCase();
+
+  if (!code) {
+    toast("Room Code നൽകുക.");
+    return;
+  }
+
+  const status = $("gameStatus");
+  if (status) status.textContent = "Room-ൽ ചേരുന്നു...";
+
+  const { data, error } = await db.rpc("join_game_room", {
+    p_room_code: code
+  });
+
+  if (error) {
+    console.error("Join game room:", error);
+    if (status) status.textContent = error.message;
+    return;
+  }
+
+  const room = Array.isArray(data) ? data[0] : data;
+
+  if (!room?.room_id) {
+    if (status) status.textContent = "Room-ൽ ചേരാനായില്ല.";
+    return;
+  }
+
+  await openGameRoom(room.room_id, room.room_code);
+}
+
+async function quickMatchGame() {
+  if (!session?.user?.id) {
+    toast("ആദ്യം Login ചെയ്യുക.");
+    return;
+  }
+
+  const status = $("gameStatus");
+  if (status) status.textContent = "Players-നെ തിരയുന്നു...";
+
+  const { data, error } = await db.rpc("quick_match_game", {
+    p_game_type: currentGameType
+  });
+
+  if (error) {
+    console.error("Quick match:", error);
+    if (status) status.textContent = error.message;
+    return;
+  }
+
+  const room = Array.isArray(data) ? data[0] : data;
+
+  if (!room?.room_id) {
+    if (status) status.textContent = "Match കണ്ടെത്താനായില്ല.";
+    return;
+  }
+
+  await openGameRoom(room.room_id, room.room_code);
+}
+
+async function openGameRoom(roomId, roomCode) {
+  currentGameRoom = {
+    id: roomId,
+    code: roomCode
+  };
+
+  $("gameLobby")?.classList.add("hidden");
+  $("gameRoomArea")?.classList.remove("hidden");
+
+  if ($("activeRoomCode")) {
+    $("activeRoomCode").textContent = roomCode;
+  }
+
+  await loadGameRoom();
+
+  if (gameRealtimeChannel) {
+    await db.removeChannel(gameRealtimeChannel);
+    gameRealtimeChannel = null;
+  }
+
+  gameRealtimeChannel = db
+    .channel("game-room-" + roomId)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "game_players",
+        filter: "room_id=eq." + roomId
+      },
+      () => loadGameRoom()
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "game_rooms",
+        filter: "id=eq." + roomId
+      },
+      () => loadGameRoom()
+    )
+    .subscribe();
+}
+
+async function loadGameRoom() {
+  if (!currentGameRoom) return;
+
+  const roomId = currentGameRoom.id;
+
+  const { data: room, error: roomError } = await db
+    .from("game_rooms")
+    .select("*")
+    .eq("id", roomId)
+    .maybeSingle();
+
+  if (roomError) {
+    console.error("Game room load:", roomError);
+    toast("Room വിവരങ്ങൾ ലഭിച്ചില്ല: " + roomError.message);
+    return;
+  }
+
+  if (!room) {
+    toast("ഈ Room ലഭ്യമല്ല.");
+    return;
+  }
+
+  const { data: players, error: playerError } = await db
+    .from("game_players")
+    .select("display_name, seat_no")
+    .eq("room_id", roomId)
+    .order("seat_no");
+
+  if (playerError) {
+    console.error("Game players load:", playerError);
+    toast("Players വിവരങ്ങൾ ലഭിച്ചില്ല: " + playerError.message);
+    return;
+  }
+
+  const playerBox = $("gamePlayers");
+
+  if (playerBox) {
+    playerBox.innerHTML = (players || []).map(player => `
+      <div>
+        👤 ${safeText(player.display_name)}
+        <small>Player ${Number(player.seat_no) + 1}</small>
+      </div>
+    `).join("");
+  }
+
+  const board = $("gameBoard");
+
+  if (board) {
+    board.innerHTML = `
+      <h3>${room.game_type === "ludo" ? "🎲 Ludo" : "🐍 Snake & Ladder"}</h3>
+      <p>Players: ${(players || []).length} / ${room.max_players}</p>
+      <p>Status: ${safeText(room.status)}</p>
+      <p>മറ്റുള്ളവർ Room-ൽ ചേരുന്നത് കാത്തിരിക്കുക.</p>
+    `;
+  }
+}
 
 /* -------------------- EVENT LISTENERS -------------------- */
 
