@@ -2788,19 +2788,22 @@ const homeLaneCells = LUDO_HOME_LANES.map((lane, playerIndex) =>
   `;
 }).join("");
 
-  const homeZones = [
-    { x: 1, y: 1, color: "#e53935", label: "RED" },
-    { x: 11, y: 1, color: "#168b45", label: "GREEN" },
-    { x: 1, y: 11, color: "#f0b429", label: "YELLOW" },
-    { x: 11, y: 11, color: "#2878d0", label: "BLUE" }
-  ].map(zone => `
-    <div class="ludo-home"
-      style="grid-column:${zone.x}/span 4;
-             grid-row:${zone.y}/span 4;
-             background:${zone.color}">
-      <strong>${zone.label} HOME</strong>
-    </div>
-  `).join("");
+  
+const homeZones = [
+  { x: 1, y: 1, color: "#e53935", label: "RED" },
+  { x: 10, y: 1, color: "#168b45", label: "GREEN" },
+  { x: 1, y: 10, color: "#f0b429", label: "YELLOW" },
+  { x: 10, y: 10, color: "#2878d0", label: "BLUE" }
+].map(zone => `
+  <div class="ludo-home"
+    style="
+      grid-column:${zone.x}/span 6;
+      grid-row:${zone.y}/span 6;
+      background:${zone.color};
+    ">
+    <strong>${zone.label} HOME</strong>
+  </div>
+`).join("");
 
   const playerCards = botGame.players.map((p, i) => `
     <div class="bot-player-card"
