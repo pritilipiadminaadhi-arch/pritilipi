@@ -2954,45 +2954,55 @@ function playBotMove(dice) {
   );
 }
 
+
 function moveLudoToken(player, tokenIndex, dice) {
   if (!botGame || botGame.finished) return;
 
   const oldPosition = player.tokens[tokenIndex];
 
-  if (oldPosition === -1 && dice === 6) {
+  // Base-ൽ നിന്ന് പുറത്തുവരാൻ 6 വേണം
+  if (oldPosition === -1) {
+    if (dice !== 6) return;
     player.tokens[tokenIndex] = 0;
- 
-} else if (oldPosition >= 0 && oldPosition + dice <= 57) {
-  player.tokens[tokenIndex] = oldPosition + dice;
+  } else {
+    // Home-ൽ എത്തിയ ഗോട്ടി വീണ്ടും നീക്കരുത്
+    if (oldPosition >= 57) return;
 
-  if (player.tokens[tokenIndex] >= 52) {
-    player.tokens[tokenIndex] = 52 + (oldPosition + dice - 52);
+    const newPosition = oldPosition + dice;
+
+    // Home-ൽ കൃത്യമായി എത്തണം
+    if (newPosition > 57) return;
+
+    player.tokens[tokenIndex] = newPosition;
   }
-}
-     else {
-    return;
-  }
 
-  const globalPosition = (LUDO_START[botGame.players.indexOf(player)] + player.tokens[tokenIndex]) % 52;
+  const playerIndex = botGame.players.indexOf(player);
+  const newPosition = player.tokens[tokenIndex];
 
-  // Capture opponents only on non-safe track squares.
-  const safeSquares = [0, 8, 13, 21, 26, 34, 39, 47];
+  // Track-ൽ മാത്രമേ capture നടക്കൂ
+  if (newPosition < 52) {
+    const globalPosition =
+      (LUDO_START[playerIndex] + newPosition) % 52;
 
-  if (player.tokens[tokenIndex] < 52 && !safeSquares.includes(globalPosition)) {
-    botGame.players.forEach(other => {
-      if (other === player) return;
+    const safeSquares = [0, 8, 13, 21, 26, 34, 39, 47];
 
-      other.tokens = other.tokens.map(pos => {
-        if (pos >= 0 && pos < 52) {
-          const otherIndex = botGame.players.indexOf(other);
-          const otherGlobal = (LUDO_START[otherIndex] + pos) % 52;
-          if (otherGlobal === globalPosition) return -1;
-        }
-        return pos;
+    if (!safeSquares.includes(globalPosition)) {
+      botGame.players.forEach((other, otherIndex) => {
+        if (other === player) return;
+
+        other.tokens = other.tokens.map(pos => {
+          if (pos < 0 || pos >= 52) return pos;
+
+          const otherGlobal =
+            (LUDO_START[otherIndex] + pos) % 52;
+
+          return otherGlobal === globalPosition ? -1 : pos;
+        });
       });
-    });
+    }
   }
 
+  // നാല് ഗോട്ടികളും Home-ൽ എത്തിയാൽ വിജയം
   if (player.tokens.every(pos => pos === 57)) {
     botGame.finished = true;
     renderBotGame(`🏆 ${player.name} വിജയിച്ചു!`);
@@ -3002,8 +3012,10 @@ function moveLudoToken(player, tokenIndex, dice) {
   botGame.pendingDice = null;
   botGame.pendingTokens = [];
 
+  // 6 കിട്ടിയാൽ അതേ കളിക്കാരന് വീണ്ടും അവസരം
   if (dice !== 6) {
-    botGame.turn = (botGame.turn + 1) % botGame.players.length;
+    botGame.turn =
+      (botGame.turn + 1) % botGame.players.length;
   }
 
   renderBotGame(`${player.name} ഗോട്ടി ${tokenIndex + 1} നീക്കി! 🎲`);
