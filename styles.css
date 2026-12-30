@@ -2484,3 +2484,50 @@ footer {
     font-size: 10px;
   }
 }
+
+/* PLAYER NAME TOKENS */
+.bot-name-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+}
+
+.bot-name-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 5px;
+  border-radius: 7px;
+  color: white;
+  font-size: 9px;
+  font-weight: bold;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 5px #0003;
+}
+
+.bot-name-token small {
+  font-size: 8px;
+  color: white;
+}
+
+.bot-race-cell,
+.bot-snake-cell {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bot-race-cell .bot-name-token,
+.bot-snake-cell .bot-name-token {
+  margin: 2px;
+}
+
+@media(max-width:500px) {
+  .bot-name-token {
+    font-size: 7px;
+    padding: 2px 3px;
+  }
+}
