@@ -2973,22 +2973,19 @@ function playBotMove(dice) {
 }
 
 
+
 function moveLudoToken(player, tokenIndex, dice) {
   if (!botGame || botGame.finished) return;
 
   const oldPosition = player.tokens[tokenIndex];
 
-  // Base-ൽ നിന്ന് പുറത്തുവരാൻ 6 വേണം
   if (oldPosition === -1) {
     if (dice !== 6) return;
     player.tokens[tokenIndex] = 0;
   } else {
-    // Home-ൽ എത്തിയ ഗോട്ടി വീണ്ടും നീക്കരുത്
     if (oldPosition >= 57) return;
 
     const newPosition = oldPosition + dice;
-
-    // Home-ൽ കൃത്യമായി എത്തണം
     if (newPosition > 57) return;
 
     player.tokens[tokenIndex] = newPosition;
@@ -2996,47 +2993,88 @@ function moveLudoToken(player, tokenIndex, dice) {
 
   const playerIndex = botGame.players.indexOf(player);
   const newPosition = player.tokens[tokenIndex];
+  const safeSquares = [0, 8, 13, 21, 26, 34, 39, 47];
 
-  // Track-ൽ മാത്രമേ capture നടക്കൂ
+  let capturedPlayers = [];
+
   if (newPosition < 52) {
     const globalPosition =
       (LUDO_START[playerIndex] + newPosition) % 52;
-
-    const safeSquares = [0, 8, 13, 21, 26, 34, 39, 47];
 
     if (!safeSquares.includes(globalPosition)) {
       botGame.players.forEach((other, otherIndex) => {
         if (other === player) return;
 
-        other.tokens = other.tokens.map(pos => {
+        other.tokens = other.tokens.map((pos, index) => {
           if (pos < 0 || pos >= 52) return pos;
 
           const otherGlobal =
             (LUDO_START[otherIndex] + pos) % 52;
 
-          return otherGlobal === globalPosition ? -1 : pos;
+          if (otherGlobal === globalPosition) {
+            capturedPlayers.push({
+              name: other.name,
+              token: index + 1
+            });
+            return -1;
+          }
+
+          return pos;
         });
       });
     }
   }
 
-  // നാല് ഗോട്ടികളും Home-ൽ എത്തിയാൽ വിജയം
+  botGame.pendingDice = null;
+  botGame.pendingTokens = [];
+
   if (player.tokens.every(pos => pos === 57)) {
     botGame.finished = true;
     renderBotGame(`🏆 ${player.name} വിജയിച്ചു!`);
     return;
   }
 
-  botGame.pendingDice = null;
-  botGame.pendingTokens = [];
-
-  // 6 കിട്ടിയാൽ അതേ കളിക്കാരന് വീണ്ടും അവസരം
   if (dice !== 6) {
     botGame.turn =
       (botGame.turn + 1) % botGame.players.length;
   }
 
-  renderBotGame(`${player.name} ഗോട്ടി ${tokenIndex + 1} നീക്കി! 🎲`);
+  if (capturedPlayers.length) {
+    capturedPlayers.forEach(victim => {
+      showLudoAttackNotice(player.name, victim.name);
+    });
+
+    renderBotGame(
+      `🎉 ${player.name} ${capturedPlayers.length} ഗോട്ടി വെട്ടി!`
+    );
+  } else {
+    renderBotGame(`${player.name} ഗോട്ടി ${tokenIndex + 1} നീക്കി! 🎲`);
+  }
+}
+
+function showLudoAttackNotice(attacker, victim) {
+  const oldNotice = document.getElementById("ludoAttackNotice");
+  if (oldNotice) oldNotice.remove();
+
+  const notice = document.createElement("div");
+  notice.id = "ludoAttackNotice";
+
+  notice.innerHTML = `
+    <div class="ludo-attack-card">
+      <div class="ludo-attack-emoji">🎉😂🎊</div>
+      <h2>സവാരിഗിരിഗിരി!</h2>
+      <h3>🏆 CONGRATULATIONS!</h3>
+      <p>⚔️ ആക്രമിച്ചത്: <b>${safeText(attacker)}</b></p>
+      <p>😭 ഗോട്ടി പോയത്: <b>${safeText(victim)}</b></p>
+      <h3>അടിപൊളി അറ്റാക്ക്! 🤣</h3>
+    </div>
+  `;
+
+  document.body.appendChild(notice);
+
+  setTimeout(() => {
+    notice.remove();
+  }, 3000);
 }
 
 function handleBotDiceRoll() {
