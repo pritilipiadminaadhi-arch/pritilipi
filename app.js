@@ -2740,6 +2740,31 @@ function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice �
     ).join("");
   };
 
+const homeLaneCells = LUDO_HOME_LANES.map((lane, playerIndex) =>
+  lane.map((coord, laneIndex) => {
+    const [x, y] = coord;
+
+    const tokens = botGame.players[playerIndex].tokens
+      .map((pos, tokenIndex) =>
+        pos === 52 + laneIndex
+          ? `<span class="ludo-token"
+              style="background:${botGame.players[playerIndex].color}">
+              ${safeText(botGame.players[playerIndex].name.slice(0,5))}-${tokenIndex + 1}
+            </span>`
+          : ""
+      ).join("");
+
+    return `
+      <div class="ludo-square"
+        style="grid-column:${x + 1};grid-row:${y + 1};
+               background:${botGame.players[playerIndex].color}">
+        <div class="ludo-square-tokens">${tokens}</div>
+      </div>
+    `;
+  }).join("")
+).join("");
+
+   
   const cells = LUDO_PATH.map((coord, index) => {
   const [x, y] = coord;
 
