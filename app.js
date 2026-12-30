@@ -21,6 +21,10 @@ let members = [];
 let chatChannel = null;
 let currentAdminRole = null;
 
+// GAME ZONE
+let currentGameType = "ludo";
+let currentGameRoom = null;
+let gameRealtimeChannel = null;
 const ADMIN_CONTACT_EMAIL = "";
 
 const pageNames = {
