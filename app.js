@@ -3330,6 +3330,7 @@ $("gameBoard")?.addEventListener("click", event => {
   }
 
 });
+}
 
    /* -------------------- APP START -------------------- */
 
