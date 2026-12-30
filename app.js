@@ -2732,14 +2732,27 @@ function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice �
   };
 
   const cells = LUDO_PATH.map((coord, index) => {
-    const [x, y] = coord;
-    return `
-      <div class="ludo-square"
-        style="grid-column:${x + 1};grid-row:${y + 1}">
-        <small>${index + 1}</small>
-        <div class="ludo-square-tokens">${tokensAt(index)}</div>
-      </div>`;
-  }).join("");
+  const [x, y] = coord;
+
+  const safeSquares = [0, 8, 13, 21, 26, 34, 39, 47];
+
+  const isSafe = safeSquares.includes(index);
+
+  return `
+    <div class="ludo-square"
+      style="
+        grid-column:${x + 1};
+        grid-row:${y + 1};
+        background:${isSafe ? '#ffe082' : '#ffffff'};
+        border:1px solid #536477;
+      ">
+      ${isSafe ? "★" : ""}
+      <div class="ludo-square-tokens">
+        ${tokensAt(index)}
+      </div>
+    </div>
+  `;
+}).join("");
 
   const homeZones = [
     { x: 1, y: 1, color: "#e53935", label: "RED" },
