@@ -2874,12 +2874,17 @@ const homeLaneCells = LUDO_HOME_LANES.map((lane, playerIndex) =>
   }
 }
 
+
 function botTakeTurn() {
   if (!botGame || botGame.finished) return;
+
   const player = botGame.players[botGame.turn];
+
   if (!player || player.human) return;
 
-  playBotMove(Math.floor(Math.random() * 6) + 1);
+  const dice = Math.floor(Math.random() * 6) + 1;
+
+  playBotMove(dice);
 }
 
 
