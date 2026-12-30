@@ -2823,15 +2823,17 @@ const homeLaneCells = LUDO_HOME_LANES.map((lane, playerIndex) =>
     </div>
   `).join("");
 
+ 
   board.innerHTML = `
     <div class="bot-game-screen">
       <h2>🎲 Ludo vs Bots</h2>
+
       <div class="bot-player-list">${playerCards}</div>
 
       <div class="ludo-board">
         ${homeZones}
-${cells}
-${homeLaneCells}
+        ${cells}
+        ${homeLaneCells}
         <div class="ludo-center"
           style="grid-column:7/span 3;grid-row:7/span 3">
           🏆
@@ -2844,32 +2846,25 @@ ${homeLaneCells}
       <div class="bot-turn">
         <h3>${safeText(player.name)}-ന്റെ ഊഴം</h3>
         <div class="bot-dice">${botGame.dice || "🎲"}</div>
-        
-<p>${safeText(message)}</p>
+        <p>${safeText(message)}</p>
 
-${!botGame.finished && player.human && botGame.pendingTokens?.length
-  ? `
-    <h3>നീക്കേണ്ട ഗോട്ടി തിരഞ്ഞെടുക്കൂ</h3>
-    <div class="ludo-choice-buttons">
-      ${botGame.pendingTokens.map(index => `
-        <button type="button"
-          class="btn primary"
-          data-ludo-token="${index}">
-          ഗോട്ടി ${index + 1}
-        </button>
-      `).join("")}
-    </div>
-  `
-  : !botGame.finished && player.human
-    ? `<button type="button" class="btn primary" data-bot-roll>
-         🎲 Roll Dice
-       </button>`
-    : ""}
-</div>
-</div>
-</div>
-</div>
-</div>
+        ${!botGame.finished && player.human && botGame.pendingTokens?.length
+          ? `
+            <h3>നീക്കേണ്ട ഗോട്ടി തിരഞ്ഞെടുക്കൂ</h3>
+            <div class="ludo-choice-buttons">
+              ${botGame.pendingTokens.map(index => `
+                <button type="button" class="btn primary"
+                  data-ludo-token="${index}">
+                  ഗോട്ടി ${index + 1}
+                </button>
+              `).join("")}
+            </div>
+          `
+          : !botGame.finished && player.human
+            ? `<button type="button" class="btn primary" data-bot-roll>
+                 🎲 Roll Dice
+               </button>`
+            : ""}
       </div>
     </div>
   `;
