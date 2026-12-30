@@ -2831,17 +2831,22 @@ function botTakeTurn() {
   playBotMove(Math.floor(Math.random() * 6) + 1);
 }
 
+
 function playBotMove(dice) {
   if (!botGame || botGame.finished) return;
 
   const player = botGame.players[botGame.turn];
-  const isLudo = botGame.type === "ludo";
-  let message = `${player.name} ഉരുട്ടിയത് ${dice} 🎲`;
+  if (!player) return;
 
-  if (!isLudo) {
+  botGame.dice = dice;
+
+  if (botGame.type !== "ludo") {
+    let message = `${player.name} ഉരുട്ടിയത് ${dice} 🎲`;
+
     if (player.position + dice <= 100) {
       player.position += dice;
       const jump = snakeLadders[player.position];
+
       if (jump) {
         message += jump > player.position
           ? " — ഏണി കയറി! 🪜"
@@ -2849,7 +2854,7 @@ function playBotMove(dice) {
         player.position = jump;
       }
     } else {
-      message += " — 100-ൽ എത്താൻ കൃത്യമായ നമ്പർ വേണം.";
+      message += " — കൃത്യമായ നമ്പർ വേണം.";
     }
 
     if (player.position === 100) {
@@ -2857,41 +2862,94 @@ function playBotMove(dice) {
       renderBotGame(`🏆 ${player.name} വിജയിച്ചു!`);
       return;
     }
-  } else {
-    let tokenIndex = player.tokens.findIndex(t => t >= 0 && t < 57);
 
-    if (player.tokens.every(t => t === -1)) {
-      if (dice === 6) {
-        tokenIndex = 0;
-        player.tokens[tokenIndex] = 0;
-        message += " — Token പുറത്തുവന്നു!";
-      } else {
-        message += " — Token പുറത്തെടുക്കാൻ 6 വേണം.";
-      }
-    } else if (tokenIndex >= 0) {
-      const next = player.tokens[tokenIndex] + dice;
-      if (next <= 57) {
-        player.tokens[tokenIndex] = next;
-        message += ` — Token ${tokenIndex + 1} നീങ്ങി.`;
-      } else {
-        message += " — കൃത്യമായ നമ്പർ വേണം.";
-      }
+    if (dice !== 6) {
+      botGame.turn = (botGame.turn + 1) % botGame.players.length;
     }
 
-    if (player.tokens.every(t => t === 57)) {
-      botGame.finished = true;
-      renderBotGame(`🏆 ${player.name} വിജയിച്ചു!`);
-      return;
-    }
+    renderBotGame(message);
+    return;
   }
 
-  botGame.dice = dice;
+  const available = player.tokens
+    .map((pos, index) => ({ pos, index }))
+    .filter(t =>
+      (t.pos === -1 && dice === 6) ||
+      (t.pos >= 0 && t.pos < 57 && t.pos + dice <= 57)
+    );
+
+  if (available.length === 0) {
+    if (dice !== 6) {
+      botGame.turn = (botGame.turn + 1) % botGame.players.length;
+    }
+    renderBotGame(`${player.name}: നീക്കാൻ പറ്റുന്ന ഗോട്ടിയില്ല.`);
+    return;
+  }
+
+  // Bot selects a legal token automatically.
+  // Human chooses a token using the buttons shown below.
+  if (!player.human) {
+    const chosen = available[
+      Math.floor(Math.random() * available.length)
+    ];
+    moveLudoToken(player, chosen.index, dice);
+    return;
+  }
+
+  botGame.pendingDice = dice;
+  botGame.pendingTokens = available.map(t => t.index);
+  renderBotGame(
+    `നീക്കേണ്ട ഗോട്ടി തിരഞ്ഞെടുക്കൂ (${available.length} ഗോട്ടികൾ).`
+  );
+}
+
+function moveLudoToken(player, tokenIndex, dice) {
+  if (!botGame || botGame.finished) return;
+
+  const oldPosition = player.tokens[tokenIndex];
+
+  if (oldPosition === -1 && dice === 6) {
+    player.tokens[tokenIndex] = 0;
+  } else if (oldPosition >= 0 && oldPosition + dice <= 57) {
+    player.tokens[tokenIndex] = oldPosition + dice;
+  } else {
+    return;
+  }
+
+  const globalPosition = (LUDO_START[botGame.players.indexOf(player)] + player.tokens[tokenIndex]) % 52;
+
+  // Capture opponents only on non-safe track squares.
+  const safeSquares = [0, 8, 13, 21, 26, 34, 39, 47];
+
+  if (player.tokens[tokenIndex] < 52 && !safeSquares.includes(globalPosition)) {
+    botGame.players.forEach(other => {
+      if (other === player) return;
+
+      other.tokens = other.tokens.map(pos => {
+        if (pos >= 0 && pos < 52) {
+          const otherIndex = botGame.players.indexOf(other);
+          const otherGlobal = (LUDO_START[otherIndex] + pos) % 52;
+          if (otherGlobal === globalPosition) return -1;
+        }
+        return pos;
+      });
+    });
+  }
+
+  if (player.tokens.every(pos => pos === 57)) {
+    botGame.finished = true;
+    renderBotGame(`🏆 ${player.name} വിജയിച്ചു!`);
+    return;
+  }
+
+  botGame.pendingDice = null;
+  botGame.pendingTokens = [];
 
   if (dice !== 6) {
     botGame.turn = (botGame.turn + 1) % botGame.players.length;
   }
 
-  renderBotGame(message);
+  renderBotGame(`${player.name} ഗോട്ടി ${tokenIndex + 1} നീക്കി! 🎲`);
 }
 
 function handleBotDiceRoll() {
