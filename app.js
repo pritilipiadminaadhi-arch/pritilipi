@@ -2966,9 +2966,15 @@ function moveLudoToken(player, tokenIndex, dice) {
 
   if (oldPosition === -1 && dice === 6) {
     player.tokens[tokenIndex] = 0;
-  } else if (oldPosition >= 0 && oldPosition + dice <= 57) {
-    player.tokens[tokenIndex] = oldPosition + dice;
-  } else {
+ 
+} else if (oldPosition >= 0 && oldPosition + dice <= 57) {
+  player.tokens[tokenIndex] = oldPosition + dice;
+
+  if (player.tokens[tokenIndex] >= 52) {
+    player.tokens[tokenIndex] = 52 + (oldPosition + dice - 52);
+  }
+}
+     else {
     return;
   }
 
