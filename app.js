@@ -3402,4 +3402,3 @@ async function start() {
   }
 }
 
-start();
