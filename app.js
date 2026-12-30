@@ -3499,7 +3499,7 @@ async function start() {
       }
     });
 
-  } catch (error) {
+    catch (error) {
     console.error("Startup error:", error);
     showWelcome();
 
