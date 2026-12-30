@@ -3314,25 +3314,7 @@ $("gameBoard")?.addEventListener("click", event => {
     return;
   }
 
-  const tokenButton = event.target.closest("[data-ludo-token]");
-
-  if (tokenButton && botGame?.type === "ludo") {
-    const index = Number(tokenButton.dataset.ludoToken);
-    const player = botGame.players[botGame.turn];
-
-    if (
-      player?.human &&
-      botGame.pendingTokens?.includes(index)
-    ) {
-      moveLudoToken(player, index, botGame.pendingDice);
-    }
-
-    return;
-  }
-
-});
-
-  // Ludo token selection
+    // Ludo token selection
      const tokenButton = event.target.closest("[data-ludo-token]");
 
 if (tokenButton && botGame?.type === "ludo") {
