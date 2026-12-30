@@ -2822,7 +2822,7 @@ function renderSnakeBotGame(message = "") {
     }
   }, 250);
 });
-
+}
 function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice ഉരുട്ടൂ 🎲") {
   if (!botGame) return;
 
