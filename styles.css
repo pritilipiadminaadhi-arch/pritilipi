@@ -2172,9 +2172,15 @@ footer {
   padding: 12px;
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
+/* FLOATING CHAT BUTTON */
+#floatingChatToggle {
+  position: fixed;
+  right: 16px;
+  bottom: 20px;
+  z-index: 99998;
+}
 
-#floatingChatToggle {/* FLOATING CHAT — SENDER RIGHT, OTHERS LEFT */
-
+/* CHAT MESSAGE ALIGNMENT */
 #floatingChatMessages {
   display: flex;
   flex-direction: column;
@@ -2191,27 +2197,16 @@ footer {
   overflow-wrap: anywhere;
 }
 
-/* MY MESSAGE — RIGHT */
 #floatingChatMessages .chat-bubble.my-message {
   align-self: flex-end;
   margin-left: auto;
   text-align: right;
-  background: #dceeff !important;
-  color: #263d5b !important;
 }
 
-/* OTHER MESSAGE — LEFT */
 #floatingChatMessages .chat-bubble.other-message {
   align-self: flex-start;
   margin-right: auto;
   text-align: left;
-  background: #ffffff !important;
-  color: #263d5b !important;
-}
-  position: fixed;
-  right: 16px;
-  bottom: 20px;
-  z-index: 99998;
 }
 
 @media (min-width: 700px) {
