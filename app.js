@@ -3401,4 +3401,5 @@ async function start() {
     );
   }
 }
+start();
 
