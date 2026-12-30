@@ -32,6 +32,7 @@ const pageNames = {
   calendar: "Birthday Calendar",
   members: "Members",
   chat: "Group Chat",
+   games:"Game Zone",
    myWall: "My Wall",
   wishes: "Wish Wall",
   profile: "My Profile",
