@@ -2691,6 +2691,7 @@ function startBotGame() {
   renderBotGame();
 }
 
+
 function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice ഉരുട്ടൂ 🎲") {
   if (!botGame) return;
 
@@ -2700,8 +2701,15 @@ function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice �
   const player = botGame.players[botGame.turn];
   const isLudo = botGame.type === "ludo";
 
+  const playerColors = [
+    "#e53935", "#168b45", "#f0b429", "#2878d0"
+  ];
+
+  const tokenName = (p, index) =>
+    `${safeText(p.name)} <small>${index + 1}</small>`;
+
   const positions = botGame.players.map((p, i) => `
-    <div class="bot-player-card">
+    <div class="bot-player-card" style="border-left:5px solid ${playerColors[i]}">
       <strong>${p.human ? "👤" : "🤖"} ${safeText(p.name)}</strong>
       <span>${isLudo
         ? (p.position === 0 ? "Home" : "Step " + p.position)
@@ -2715,45 +2723,61 @@ function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice �
   if (isLudo) {
     gameBoardHTML = `
       <h3>🎲 Ludo Mini Race</h3>
-      <p>ഓരോ കളിക്കാരനും ഒരു Token. ആദ്യം Finish എത്തുന്നയാൾ വിജയിക്കും.</p>
+      <p>കളിക്കാരന്റെ പേരാണ് ഗോട്ടിയായി കാണിക്കുന്നത്.</p>
+
       <div class="bot-race-track">
         ${Array.from({ length: 31 }, (_, i) => `
           <div class="bot-race-cell">
             <small>${i === 0 ? "HOME" : i === 30 ? "FINISH" : i}</small>
-            <strong>
-              ${botGame.players
-                .filter(p => p.position === i && i !== 0)
-                .map(p => p.human ? "🔴" : "🔵")
-                .join(" ")}
-            </strong>
+            <div class="bot-name-tokens">
+              ${botGame.players.map((p, index) =>
+                p.position === i && i !== 0
+                  ? `<span class="bot-name-token"
+                      style="background:${playerColors[index]}">
+                      ${tokenName(p, index)}
+                    </span>`
+                  : ""
+              ).join("")}
+            </div>
           </div>
         `).join("")}
       </div>
+
       <p>ആറ് കിട്ടിയാൽ മാത്രമേ Home-ൽ നിന്ന് Token പുറത്തുവരൂ.</p>
     `;
   } else {
     gameBoardHTML = `
       <h3>🐍 Snake & Ladder</h3>
       <p>100-ൽ ആദ്യം എത്തുന്നയാൾ വിജയിക്കും.</p>
+
       <div class="bot-snake-board">
         ${Array.from({ length: 100 }, (_, i) => {
           const square = 100 - i;
-          const tokens = botGame.players
-            .filter(p => p.position === square)
-            .map(p => p.human ? "🔴" : "🔵")
-            .join("");
-
           const jump = snakeLadders[square];
 
           return `
             <div class="bot-snake-cell">
               <small>${square}</small>
-              <strong>${tokens}</strong>
-              ${jump ? `<span>${jump > square ? "🪜" : "🐍"}</span>` : ""}
+
+              <div class="bot-name-tokens">
+                ${botGame.players.map((p, index) =>
+                  p.position === square
+                    ? `<span class="bot-name-token"
+                        style="background:${playerColors[index]}">
+                        ${tokenName(p, index)}
+                      </span>`
+                    : ""
+                ).join("")}
+              </div>
+
+              ${jump
+                ? `<span>${jump > square ? "🪜" : "🐍"}</span>`
+                : ""}
             </div>
           `;
         }).join("")}
       </div>
+
       <p>🪜 ഏണി മുകളിലേക്ക് · 🐍 പാമ്പ് താഴേക്ക്</p>
     `;
   }
