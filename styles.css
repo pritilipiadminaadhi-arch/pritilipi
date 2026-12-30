@@ -2998,3 +2998,64 @@ footer {
 .snake-cell .cell-player {
   font-size: clamp(13px, 3vw, 20px);
 }
+
+.snake-board-wrap {
+  width: 100%;
+  max-width: 600px;
+  margin: 18px auto;
+}
+
+.snake-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 4px;
+  background: #654321;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.snake-cell {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 3px;
+  background: #fff3cd;
+  color: #543b20;
+  font-size: clamp(9px, 2.4vw, 16px);
+}
+
+.snake-cell:nth-child(even) {
+  background: #d8f3dc;
+}
+
+.snake-cell strong {
+  font-size: inherit;
+}
+
+.snake-cell .cell-player {
+  font-size: clamp(10px, 2.5vw, 17px);
+}
+
+.snake-overlay {
+  position: absolute;
+  inset: 4px;
+  z-index: 2;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.snake-player-list {
+  margin: 12px 0;
+}
