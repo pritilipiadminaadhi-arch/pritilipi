@@ -336,6 +336,9 @@ async function navigate(page) {
      if (page === "members") await loadIncomingRequests();
     if (page === "calendar") await loadBirthdays();
     if (page === "chat") await loadChat();
+     if (page === "games") {
+  resetGameZone();
+}
     if (page === "wishes") await loadWishes();
      if (page === "myWall") await loadMyWall();
     if (page === "profile") await loadMyProfile();
