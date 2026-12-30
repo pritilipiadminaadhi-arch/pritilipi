@@ -3307,9 +3307,6 @@ $("quickGameMatch")?.addEventListener("click", quickMatchGame);
 
 $("playWithBot")?.addEventListener("click", startBotGame);
 
-   
-
-
 $("gameBoard")?.addEventListener("click", event => {
 
   if (event.target.closest("[data-bot-roll]")) {
@@ -3336,22 +3333,7 @@ $("gameBoard")?.addEventListener("click", event => {
 });
 
   // Ludo token selection
-  const tokenButton = event.target.closest("[data-ludo-token]");
-
-  if (tokenButton && botGame?.type === "ludo") {
-    const index = Number(tokenButton.dataset.ludoToken);
-    const player = botGame.players[botGame.turn];
-
-    if (
-      player?.human &&
-      botGame.pendingTokens?.includes(index)
-    ) {
-      moveLudoToken(player, index, botGame.pendingDice);
-    }
-  }
-});
-
-   const tokenButton = event.target.closest("[data-ludo-token]");
+     const tokenButton = event.target.closest("[data-ludo-token]");
 
 if (tokenButton && botGame?.type === "ludo") {
   const index = Number(tokenButton.dataset.ludoToken);
