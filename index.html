@@ -506,6 +506,71 @@
 
 </section>
 
+      <!-- GAME ZONE -->
+<section id="gamesPage" class="page hidden">
+
+  <div class="panel">
+    <h2>🎮 Friendship Game Zone</h2>
+    <p>Play together… Have fun together! 💙</p>
+
+    <div class="game-cards">
+
+      <article class="game-card">
+        <div class="game-icon">🎲</div>
+        <h3>LUDO</h3>
+        <p>2–4 Players</p>
+        <button class="btn primary"
+          data-game="ludo">
+          Play Ludo
+        </button>
+      </article>
+
+      <article class="game-card">
+        <div class="game-icon">🐍</div>
+        <h3>SNAKE & LADDER</h3>
+        <p>2–4 Players</p>
+        <button class="btn primary"
+          data-game="snake">
+          Play Snake & Ladder
+        </button>
+      </article>
+
+    </div>
+
+    <div id="gameLobby" class="game-lobby hidden">
+      <h3 id="selectedGameTitle">Game Room</h3>
+
+      <button id="createGameRoom" class="btn primary">
+        🏠 Create Room
+      </button>
+
+      <form id="joinGameRoom" class="stack-form">
+        <input id="gameRoomCode"
+          placeholder="Enter Room Code"
+          maxlength="6"
+          required>
+        <button class="btn secondary" type="submit">
+          🔑 Join Room
+        </button>
+      </form>
+
+      <button id="quickGameMatch" class="btn secondary">
+        🟢 Quick Play
+      </button>
+
+      <p id="gameStatus" class="message"></p>
+    </div>
+
+    <div id="gameRoomArea" class="hidden">
+      <h3>🎮 Your Game Room</h3>
+      <p>Room Code: <strong id="activeRoomCode"></strong></p>
+      <div id="gamePlayers"></div>
+      <div id="gameBoard"></div>
+    </div>
+
+  </div>
+</section>
+      
       <!-- GROUP CHAT -->
       <section id="chatPage" class="page hidden">
 
