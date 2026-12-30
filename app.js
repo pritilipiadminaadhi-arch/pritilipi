@@ -3490,24 +3490,27 @@ async function start() {
         profile = null;
 
         if (chatChannel) {
-          db.removeChannel(chatChannel);
-          chatChannel = null;
-        }
+          profile = null;
 
-        setLoggedInUI();
-        showWelcome();
-      }
-    });
+if (chatChannel) {
+  db.removeChannel(chatChannel);
+  chatChannel = null;
+}
 
-    catch (error) {
-    console.error("Startup error:", error);
-    showWelcome();
+setLoggedInUI();
+showWelcome();
+}
+});
 
-    toast(
-      "App connection error: " +
-      (error.message || "Please refresh.")
-    );
-    }
+} catch (error) {
+  console.error("Startup error:", error);
+  showWelcome();
+
+  toast(
+    "App connection error: " +
+    (error.message || "Please refresh.")
+  );
+}
 }
 
 start();
