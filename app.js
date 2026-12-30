@@ -2646,6 +2646,9 @@ const snakeLadders = {
   87: 24, 93: 73, 95: 75, 99: 78
 };
 
+const LUDO_COLORS = ["#e53935", "#168b45", "#f0b429", "#2878d0"];
+const LUDO_NAMES = ["Red", "Green", "Yellow", "Blue"];
+
 function startBotGame() {
   if (!session?.user?.id) {
     toast("ആദ്യം Login ചെയ്യുക.");
@@ -2653,44 +2656,51 @@ function startBotGame() {
   }
 
   const count = Number($("botCount")?.value || 3);
-
   if (![1, 2, 3].includes(count)) {
     toast("1 മുതൽ 3 വരെ Bots തിരഞ്ഞെടുക്കുക.");
     return;
   }
 
-  const players = [{
-    name: profile?.display_name || "You",
-    human: true,
-    position: 0
-  }];
-
+  const names = [profile?.display_name || "You"];
   for (let i = 1; i <= count; i++) {
-    players.push({
-      name: "Computer Bot " + i,
-      human: false,
-      position: 0
-    });
+    names.push("Computer Bot " + i);
   }
 
-  currentGameRoom = null;
   botGame = {
     type: currentGameType,
-    players,
+    players: names.map((name, i) => ({
+      name,
+      human: i === 0,
+      tokens: [-1, -1, -1, -1],
+      color: LUDO_COLORS[i]
+    })),
     turn: 0,
-    finished: false
+    finished: false,
+    dice: null
   };
 
+  currentGameRoom = null;
   $("gameLobby")?.classList.add("hidden");
   $("gameRoomArea")?.classList.remove("hidden");
-
-  if ($("activeRoomCode")) {
-  $("activeRoomCode").textContent = "SINGLE PLAYER";
-}
+  setText("activeRoomCode", "SINGLE PLAYER");
 
   renderBotGame();
 }
 
+/* LUDO TRACK: 52 squares */
+const LUDO_PATH = [
+  [1,6],[2,6],[3,6],[4,6],[5,6],
+  [6,5],[6,4],[6,3],[6,2],[6,1],[7,1],
+  [8,1],[8,2],[8,3],[8,4],[8,5],[9,6],
+  [10,6],[11,6],[12,6],[13,6],[14,6],[14,7],
+  [14,8],[13,8],[12,8],[11,8],[10,8],[9,8],
+  [8,9],[8,10],[8,11],[8,12],[8,13],[8,14],
+  [7,14],[6,14],[6,13],[6,12],[6,11],[6,10],
+  [6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,7],
+  [1,7],[2,7],[3,7],[4,7]
+];
+
+const LUDO_START = [0, 13, 26, 39];
 
 function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice ഉരുട്ടൂ 🎲") {
   if (!botGame) return;
@@ -2698,108 +2708,99 @@ function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice �
   const board = $("gameBoard");
   if (!board) return;
 
+  if (botGame.type !== "ludo") {
+    renderSnakeBotGame(message);
+    return;
+  }
+
   const player = botGame.players[botGame.turn];
-  const isLudo = botGame.type === "ludo";
 
-  const playerColors = [
-    "#e53935", "#168b45", "#f0b429", "#2878d0"
-  ];
+  const tokensAt = (index) => {
+    return botGame.players.map((p, pi) =>
+      p.tokens.map((pos, ti) => {
+        if (pos < 0 || pos >= 52) return "";
+        const globalPos = (LUDO_START[pi] + pos) % 52;
+        if (globalPos !== index) return "";
 
-  const tokenName = (p, index) =>
-    `${safeText(p.name)} <small>${index + 1}</small>`;
+        return `<span class="ludo-token"
+          style="background:${p.color}"
+          title="${safeText(p.name)}">
+          ${safeText(p.name.slice(0, 5))}-${ti + 1}
+        </span>`;
+      }).join("")
+    ).join("");
+  };
 
-  const positions = botGame.players.map((p, i) => `
-    <div class="bot-player-card" style="border-left:5px solid ${playerColors[i]}">
+  const cells = LUDO_PATH.map((coord, index) => {
+    const [x, y] = coord;
+    return `
+      <div class="ludo-square"
+        style="grid-column:${x + 1};grid-row:${y + 1}">
+        <small>${index + 1}</small>
+        <div class="ludo-square-tokens">${tokensAt(index)}</div>
+      </div>`;
+  }).join("");
+
+  const homeZones = [
+    { x: 1, y: 1, color: "#e53935", label: "RED" },
+    { x: 11, y: 1, color: "#168b45", label: "GREEN" },
+    { x: 1, y: 11, color: "#f0b429", label: "YELLOW" },
+    { x: 11, y: 11, color: "#2878d0", label: "BLUE" }
+  ].map(zone => `
+    <div class="ludo-home"
+      style="grid-column:${zone.x}/span 4;
+             grid-row:${zone.y}/span 4;
+             background:${zone.color}">
+      <strong>${zone.label} HOME</strong>
+    </div>
+  `).join("");
+
+  const playerCards = botGame.players.map((p, i) => `
+    <div class="bot-player-card"
+      style="border-left:5px solid ${p.color}">
       <strong>${p.human ? "👤" : "🤖"} ${safeText(p.name)}</strong>
-      <span>${isLudo
-        ? (p.position === 0 ? "Home" : "Step " + p.position)
-        : "Square " + p.position}</span>
+      <span>${p.tokens.filter(t => t === 57).length}/4 Home</span>
       ${i === botGame.turn ? " 👈 Turn" : ""}
     </div>
   `).join("");
 
-  let gameBoardHTML = "";
-
-  if (isLudo) {
-    gameBoardHTML = `
-      <h3>🎲 Ludo Mini Race</h3>
-      <p>കളിക്കാരന്റെ പേരാണ് ഗോട്ടിയായി കാണിക്കുന്നത്.</p>
-
-      <div class="bot-race-track">
-        ${Array.from({ length: 31 }, (_, i) => `
-          <div class="bot-race-cell">
-            <small>${i === 0 ? "HOME" : i === 30 ? "FINISH" : i}</small>
-            <div class="bot-name-tokens">
-              ${botGame.players.map((p, index) =>
-                p.position === i && i !== 0
-                  ? `<span class="bot-name-token"
-                      style="background:${playerColors[index]}">
-                      ${tokenName(p, index)}
-                    </span>`
-                  : ""
-              ).join("")}
-            </div>
-          </div>
-        `).join("")}
-      </div>
-
-      <p>ആറ് കിട്ടിയാൽ മാത്രമേ Home-ൽ നിന്ന് Token പുറത്തുവരൂ.</p>
-    `;
-  } else {
-    gameBoardHTML = `
-      <h3>🐍 Snake & Ladder</h3>
-      <p>100-ൽ ആദ്യം എത്തുന്നയാൾ വിജയിക്കും.</p>
-
-      <div class="bot-snake-board">
-        ${Array.from({ length: 100 }, (_, i) => {
-          const square = 100 - i;
-          const jump = snakeLadders[square];
-
-          return `
-            <div class="bot-snake-cell">
-              <small>${square}</small>
-
-              <div class="bot-name-tokens">
-                ${botGame.players.map((p, index) =>
-                  p.position === square
-                    ? `<span class="bot-name-token"
-                        style="background:${playerColors[index]}">
-                        ${tokenName(p, index)}
-                      </span>`
-                    : ""
-                ).join("")}
-              </div>
-
-              ${jump
-                ? `<span>${jump > square ? "🪜" : "🐍"}</span>`
-                : ""}
-            </div>
-          `;
-        }).join("")}
-      </div>
-
-      <p>🪜 ഏണി മുകളിലേക്ക് · 🐍 പാമ്പ് താഴേക്ക്</p>
-    `;
-  }
+  const homeTokens = botGame.players.map((p, pi) => `
+    <div class="ludo-token-home" style="border-color:${p.color}">
+      <strong>${safeText(p.name)}</strong>
+      ${p.tokens.map((pos, ti) => `
+        <span class="ludo-home-token"
+          style="background:${p.color}">
+          ${pos === -1 ? ti + 1 : pos === 57 ? "✓" : "•"}
+        </span>
+      `).join("")}
+    </div>
+  `).join("");
 
   board.innerHTML = `
     <div class="bot-game-screen">
-      <h2>${isLudo ? "🎲 Ludo vs Bots" : "🐍 Snake & Ladder vs Bots"}</h2>
+      <h2>🎲 Ludo vs Bots</h2>
+      <div class="bot-player-list">${playerCards}</div>
 
-      <div class="bot-player-list">${positions}</div>
+      <div class="ludo-board">
+        ${homeZones}
+        ${cells}
+        <div class="ludo-center"
+          style="grid-column:7/span 3;grid-row:7/span 3">
+          🏆
+        </div>
+      </div>
 
-      ${gameBoardHTML}
+      <h3>Players & Tokens</h3>
+      <div class="ludo-home-list">${homeTokens}</div>
 
       <div class="bot-turn">
         <h3>${safeText(player.name)}-ന്റെ ഊഴം</h3>
-        <div class="bot-dice">🎲</div>
+        <div class="bot-dice">${botGame.dice || "🎲"}</div>
         <p>${safeText(message)}</p>
-
         ${!botGame.finished && player.human
           ? `<button type="button" class="btn primary" data-bot-roll>
                🎲 Roll Dice
-             </button>`
-          : ""}
+             </button>` : ""}
       </div>
     </div>
   `;
@@ -2811,14 +2812,10 @@ function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice �
 
 function botTakeTurn() {
   if (!botGame || botGame.finished) return;
-
   const player = botGame.players[botGame.turn];
+  if (!player || player.human) return;
 
-  if (player.human) return;
-
-  const dice = Math.floor(Math.random() * 6) + 1;
-
-  playBotMove(dice);
+  playBotMove(Math.floor(Math.random() * 6) + 1);
 }
 
 function playBotMove(dice) {
@@ -2828,67 +2825,68 @@ function playBotMove(dice) {
   const isLudo = botGame.type === "ludo";
   let message = `${player.name} ഉരുട്ടിയത് ${dice} 🎲`;
 
-  if (isLudo) {
-    if (player.position === 0) {
-      if (dice === 6) {
-        player.position = 1;
-        message += " — Token പുറത്തുവന്നു!";
-      } else {
-        message += " — Token പുറത്തെടുക്കാൻ 6 വേണം.";
-      }
-    } else if (player.position + dice <= 30) {
-      player.position += dice;
-    } else {
-      message += " — Finish ചെയ്യാൻ കൃത്യമായ നമ്പർ വേണം.";
-    }
-  } else {
+  if (!isLudo) {
     if (player.position + dice <= 100) {
       player.position += dice;
-
       const jump = snakeLadders[player.position];
-
       if (jump) {
         message += jump > player.position
           ? " — ഏണി കയറി! 🪜"
           : " — പാമ്പ് കടിച്ചു! 🐍";
-
         player.position = jump;
       }
     } else {
       message += " — 100-ൽ എത്താൻ കൃത്യമായ നമ്പർ വേണം.";
     }
+
+    if (player.position === 100) {
+      botGame.finished = true;
+      renderBotGame(`🏆 ${player.name} വിജയിച്ചു!`);
+      return;
+    }
+  } else {
+    let tokenIndex = player.tokens.findIndex(t => t >= 0 && t < 57);
+
+    if (player.tokens.every(t => t === -1)) {
+      if (dice === 6) {
+        tokenIndex = 0;
+        player.tokens[tokenIndex] = 0;
+        message += " — Token പുറത്തുവന്നു!";
+      } else {
+        message += " — Token പുറത്തെടുക്കാൻ 6 വേണം.";
+      }
+    } else if (tokenIndex >= 0) {
+      const next = player.tokens[tokenIndex] + dice;
+      if (next <= 57) {
+        player.tokens[tokenIndex] = next;
+        message += ` — Token ${tokenIndex + 1} നീങ്ങി.`;
+      } else {
+        message += " — കൃത്യമായ നമ്പർ വേണം.";
+      }
+    }
+
+    if (player.tokens.every(t => t === 57)) {
+      botGame.finished = true;
+      renderBotGame(`🏆 ${player.name} വിജയിച്ചു!`);
+      return;
+    }
   }
 
-  const target = isLudo ? 30 : 100;
+  botGame.dice = dice;
 
-  if (player.position === target) {
-    botGame.finished = true;
-    renderBotGame(`🏆 ${player.name} വിജയിച്ചു! Congratulations!`);
-    return;
+  if (dice !== 6) {
+    botGame.turn = (botGame.turn + 1) % botGame.players.length;
   }
 
-  const extraTurn = isLudo && dice === 6 && player.position > 0;
-
-  if (!extraTurn) {
-    botGame.turn =
-      (botGame.turn + 1) % botGame.players.length;
-  }
-
-  renderBotGame(
-    message + (extraTurn ? " — വീണ്ടും നിന്റെ ഊഴം!" : "")
-  );
+  renderBotGame(message);
 }
 
 function handleBotDiceRoll() {
   if (!botGame || botGame.finished) return;
-
   const player = botGame.players[botGame.turn];
+  if (!player?.human) return;
 
-  if (!player.human) return;
-
-  const dice = Math.floor(Math.random() * 6) + 1;
-
-  playBotMove(dice);
+  playBotMove(Math.floor(Math.random() * 6) + 1);
 }
 
 /* -------------------- EVENT LISTENERS -------------------- */
