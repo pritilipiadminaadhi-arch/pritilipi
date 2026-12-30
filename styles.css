@@ -2953,3 +2953,48 @@ footer {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+/* Snake & Ladder Board */
+.snake-board {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+  max-width: 600px;
+  margin: 18px auto;
+  padding: 6px;
+  background: #654321;
+  border: 4px solid #654321;
+  border-radius: 12px;
+}
+
+.snake-cell {
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  background: #fff3cd;
+  border: 1px solid #d6b56d;
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-weight: bold;
+  font-size: clamp(10px, 2.5vw, 17px);
+  color: #543b20;
+}
+
+.snake-cell:nth-child(even) {
+  background: #d8f3dc;
+}
+
+.snake-cell .cell-number {
+  font-size: clamp(10px, 2.5vw, 16px);
+}
+
+.snake-cell .cell-mark {
+  font-size: clamp(9px, 2vw, 14px);
+}
+
+.snake-cell .cell-player {
+  font-size: clamp(13px, 3vw, 20px);
+}
