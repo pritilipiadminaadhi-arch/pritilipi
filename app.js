@@ -3309,6 +3309,7 @@ $("playWithBot")?.addEventListener("click", startBotGame);
 
    
 
+
 $("gameBoard")?.addEventListener("click", event => {
 
   if (event.target.closest("[data-bot-roll]")) {
@@ -3322,7 +3323,10 @@ $("gameBoard")?.addEventListener("click", event => {
     const index = Number(tokenButton.dataset.ludoToken);
     const player = botGame.players[botGame.turn];
 
-    if (botGame.pendingTokens?.includes(index)) {
+    if (
+      player?.human &&
+      botGame.pendingTokens?.includes(index)
+    ) {
       moveLudoToken(player, index, botGame.pendingDice);
     }
 
