@@ -2795,14 +2795,33 @@ function renderSnakeBotGame(message = "") {
   `;
 
   $("snakeRollBtn")?.addEventListener("click", () => {
-    if (botGame.turn !== 0 || botGame.finished) return;
-    const dice = Math.floor(Math.random() * 6) + 1;
-    playBotMove(dice);
-    if (!botGame.finished && botGame.turn !== 0) {
-      setTimeout(botTakeTurn, 800);
+  if (botGame.turn !== 0 || botGame.finished) return;
+
+  const btn = $("snakeRollBtn");
+  if (!btn) return;
+
+  btn.disabled = true;
+  btn.textContent = "🎲 Dice ഉരുളുന്നു...";
+
+  let count = 0;
+
+  const animation = setInterval(() => {
+    btn.textContent =
+      "🎲 " + (Math.floor(Math.random() * 6) + 1);
+    count++;
+
+    if (count >= 8) {
+      clearInterval(animation);
+
+      const dice = Math.floor(Math.random() * 6) + 1;
+      playBotMove(dice);
+
+      if (!botGame.finished && botGame.turn !== 0) {
+        setTimeout(botTakeTurn, 2000);
+      }
     }
-  });
-}
+  }, 250);
+});
 
 function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice ഉരുട്ടൂ 🎲") {
   if (!botGame) return;
