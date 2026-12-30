@@ -3308,12 +3308,28 @@ $("quickGameMatch")?.addEventListener("click", quickMatchGame);
 $("playWithBot")?.addEventListener("click", startBotGame);
 
    
+
 $("gameBoard")?.addEventListener("click", event => {
-  // Dice roll
+
   if (event.target.closest("[data-bot-roll]")) {
     handleBotDiceRoll();
     return;
   }
+
+  const tokenButton = event.target.closest("[data-ludo-token]");
+
+  if (tokenButton && botGame?.type === "ludo") {
+    const index = Number(tokenButton.dataset.ludoToken);
+    const player = botGame.players[botGame.turn];
+
+    if (botGame.pendingTokens?.includes(index)) {
+      moveLudoToken(player, index, botGame.pendingDice);
+    }
+
+    return;
+  }
+
+});
 
   // Ludo token selection
   const tokenButton = event.target.closest("[data-ludo-token]");
