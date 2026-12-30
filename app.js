@@ -2659,7 +2659,6 @@ const snakeLadders = {
   95: 45,
   99: 5
 };
-
 const LUDO_COLORS = ["#e53935", "#168b45", "#f0b429", "#2878d0"];
 const LUDO_NAMES = ["Red", "Green", "Yellow", "Blue"];
 
