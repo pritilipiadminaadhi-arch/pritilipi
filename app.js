@@ -3500,7 +3500,6 @@ if (chatChannel) {
 setLoggedInUI();
 showWelcome();
 }
-});
 
 } 
   catch (error) {
