@@ -2746,9 +2746,31 @@ const LUDO_HOME_LANES = [
   [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
 ];
 
+
 function renderSnakeBotGame(message = "") {
   const board = $("gameBoard");
   if (!board || !botGame) return;
+
+  const ladders = Object.entries(snakeLadders)
+    .filter(([from, to]) => Number(to) > Number(from));
+
+  const snakes = Object.entries(snakeLadders)
+    .filter(([from, to]) => Number(to) < Number(from));
+
+  // Number -> SVG board coordinates
+  function getCellCenter(number) {
+    const n = Math.max(1, Math.min(100, number));
+    const rowFromBottom = Math.floor((n - 1) / 10);
+    const colInRow = (n - 1) % 10;
+    const col = rowFromBottom % 2 === 0
+      ? colInRow
+      : 9 - colInRow;
+
+    return {
+      x: col * 60 + 30,
+      y: (9 - rowFromBottom) * 60 + 30
+    };
+  }
 
   let cells = "";
 
@@ -2761,68 +2783,128 @@ function renderSnakeBotGame(message = "") {
         : row * 10 + (9 - col) + 1;
 
       const playersHere = botGame.players
-        .filter(p => p.position === number)
-        .map(p => p.name);
-
-      const jump = snakeLadders[number];
+        .filter(p => p.position === number);
 
       cells += `
         <div class="snake-cell">
           <strong>${number}</strong>
-          ${jump ? `<small>${jump > number ? "🪜" : "🐍"} ${jump}</small>` : ""}
-          ${playersHere.map(name =>
-            `<span title="${safeText(name)}">👤</span>`
-          ).join("")}
+          <div class="cell-player">
+            ${playersHere.map(() => "👤").join("")}
+          </div>
         </div>
       `;
     }
   }
 
+  const ladderLines = ladders.map(([from, to]) => {
+    const a = getCellCenter(Number(from));
+    const b = getCellCenter(Number(to));
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const ox = -dy / length * 7;
+    const oy = dx / length * 7;
+
+    return `
+      <g stroke="#8b4513" stroke-width="4"
+         stroke-linecap="round" fill="none">
+        <line x1="${a.x + ox}" y1="${a.y + oy}"
+              x2="${b.x + ox}" y2="${b.y + oy}"/>
+        <line x1="${a.x - ox}" y1="${a.y - oy}"
+              x2="${b.x - ox}" y2="${b.y - oy}"/>
+        ${Array.from({length: 7}, (_, i) => {
+          const t = (i + 1) / 8;
+          const x = a.x + dx * t;
+          const y = a.y + dy * t;
+          return `<line x1="${x - ox}" y1="${y - oy}"
+                        x2="${x + ox}" y2="${y + oy}"/>`;
+        }).join("")}
+      </g>
+    `;
+  }).join("");
+
+  const snakeLines = snakes.map(([from, to], index) => {
+    const a = getCellCenter(Number(from));
+    const b = getCellCenter(Number(to));
+    const middleX = (a.x + b.x) / 2 + (index % 2 ? 15 : -15);
+
+    return `
+      <path d="M ${a.x} ${a.y}
+               Q ${middleX + 35} ${(a.y + b.y) / 2}
+                 ${b.x} ${b.y}"
+            fill="none" stroke="#168b55"
+            stroke-width="9" stroke-linecap="round"/>
+      <circle cx="${a.x}" cy="${a.y}" r="8"
+              fill="#168b55" stroke="#fff" stroke-width="2"/>
+      <circle cx="${b.x}" cy="${b.y}" r="5"
+              fill="#168b55" stroke="#fff" stroke-width="2"/>
+    `;
+  }).join("");
+
   board.innerHTML = `
     <h3>🐍 Snake & Ladder</h3>
     <p>${safeText(message)}</p>
-    <div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;">
-      ${cells}
+
+    <div class="snake-board-wrap">
+      <div class="snake-board">
+        ${cells}
+        <svg class="snake-overlay"
+             viewBox="0 0 600 600"
+             preserveAspectRatio="none">
+          ${ladderLines}
+          ${snakeLines}
+        </svg>
+      </div>
     </div>
-    <div style="margin-top:12px">
+
+    <div class="snake-player-list">
       ${botGame.players.map(p => `
         <p>${safeText(p.name)} — സ്ഥാനം: ${p.position}</p>
       `).join("")}
     </div>
+
     ${botGame.finished ? "" : `
-      <button type="button" id="snakeRollBtn">🎲 Dice Roll</button>
+      <button type="button" id="snakeRollBtn">
+        🎲 Dice Roll
+      </button>
     `}
   `;
 
   $("snakeRollBtn")?.addEventListener("click", () => {
-  if (botGame.turn !== 0 || botGame.finished) return;
+    if (botGame.turn !== 0 || botGame.finished) return;
 
-  const btn = $("snakeRollBtn");
-  if (!btn) return;
+    const btn = $("snakeRollBtn");
+    if (!btn) return;
 
-  btn.disabled = true;
-  btn.textContent = "🎲 Dice ഉരുളുന്നു...";
+    btn.disabled = true;
+    btn.textContent = "🎲 Dice ഉരുളുന്നു...";
 
-  let count = 0;
+    let count = 0;
 
-  const animation = setInterval(() => {
-    btn.textContent =
-      "🎲 " + (Math.floor(Math.random() * 6) + 1);
-    count++;
+    const animation = setInterval(() => {
+      btn.textContent =
+        "🎲 " + (Math.floor(Math.random() * 6) + 1);
 
-    if (count >= 8) {
-      clearInterval(animation);
+      count++;
 
-      const dice = Math.floor(Math.random() * 6) + 1;
-      playBotMove(dice);
+      if (count >= 8) {
+        clearInterval(animation);
 
-      if (!botGame.finished && botGame.turn !== 0) {
-        setTimeout(botTakeTurn, 2000);
+        const dice = Math.floor(Math.random() * 6) + 1;
+        playBotMove(dice);
       }
-    }
-  }, 250);
-});
+    }, 250);
+  });
+
+  if (!botGame.finished && botGame.turn !== 0 && !botGame.botTimer) {
+    botGame.botTimer = setTimeout(() => {
+      if (!botGame || botGame.finished) return;
+      botGame.botTimer = null;
+      botTakeTurn();
+    }, 1200);
+  }
 }
+
 function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice ഉരുട്ടൂ 🎲") {
   if (!botGame) return;
 
