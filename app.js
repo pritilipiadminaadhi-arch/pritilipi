@@ -3332,8 +3332,7 @@ $("gameBoard")?.addEventListener("click", event => {
   }
 
 });
-  }
-
+  
    /* -------------------- APP START -------------------- */
 
 async function start() {
