@@ -2809,11 +2809,32 @@ function renderBotGame(message = "നിന്റെ ഊഴമാണ്! Dice �
       <div class="bot-turn">
         <h3>${safeText(player.name)}-ന്റെ ഊഴം</h3>
         <div class="bot-dice">${botGame.dice || "🎲"}</div>
-        <p>${safeText(message)}</p>
-        ${!botGame.finished && player.human
-          ? `<button type="button" class="btn primary" data-bot-roll>
-               🎲 Roll Dice
-             </button>` : ""}
+        
+<p>${safeText(message)}</p>
+
+${!botGame.finished && player.human && botGame.pendingTokens?.length
+  ? `
+    <h3>നീക്കേണ്ട ഗോട്ടി തിരഞ്ഞെടുക്കൂ</h3>
+    <div class="ludo-choice-buttons">
+      ${botGame.pendingTokens.map(index => `
+        <button type="button"
+          class="btn primary"
+          data-ludo-token="${index}">
+          ഗോട്ടി ${index + 1}
+        </button>
+      `).join("")}
+    </div>
+  `
+  : !botGame.finished && player.human
+    ? `<button type="button" class="btn primary" data-bot-roll>
+         🎲 Roll Dice
+       </button>`
+    : ""}
+</div>
+</div>
+</div>
+</div>
+</div>
       </div>
     </div>
   `;
