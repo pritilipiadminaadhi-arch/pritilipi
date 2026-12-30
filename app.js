@@ -2774,50 +2774,65 @@ function renderSnakeBotGame(message = "") {
     }
   }
 
-  const ladderLines = ladders.map(([from, to]) => {
-    const a = getCellCenter(Number(from));
-    const b = getCellCenter(Number(to));
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const ox = -dy / length * 7;
-    const oy = dx / length * 7;
+  
+const ladderLines = ladders.map(([from, to]) => {
+  const a = getCellCenter(Number(from));
+  const b = getCellCenter(Number(to));
 
-    return `
-      <g stroke="#8b4513" stroke-width="4"
-         stroke-linecap="round" fill="none">
-        <line x1="${a.x + ox}" y1="${a.y + oy}"
-              x2="${b.x + ox}" y2="${b.y + oy}"/>
-        <line x1="${a.x - ox}" y1="${a.y - oy}"
-              x2="${b.x - ox}" y2="${b.y - oy}"/>
-        ${Array.from({length: 7}, (_, i) => {
-          const t = (i + 1) / 8;
-          const x = a.x + dx * t;
-          const y = a.y + dy * t;
-          return `<line x1="${x - ox}" y1="${y - oy}"
-                        x2="${x + ox}" y2="${y + oy}"/>`;
-        }).join("")}
-      </g>
-    `;
-  }).join("");
+  return `
+    <g>
+      <line x1="${a.x - 6}" y1="${a.y + 8}"
+            x2="${b.x - 6}" y2="${b.y - 8}"
+            stroke="#8b4513" stroke-width="4"/>
+      <line x1="${a.x + 6}" y1="${a.y + 8}"
+            x2="${b.x + 6}" y2="${b.y - 8}"
+            stroke="#8b4513" stroke-width="4"/>
 
-  const snakeLines = snakes.map(([from, to], index) => {
-    const a = getCellCenter(Number(from));
-    const b = getCellCenter(Number(to));
-    const middleX = (a.x + b.x) / 2 + (index % 2 ? 15 : -15);
+      ${Array.from({length: 7}, (_, i) => {
+        const t = (i + 1) / 8;
+        const x = a.x + (b.x - a.x) * t;
+        const y = a.y + (b.y - a.y) * t;
+        return `<line x1="${x - 6}" y1="${y}"
+                      x2="${x + 6}" y2="${y}"
+                      stroke="#8b4513" stroke-width="3"/>`;
+      }).join("")}
 
-    return `
+      <path d="M ${b.x - 12} ${b.y - 5}
+               L ${b.x} ${b.y - 18}
+               L ${b.x + 12} ${b.y - 5}"
+            fill="none" stroke="#16a34a"
+            stroke-width="5" stroke-linecap="round"/>
+    </g>
+  `;
+}).join("");
+
+const snakeLines = snakes.map(([from, to]) => {
+  const a = getCellCenter(Number(from));
+  const b = getCellCenter(Number(to));
+  const midX = (a.x + b.x) / 2 + 20;
+
+  return `
+    <g>
       <path d="M ${a.x} ${a.y}
-               Q ${middleX + 35} ${(a.y + b.y) / 2}
-                 ${b.x} ${b.y}"
-            fill="none" stroke="#168b55"
+               Q ${midX} ${(a.y + b.y) / 2}
+               ${b.x} ${b.y}"
+            fill="none" stroke="#16a34a"
             stroke-width="9" stroke-linecap="round"/>
-      <circle cx="${a.x}" cy="${a.y}" r="8"
-              fill="#168b55" stroke="#fff" stroke-width="2"/>
-      <circle cx="${b.x}" cy="${b.y}" r="5"
-              fill="#168b55" stroke="#fff" stroke-width="2"/>
-    `;
-  }).join("");
+
+      <path d="M ${a.x - 9} ${a.y - 3}
+               L ${a.x} ${a.y - 17}
+               L ${a.x + 9} ${a.y - 3}"
+            fill="none" stroke="#dc2626"
+            stroke-width="5" stroke-linecap="round"/>
+
+      <path d="M ${b.x - 9} ${b.y - 5}
+               L ${b.x} ${b.y + 8}
+               L ${b.x + 9} ${b.y - 5}"
+            fill="none" stroke="#16a34a"
+            stroke-width="4"/>
+    </g>
+  `;
+}).join("");
 
   board.innerHTML = `
     <h3>🐍 Snake & Ladder</h3>
