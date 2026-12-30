@@ -2839,6 +2839,19 @@ document.querySelectorAll(".mywall-tab").forEach(button => {
     document.getElementById(tabName)?.classList.add("active");
   });
 });
+   // GAME ZONE EVENTS
+
+document.querySelectorAll("[data-game]").forEach(button => {
+  button.addEventListener("click", () => {
+    selectGame(button.dataset.game);
+  });
+});
+
+$("createGameRoom")?.addEventListener("click", createGameRoom);
+
+$("joinGameRoom")?.addEventListener("submit", joinGameRoom);
+
+$("quickGameMatch")?.addEventListener("click", quickMatchGame);
 }
 
 /* -------------------- APP START -------------------- */
