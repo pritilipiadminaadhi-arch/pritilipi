@@ -3399,7 +3399,7 @@ async function start() {
       "App connection error: " +
       (error.message || "Please refresh.")
     );
-  }
+    }
 }
+
 start();
-});
