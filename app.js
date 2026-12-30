@@ -3306,13 +3306,11 @@ $("quickGameMatch")?.addEventListener("click", quickMatchGame);
    // SINGLE PLAYER VS BOTS
 
 $("playWithBot")?.addEventListener("click", startBotGame);
+   // SINGLE PLAYER VS BOTS
+
+$("playWithBot")?.addEventListener("click", startBotGame);
 
 $("gameBoard")?.addEventListener("click", event => {
-
-  if (event.target.closest("[data-bot-roll]")) {
-    handleBotDiceRoll();
-    return;
-     $("gameBoard")?.addEventListener("click", event => {
 
   if (event.target.closest("[data-bot-roll]")) {
     handleBotDiceRoll();
@@ -3332,7 +3330,11 @@ $("gameBoard")?.addEventListener("click", event => {
   }
 
 });
-  
+
+} // bindEvents അവസാനിക്കുന്നു
+
+/* -------------------- APP START -------------------- */
+
    /* -------------------- APP START -------------------- */
 
 async function start() {
