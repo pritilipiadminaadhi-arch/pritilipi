@@ -2293,3 +2293,47 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+/* SINGLE PLAYER BOT MODE */
+
+.bot-game-option {
+  margin: 20px 0;
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(100, 150, 220, 0.12);
+  border: 1px solid rgba(100, 150, 220, 0.25);
+}
+
+.bot-game-option h3 {
+  margin-top: 0;
+}
+
+.bot-game-option label {
+  display: block;
+  margin: 12px 0 8px;
+}
+
+#botCount {
+  width: 100%;
+  max-width: 220px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #aaa;
+  margin-bottom: 12px;
+}
+
+#playWithBot {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+}
+
+#gameBoard .bot-turn {
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+#gameBoard .bot-dice {
+  font-size: 42px;
+  text-align: center;
+  margin: 15px;
+}
