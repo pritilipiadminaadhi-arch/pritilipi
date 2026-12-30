@@ -2830,7 +2830,8 @@ const homeLaneCells = LUDO_HOME_LANES.map((lane, playerIndex) =>
 
       <div class="ludo-board">
         ${homeZones}
-        ${cells}
+${cells}
+${homeLaneCells}
         <div class="ludo-center"
           style="grid-column:7/span 3;grid-row:7/span 3">
           🏆
