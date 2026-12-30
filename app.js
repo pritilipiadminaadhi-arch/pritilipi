@@ -2701,12 +2701,13 @@ function startBotGame() {
   botGame = {
     type: currentGameType,
     players: names.map((name, i) => ({
-      name,
-      human: i === 0,
-      tokens: [-1, -1, -1, -1],
-      color: LUDO_COLORS[i]
-    })),
-    turn: 0,
+  name,
+  human: i === 0,
+  position: 0,
+  tokens: [-1, -1, -1, -1],
+  color: LUDO_COLORS[i]
+})),
+     turn: 0,
     finished: false,
     dice: null
   };
